@@ -1,0 +1,49 @@
+{
+  "name": "petmily-vueb",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "format": "prettier --write --experimental-cli src/",
+    "lint": "eslint --fix --ext .js,.vue src/",
+    "upload:sidebar": "node scripts/upload-sidebar-to-algolia.js"
+  },
+  "dependencies": {
+    "@tailwindcss/vite": "^4.2.4",
+    "@vue-leaflet/vue-leaflet": "^0.10.1",
+    "algoliasearch": "^4.27.0",
+    "apexcharts": "^5.10.0",
+    "axios": "^1.17.0",
+    "chart.js": "^4.5.1",
+    "dotenv": "^17.4.2",
+    "leaflet": "^1.9.4",
+    "lucide-vue-next": "^0.474.0",
+    "pinia": "^3.0.4",
+    "pinia-plugin-persistedstate": "^4.7.1",
+    "sweetalert2": "^11.26.25",
+    "tailwindcss": "^4.2.4",
+    "vue": "^3.5.33",
+    "vue-router": "^5.0.4",
+    "vue3-apexcharts": "^1.8.0",
+    "vue3-google-login": "^2.1.4"
+  },
+  "devDependencies": {
+    "@trivago/prettier-plugin-sort-imports": "^6.0.2",
+    "@vitejs/plugin-vue": "^6.0.6",
+    "eslint": "^10.2.1",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-vue": "^10.9.0",
+    "prettier": "3.8.3",
+    "prettier-plugin-tailwindcss": "^0.7.3",
+    "unplugin-remove": "^1.0.3",
+    "vite": "^8.0.8",
+    "vite-plugin-mkcert": "^2.0.0",
+    "vite-plugin-vue-devtools": "^8.1.1"
+  },
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  }
+}
