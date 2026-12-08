@@ -5,6 +5,7 @@ import { useAuthStore } from '@/stores/auth'
 import authRoutes from './modules/auth'
 import errorRoutes from './modules/errors'
 import petRoutes from './modules/pet'
+import memberRoutes from './modules/member'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -19,7 +20,7 @@ const router = createRouter({
       path: '/dashboard',
       name: 'admin-dashboard',
       component: () => import('@/layouts/default.vue'),
-      children: [...errorRoutes, ...petRoutes],
+      children: [...errorRoutes, ...petRoutes, ...memberRoutes],
     },
     // 全局 404：後台專案只有後台頁面，一律導向後台 404
     {
