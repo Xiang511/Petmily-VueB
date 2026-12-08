@@ -1,3 +1,5 @@
+import communityRoutes from './modules/community'
+
 // 後台管理路由（第一階段：登入、版面與錯誤頁，其餘功能頁隨後陸續搬入）
 export default [
   {
@@ -26,14 +28,7 @@ export default [
     name: 'admin-dashboard',
     component: () => import('@/layouts/default.vue'),
     children: [
-      {
-        path: 'article-list',
-        name: 'admin-article',
-        component: () => import('@/views/Community/ArticleList.vue'),
-        meta: {
-          title: '貼文管理 | PawsPort',
-        },
-      },
+      ...communityRoutes,
       {
         path: 'error-404',
         name: 'admin-error-404',
