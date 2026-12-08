@@ -8,7 +8,7 @@ import petRoutes from './modules/pet'
 import memberRoutes from './modules/member'
 import gameRoutes from './modules/game'
 import communityRoutes from './modules/community'
-
+import supportRoutes from './modules/support'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -23,7 +23,7 @@ const router = createRouter({
       path: '/dashboard',
       name: 'admin-dashboard',
       component: () => import('@/layouts/default.vue'),
-      children: [...errorRoutes, ...petRoutes, ...memberRoutes,...gameRoutes,...communityRoutes],
+      children: [...errorRoutes, ...petRoutes, ...memberRoutes,...gameRoutes,...communityRoutes,...supportRoutes],
     },
     // 全局 404：後台專案只有後台頁面，一律導向後台 404
     {
