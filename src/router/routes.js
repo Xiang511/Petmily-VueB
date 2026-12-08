@@ -27,6 +27,14 @@ export default [
     component: () => import('@/layouts/default.vue'),
     children: [
       {
+        path: 'article-list',
+        name: 'admin-article',
+        component: () => import('@/views/Community/ArticleList.vue'),
+        meta: {
+          title: '貼文管理 | PawsPort',
+        },
+      },
+      {
         path: 'error-404',
         name: 'admin-error-404',
         component: () => import('@/views/Errors/FourZeroFour.vue'),
