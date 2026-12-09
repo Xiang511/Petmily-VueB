@@ -14,7 +14,7 @@ const isLoading = ref(false)
 const loadLineMessages = async (page = 1) => {
   isLoading.value = true
   try {
-    const response = await request.get(`/LineBot?page=${page}`)
+    const response = await request.get('/LineBot', { params: { page } })
     const result = response.data
 
     lineMessages.value =

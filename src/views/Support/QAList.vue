@@ -15,7 +15,7 @@ const isDashboardLoading = ref(false)
 const loadQaData = async (page = 1) => {
   isLoading.value = true
   try {
-    const response = await request.get(`/Support/Qa?page=${page}`)
+    const response = await request.get('/Support/Qa', { params: { page } })
     const result = response.data
     qaData.value = result.items || []
     totalPages.value = result.totalPages || 1

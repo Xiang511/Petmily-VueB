@@ -15,15 +15,6 @@ const service = axios.create({
   withCredentials: true,
 })
 
-// 請求攔截器（調試用）
-service.interceptors.request.use(
-  (config) => {
-    console.log(' 發送請求:', config.method?.toUpperCase(), config.url)
-    return config
-  },
-  (error) => Promise.reject(error),
-)
-
 // 回應攔截器
 service.interceptors.response.use(
   (response) => {
@@ -44,7 +35,7 @@ service.interceptors.response.use(
     return response
   },
   (error) => {
-    console.log(' 請求失敗:', error.config?.url, error.response?.status)
+    console.error(' 請求失敗:', error.config?.url, error.response?.status)
 
     // 把後端回傳的錯誤訊息放到 error.message，呼叫端統一讀 err.message
     const serverMsg = error.response?.data?.message

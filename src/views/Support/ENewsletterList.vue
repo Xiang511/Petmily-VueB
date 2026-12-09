@@ -14,7 +14,7 @@ const isLoading = ref(false)
 const loadNewsletterData = async (page = 1) => {
   isLoading.value = true
   try {
-    const response = await request.get(`/ENewsletter?page=${page}`)
+    const response = await request.get('/ENewsletter', { params: { page } })
     const result = response.data
     newsletterData.value = result.items || []
     totalPages.value = result.totalPages || 1
