@@ -1,11 +1,12 @@
 <script setup>
 import { ref, onMounted, reactive } from 'vue'
-import axios from 'axios'
 import { useDataTable } from '@/composables/useMemberDataTableLogic.js'
 import request from '@/api/axios'
 import { EditIcon, Trash2, X } from 'lucide-vue-next'
 import DataTablePagination from './DataTablePagination.vue'
-import ProfileModal from './ProfileModal.vue'
+import { notify, notifyError } from '@/composables/useNotify'
+import { confirm } from '@/composables/useConfirm'
+import Modal from '@/components/base/ui/Modal.vue'
 
 const userList = reactive([])
 const search = ref('')
@@ -83,7 +84,7 @@ function handleEdit(user) {
 }
 
 async function handleDelete(userId) {
-  if (confirm('確定要刪除此會員嗎？')) {
+  if (await confirm('確定要刪除此會員嗎？', { danger: true, confirmText: '刪除' })) {
     try {
       await request.patch(`/Users/${userId}`)
       // 從列表中移除該用戶
@@ -91,10 +92,10 @@ async function handleDelete(userId) {
       if (index !== -1) {
         userList.splice(index, 1)
       }
-      alert('刪除成功')
+      notify.success('刪除成功')
     } catch (error) {
       console.error('刪除失敗:', error)
-      alert('刪除失敗，請稍後再試')
+      notifyError(error, '刪除失敗，請稍後再試')
     }
   }
 }
@@ -107,11 +108,11 @@ async function saveProfile() {
     if (index !== -1) {
       Object.assign(userList[index], selectedUser)
     }
-    alert('更新成功')
+    notify.success('更新成功')
     isProfileInfoModal.value = false
   } catch (error) {
     console.error('更新失敗:', error)
-    alert('更新失敗，請稍後再試')
+    notifyError(error, '更新失敗，請稍後再試')
   }
 }
 
@@ -373,154 +374,149 @@ onMounted(() => {
   </div>
 
   <!-- Edit Modal -->
-  <ProfileModal v-if="isProfileInfoModal" @close="isProfileInfoModal = false">
-    <template #body>
-      <div
-        class="no-scrollbar relative w-full max-w-175 overflow-y-auto rounded-3xl bg-white p-4 lg:p-11 dark:bg-gray-900">
-        <div class="px-2 pr-14">
-          <h4 class="mb-2 text-left text-2xl font-semibold text-gray-800 dark:text-white/90">
-            編輯會員資料
-          </h4>
-          <p class="mb-6 text-left text-sm text-gray-500 lg:mb-7 dark:text-gray-400">
-            更新會員的詳細資訊
-          </p>
-        </div>
-
-        <form class="flex flex-col" @submit.prevent="saveProfile">
-          <div class="custom-scrollbar h-114.5 overflow-y-auto p-2">
-            <div>
-              <h5
-                class="mb-5 text-left text-lg font-medium text-gray-800 lg:mb-6 dark:text-white/90">
-                基本資料
-              </h5>
-
-              <div class="grid grid-cols-1 gap-x-6 gap-y-5 lg:grid-cols-2">
-                <div>
-                  <label
-                    class="mb-1.5 block text-left text-sm font-medium text-gray-700 dark:text-gray-400">
-                    姓名
-                  </label>
-                  <input
-                    v-model="selectedUser.name"
-                    type="text"
-                    class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full appearance-none rounded-lg border border-gray-300 bg-transparent bg-none px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30" />
-                </div>
-
-                <div>
-                  <label
-                    class="mb-1.5 block text-left text-sm font-medium text-gray-700 dark:text-gray-400">
-                    職位
-                  </label>
-                  <input
-                    v-model="selectedUser.job"
-                    type="text"
-                    class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full appearance-none rounded-lg border border-gray-300 bg-transparent bg-none px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30" />
-                </div>
-
-                <div>
-                  <label
-                    class="mb-1.5 block text-left text-sm font-medium text-gray-700 dark:text-gray-400">
-                    電話
-                  </label>
-                  <input
-                    v-model="selectedUser.phone"
-                    type="tel"
-                    class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full appearance-none rounded-lg border border-gray-300 bg-transparent bg-none px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30" />
-                </div>
-
-                <div>
-                  <label
-                    class="mb-1.5 block text-left text-sm font-medium text-gray-700 dark:text-gray-400">
-                    生日
-                  </label>
-                  <input
-                    v-model="selectedUser.birthday"
-                    type="date"
-                    class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full appearance-none rounded-lg border border-gray-300 bg-transparent bg-none px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30" />
-                </div>
-              </div>
-            </div>
-            <div class="mt-7">
-              <h5
-                class="mb-5 text-left text-lg font-medium text-gray-800 lg:mb-6 dark:text-white/90">
-                其他資訊
-              </h5>
-
-              <div class="grid grid-cols-1 gap-x-6 gap-y-5 lg:grid-cols-2">
-                <div class="col-span-2 lg:col-span-1">
-                  <label
-                    class="mb-1.5 block text-left text-sm font-medium text-gray-700 dark:text-gray-400">
-                    城市
-                  </label>
-                  <input
-                    v-model="selectedUser.city"
-                    type="text"
-                    class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-300 bg-transparent bg-none px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30" />
-                </div>
-
-                <div class="col-span-2 lg:col-span-1">
-                  <label
-                    class="mb-1.5 block text-left text-sm font-medium text-gray-700 dark:text-gray-400">
-                    點數
-                  </label>
-                  <input
-                    v-model.number="selectedUser.point"
-                    type="number"
-                    class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full appearance-none rounded-lg border border-gray-300 bg-transparent bg-none px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30" />
-                </div>
-
-                <div class="col-span-2 lg:col-span-1">
-                  <label
-                    class="mb-1.5text-left flex items-center gap-2 text-sm font-medium text-gray-700 dark:text-gray-400">
-                    <input
-                      v-model="selectedUser.hasPriorExp"
-                      type="checkbox"
-                      class="text-brand-500 focus:ring-brand-500 h-4 w-4 rounded border-gray-300" />
-                    有領養經驗
-                  </label>
-                </div>
-
-                <div class="col-span-2 lg:col-span-1">
-                  <label
-                    class="mb-1.5text-left flex items-center gap-2 text-sm font-medium text-gray-700 dark:text-gray-400">
-                    <input
-                      v-model="selectedUser.isSubscribe"
-                      type="checkbox"
-                      class="text-brand-500 focus:ring-brand-500 h-4 w-4 rounded border-gray-300" />
-                    已訂閱
-                  </label>
-                </div>
-
-                <div class="col-span-2">
-                  <label
-                    class="mb-1.5 block text-left text-sm font-medium text-gray-700 dark:text-gray-400">
-                    備註
-                  </label>
-                  <textarea
-                    v-model="selectedUser.note"
-                    rows="3"
-                    class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 w-full rounded-lg border border-gray-300 bg-transparent bg-none px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30"></textarea>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="mt-6 flex items-center gap-3 px-2 lg:justify-end">
-            <button
-              @click="isProfileInfoModal = false"
-              type="button"
-              class="flex w-full justify-center rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 sm:w-auto dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-white/3">
-              取消
-            </button>
-            <button
-              type="submit"
-              class="bg-brand-success-500 hover:bg-brand-success-600 flex w-full justify-center rounded-lg px-4 py-2.5 text-sm font-medium text-white sm:w-auto">
-              儲存變更
-            </button>
-          </div>
-        </form>
+  <Modal v-if="isProfileInfoModal" size="xl" @close="isProfileInfoModal = false">
+    <div class="no-scrollbar relative p-4 lg:p-11">
+      <div class="px-2 pr-14">
+        <h4 class="mb-2 text-left text-2xl font-semibold text-gray-800 dark:text-white/90">
+          編輯會員資料
+        </h4>
+        <p class="mb-6 text-left text-sm text-gray-500 lg:mb-7 dark:text-gray-400">
+          更新會員的詳細資訊
+        </p>
       </div>
-    </template>
-  </ProfileModal>
+
+      <form class="flex flex-col" @submit.prevent="saveProfile">
+        <div class="custom-scrollbar h-114.5 overflow-y-auto p-2">
+          <div>
+            <h5 class="mb-5 text-left text-lg font-medium text-gray-800 lg:mb-6 dark:text-white/90">
+              基本資料
+            </h5>
+
+            <div class="grid grid-cols-1 gap-x-6 gap-y-5 lg:grid-cols-2">
+              <div>
+                <label
+                  class="mb-1.5 block text-left text-sm font-medium text-gray-700 dark:text-gray-400">
+                  姓名
+                </label>
+                <input
+                  v-model="selectedUser.name"
+                  type="text"
+                  class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full appearance-none rounded-lg border border-gray-300 bg-transparent bg-none px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30" />
+              </div>
+
+              <div>
+                <label
+                  class="mb-1.5 block text-left text-sm font-medium text-gray-700 dark:text-gray-400">
+                  職位
+                </label>
+                <input
+                  v-model="selectedUser.job"
+                  type="text"
+                  class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full appearance-none rounded-lg border border-gray-300 bg-transparent bg-none px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30" />
+              </div>
+
+              <div>
+                <label
+                  class="mb-1.5 block text-left text-sm font-medium text-gray-700 dark:text-gray-400">
+                  電話
+                </label>
+                <input
+                  v-model="selectedUser.phone"
+                  type="tel"
+                  class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full appearance-none rounded-lg border border-gray-300 bg-transparent bg-none px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30" />
+              </div>
+
+              <div>
+                <label
+                  class="mb-1.5 block text-left text-sm font-medium text-gray-700 dark:text-gray-400">
+                  生日
+                </label>
+                <input
+                  v-model="selectedUser.birthday"
+                  type="date"
+                  class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full appearance-none rounded-lg border border-gray-300 bg-transparent bg-none px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30" />
+              </div>
+            </div>
+          </div>
+          <div class="mt-7">
+            <h5 class="mb-5 text-left text-lg font-medium text-gray-800 lg:mb-6 dark:text-white/90">
+              其他資訊
+            </h5>
+
+            <div class="grid grid-cols-1 gap-x-6 gap-y-5 lg:grid-cols-2">
+              <div class="col-span-2 lg:col-span-1">
+                <label
+                  class="mb-1.5 block text-left text-sm font-medium text-gray-700 dark:text-gray-400">
+                  城市
+                </label>
+                <input
+                  v-model="selectedUser.city"
+                  type="text"
+                  class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-300 bg-transparent bg-none px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30" />
+              </div>
+
+              <div class="col-span-2 lg:col-span-1">
+                <label
+                  class="mb-1.5 block text-left text-sm font-medium text-gray-700 dark:text-gray-400">
+                  點數
+                </label>
+                <input
+                  v-model.number="selectedUser.point"
+                  type="number"
+                  class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full appearance-none rounded-lg border border-gray-300 bg-transparent bg-none px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30" />
+              </div>
+
+              <div class="col-span-2 lg:col-span-1">
+                <label
+                  class="mb-1.5text-left flex items-center gap-2 text-sm font-medium text-gray-700 dark:text-gray-400">
+                  <input
+                    v-model="selectedUser.hasPriorExp"
+                    type="checkbox"
+                    class="text-brand-500 focus:ring-brand-500 h-4 w-4 rounded border-gray-300" />
+                  有領養經驗
+                </label>
+              </div>
+
+              <div class="col-span-2 lg:col-span-1">
+                <label
+                  class="mb-1.5text-left flex items-center gap-2 text-sm font-medium text-gray-700 dark:text-gray-400">
+                  <input
+                    v-model="selectedUser.isSubscribe"
+                    type="checkbox"
+                    class="text-brand-500 focus:ring-brand-500 h-4 w-4 rounded border-gray-300" />
+                  已訂閱
+                </label>
+              </div>
+
+              <div class="col-span-2">
+                <label
+                  class="mb-1.5 block text-left text-sm font-medium text-gray-700 dark:text-gray-400">
+                  備註
+                </label>
+                <textarea
+                  v-model="selectedUser.note"
+                  rows="3"
+                  class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 w-full rounded-lg border border-gray-300 bg-transparent bg-none px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30"></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="mt-6 flex items-center gap-3 px-2 lg:justify-end">
+          <button
+            @click="isProfileInfoModal = false"
+            type="button"
+            class="flex w-full justify-center rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 sm:w-auto dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-white/3">
+            取消
+          </button>
+          <button
+            type="submit"
+            class="bg-brand-success-500 hover:bg-brand-success-600 flex w-full justify-center rounded-lg px-4 py-2.5 text-sm font-medium text-white sm:w-auto">
+            儲存變更
+          </button>
+        </div>
+      </form>
+    </div>
+  </Modal>
 </template>
 
 <style scoped></style>

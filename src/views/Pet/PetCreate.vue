@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import request from '@/api/axios'
 import PageBreadcrumb from '@/components/Pet/PageBreadcrumb.vue'
+import { notify, notifyError } from '@/composables/useNotify'
 
 const router = useRouter()
 const currentPageTitle = ref('新增寵物資料')
@@ -40,11 +41,11 @@ const handleSubmit = async () => {
     // 呼叫你的 POST API
     // 業務失敗會被攔截器轉成 reject，走到這裡即代表成功
     await request.post('/Pet', form.value)
-    alert('建立成功！')
+    notify.success('建立成功！')
     router.push({ name: 'admin-petlist' }) // 成功後導回列表頁
   } catch (error) {
     console.error('提交失敗:', error)
-    alert('建立失敗：' + (error.message || '未知錯誤'))
+    notifyError(error, '建立失敗：' + (error.message || '未知錯誤'))
   } finally {
     loading.value = false
   }

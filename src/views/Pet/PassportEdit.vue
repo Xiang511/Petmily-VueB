@@ -3,6 +3,7 @@ import { ref, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import request from '@/api/axios'
 import PageBreadcrumb from '@/components/Pet/PageBreadcrumb.vue'
+import { notify, notifyError } from '@/composables/useNotify'
 
 const router = useRouter()
 const route = useRoute()
@@ -44,12 +45,12 @@ const fetchPassportData = async () => {
         updatedAt: new Date().toISOString(),
       }
     } else {
-      alert('找不到該筆紀錄')
+      notify.error('找不到該筆紀錄')
       goBack()
     }
   } catch (error) {
     console.error('讀取失敗:', error)
-    alert('資料讀取失敗')
+    notifyError(error, '資料讀取失敗')
   } finally {
     fetching.value = false
   }
@@ -60,16 +61,13 @@ const handleSubmit = async () => {
   loading.value = true
   try {
     // 業務失敗會被攔截器轉成 reject，走到這裡即代表成功（含 204）
-    await request.put(
-      `/PassPort/${passportId}`,
-      form.value,
-    )
+    await request.put(`/PassPort/${passportId}`, form.value)
 
-    alert('健康護照修改成功！')
+    notify.success('健康護照修改成功！')
     router.push({ name: 'admin-passportlist' })
   } catch (error) {
     console.error('更新失敗:', error)
-    alert('修改失敗：' + (error.message || '未知錯誤'))
+    notifyError(error, '修改失敗：' + (error.message || '未知錯誤'))
   } finally {
     loading.value = false
   }

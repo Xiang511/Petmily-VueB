@@ -4,6 +4,7 @@ import request from '@/api/axios'
 import { CheckCircle, XCircle, X, MapPin } from 'lucide-vue-next'
 import { LMap, LTileLayer, LMarker, LPopup } from '@vue-leaflet/vue-leaflet'
 import 'leaflet/dist/leaflet.css'
+import Modal from '@/components/base/ui/Modal.vue'
 
 const loginActivities = reactive([])
 const search = ref('')
@@ -501,30 +502,24 @@ onMounted(() => {
   </div>
 
   <!-- IP Location Modal -->
-  <Teleport to="body">
-    <Transition name="modal">
-      <div
-        v-if="isModalOpen"
-        class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-        @click.self="closeModal">
-        <div class="relative w-full max-w-4xl rounded-2xl bg-white p-6 shadow-2xl dark:bg-gray-900">
-          <!-- Modal Header -->
-          <div class="flex items-center justify-between pb-4 dark:border-gray-700">
-            <div class="invisible flex items-center gap-3">
-              <MapPin class="text-blue-600 dark:text-blue-400" :size="50" />
-              <h2 class="text-xl font-semibold text-gray-800 dark:text-white">登入位置資訊</h2>
-            </div>
-            <button
-              @click="closeModal"
-              class="rounded-lg p-2 text-gray-500 transition-colors hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800">
-              <X :size="20" />
-            </button>
-          </div>
+  <Modal v-if="isModalOpen" size="2xl" @close="closeModal">
+    <!-- Modal Header -->
+    <div class="flex items-center justify-between pb-4 dark:border-gray-700">
+      <div class="invisible flex items-center gap-3">
+        <MapPin class="text-blue-600 dark:text-blue-400" :size="50" />
+        <h2 class="text-xl font-semibold text-gray-800 dark:text-white">登入位置資訊</h2>
+      </div>
+      <button
+        @click="closeModal"
+        class="rounded-lg p-2 text-gray-500 transition-colors hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800">
+        <X :size="20" />
+      </button>
+    </div>
 
-          <!-- Content -->
-          <div v-if="locationData && selectedActivity" class="space-y-6">
-            <!-- Info Cards -->
-            <!-- <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+    <!-- Content -->
+    <div v-if="locationData && selectedActivity" class="space-y-6">
+      <!-- Info Cards -->
+      <!-- <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
               <div class="rounded-lg bg-blue-50 p-4 dark:bg-blue-900/20">
                 <p class="mb-1 text-xs text-blue-600 dark:text-blue-400">使用者 ID</p>
                 <p class="font-semibold text-gray-800 dark:text-white">
@@ -551,94 +546,91 @@ onMounted(() => {
               </div>
             </div> -->
 
-            <!-- Additional Info -->
-            <div class="rounded-lg border border-gray-200 p-4 dark:border-gray-700">
-              <h3 class="mb-3 font-semibold text-gray-800 dark:text-white">詳細資訊</h3>
-              <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
-                <div class="flex justify-between">
-                  <span class="text-sm text-gray-500 dark:text-gray-400">地區：</span>
-                  <span class="text-sm font-medium text-gray-800 dark:text-white">
-                    {{ locationData.region || '未知' }}
-                  </span>
-                </div>
-                <div class="flex justify-between">
-                  <span class="text-sm text-gray-500 dark:text-gray-400">時區：</span>
-                  <span class="text-sm font-medium text-gray-800 dark:text-white">
-                    {{ locationData.timezone || '未知' }}
-                  </span>
-                </div>
-                <div class="flex justify-between">
-                  <span class="text-sm text-gray-500 dark:text-gray-400">ISP：</span>
-                  <span class="text-sm font-medium text-gray-800 dark:text-white">
-                    {{ locationData.org || '未知' }}
-                  </span>
-                </div>
-                <div class="flex justify-between">
-                  <span class="text-sm text-gray-500 dark:text-gray-400">座標：</span>
-                  <span class="font-mono text-sm font-medium text-gray-800 dark:text-white">
-                    {{ locationData.latitude?.toFixed(4) }},
-                    {{ locationData.longitude?.toFixed(4) }}
-                  </span>
-                </div>
-                <div class="flex justify-between">
-                  <span class="text-sm text-gray-500 dark:text-gray-400">登入時間：</span>
-                  <span class="text-sm font-medium text-gray-800 dark:text-white">
-                    {{ formatDateTime(selectedActivity.timestamp) }}
-                  </span>
-                </div>
-                <div class="flex justify-between">
-                  <span class="text-sm text-gray-500 dark:text-gray-400">狀態：</span>
-                  <span
-                    :class="[
-                      'text-sm font-medium',
-                      selectedActivity.status === 'success'
-                        ? 'text-green-600 dark:text-green-400'
-                        : 'text-red-600 dark:text-red-400',
-                    ]">
-                    {{ selectedActivity.status === 'success' ? '成功' : '失敗' }}
-                  </span>
-                </div>
-              </div>
-              <div
-                v-if="locationData.isLocal"
-                class="mt-3 rounded bg-yellow-50 p-3 dark:bg-yellow-900/20">
-                <p class="text-sm text-yellow-800 dark:text-yellow-200">
-                  偵測到本地IP地址 採用預設位置顯示
-                </p>
-              </div>
-            </div>
-
-            <!-- Map -->
-            <div class="overflow-hidden rounded-lg border border-gray-200 dark:border-gray-700">
-              <div class="map">
-                <l-map
-                  :key="mapKey"
-                  ref="map"
-                  :zoom="mapZoom"
-                  :center="mapCenter"
-                  :use-global-leaflet="false">
-                  <l-tile-layer
-                    url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-                    attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-                    layer-type="base"
-                    name="OpenStreetMap"></l-tile-layer>
-                  <l-marker :lat-lng="mapCenter">
-                    <l-popup>
-                      <div class="text-center">
-                        <p class="font-semibold">{{ locationData.city }}</p>
-                        <p class="text-sm text-gray-600">{{ locationData.country_name }}</p>
-                        <p class="text-xs text-gray-500">{{ locationData.ip }}</p>
-                      </div>
-                    </l-popup>
-                  </l-marker>
-                </l-map>
-              </div>
-            </div>
+      <!-- Additional Info -->
+      <div class="rounded-lg border border-gray-200 p-4 dark:border-gray-700">
+        <h3 class="mb-3 font-semibold text-gray-800 dark:text-white">詳細資訊</h3>
+        <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
+          <div class="flex justify-between">
+            <span class="text-sm text-gray-500 dark:text-gray-400">地區：</span>
+            <span class="text-sm font-medium text-gray-800 dark:text-white">
+              {{ locationData.region || '未知' }}
+            </span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-sm text-gray-500 dark:text-gray-400">時區：</span>
+            <span class="text-sm font-medium text-gray-800 dark:text-white">
+              {{ locationData.timezone || '未知' }}
+            </span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-sm text-gray-500 dark:text-gray-400">ISP：</span>
+            <span class="text-sm font-medium text-gray-800 dark:text-white">
+              {{ locationData.org || '未知' }}
+            </span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-sm text-gray-500 dark:text-gray-400">座標：</span>
+            <span class="font-mono text-sm font-medium text-gray-800 dark:text-white">
+              {{ locationData.latitude?.toFixed(4) }},
+              {{ locationData.longitude?.toFixed(4) }}
+            </span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-sm text-gray-500 dark:text-gray-400">登入時間：</span>
+            <span class="text-sm font-medium text-gray-800 dark:text-white">
+              {{ formatDateTime(selectedActivity.timestamp) }}
+            </span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-sm text-gray-500 dark:text-gray-400">狀態：</span>
+            <span
+              :class="[
+                'text-sm font-medium',
+                selectedActivity.status === 'success'
+                  ? 'text-green-600 dark:text-green-400'
+                  : 'text-red-600 dark:text-red-400',
+              ]">
+              {{ selectedActivity.status === 'success' ? '成功' : '失敗' }}
+            </span>
           </div>
         </div>
+        <div
+          v-if="locationData.isLocal"
+          class="mt-3 rounded bg-yellow-50 p-3 dark:bg-yellow-900/20">
+          <p class="text-sm text-yellow-800 dark:text-yellow-200">
+            偵測到本地IP地址 採用預設位置顯示
+          </p>
+        </div>
       </div>
-    </Transition>
-  </Teleport>
+
+      <!-- Map -->
+      <div class="overflow-hidden rounded-lg border border-gray-200 dark:border-gray-700">
+        <div class="map">
+          <l-map
+            :key="mapKey"
+            ref="map"
+            :zoom="mapZoom"
+            :center="mapCenter"
+            :use-global-leaflet="false">
+            <l-tile-layer
+              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+              attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+              layer-type="base"
+              name="OpenStreetMap"></l-tile-layer>
+            <l-marker :lat-lng="mapCenter">
+              <l-popup>
+                <div class="text-center">
+                  <p class="font-semibold">{{ locationData.city }}</p>
+                  <p class="text-sm text-gray-600">{{ locationData.country_name }}</p>
+                  <p class="text-xs text-gray-500">{{ locationData.ip }}</p>
+                </div>
+              </l-popup>
+            </l-marker>
+          </l-map>
+        </div>
+      </div>
+    </div>
+  </Modal>
 </template>
 
 <style scoped>
@@ -659,26 +651,6 @@ onMounted(() => {
   background: #555;
 }
 
-/* Modal Transitions */
-.modal-enter-active,
-.modal-leave-active {
-  transition: opacity 0.3s ease;
-}
-
-.modal-enter-from,
-.modal-leave-to {
-  opacity: 0;
-}
-
-.modal-enter-active > div,
-.modal-leave-active > div {
-  transition: transform 0.3s ease;
-}
-
-.modal-enter-from > div,
-.modal-leave-to > div {
-  transform: scale(0.9);
-}
 .map {
   height: 300px;
   width: 100%;

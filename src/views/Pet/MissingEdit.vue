@@ -3,6 +3,7 @@ import { ref, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import request from '@/api/axios'
 import PageBreadcrumb from '@/components/Pet/PageBreadcrumb.vue'
+import { notify, notifyError } from '@/composables/useNotify'
 
 const router = useRouter()
 const route = useRoute()
@@ -57,12 +58,12 @@ const fetchReportData = async () => {
         updatedAt: data.updatedAt,
       }
     } else {
-      alert('找不到該筆走失紀錄')
+      notify.error('找不到該筆走失紀錄')
       goBack()
     }
   } catch (error) {
     console.error('讀取失敗:', error)
-    alert('無法讀取資料')
+    notifyError(error, '無法讀取資料')
   } finally {
     fetching.value = false
   }
@@ -73,16 +74,13 @@ const handleSubmit = async () => {
   loading.value = true
   try {
     // 業務失敗會被攔截器轉成 reject，走到這裡即代表成功（含 204）
-    await request.put(
-      `/MissingReports/${reportId}`,
-      form.value,
-    )
+    await request.put(`/MissingReports/${reportId}`, form.value)
 
-    alert('資料儲存成功！')
+    notify.success('資料儲存成功！')
     router.push({ name: 'admin-missinglist' })
   } catch (error) {
     console.error('更新失敗:', error)
-    alert('儲存失敗：' + (error.message || '未知錯誤'))
+    notifyError(error, '儲存失敗：' + (error.message || '未知錯誤'))
   } finally {
     loading.value = false
   }

@@ -3,6 +3,8 @@ import { ref, onMounted, computed, watch } from 'vue'
 import request from '@/api/axios'
 import Modal from '@/components/base/ui/Modal.vue'
 import { EditIcon, Trash2 } from 'lucide-vue-next'
+import { notify, notifyError } from '@/composables/useNotify'
+import { confirm } from '@/composables/useConfirm'
 
 const questions = ref([])
 const isLoading = ref(false)
@@ -106,7 +108,7 @@ const openModal = (item = null) => {
 const saveQuestion = async () => {
   // 注意：這裡檢查要用大寫 GameName，因為你的 ref 定義是大寫
   if (!newQuestion.value.GameName || !newQuestion.value.Questions) {
-    alert('請填寫必填欄位 (題目類型與內容)')
+    notify.warning('請填寫必填欄位 (題目類型與內容)')
     console.log('驗證失敗，目前的資料：', newQuestion.value) // 除錯
     return
   }
@@ -131,82 +133,47 @@ const saveQuestion = async () => {
 
     if (isEditMode.value) {
       // 編輯模式：使用 PUT 請求
-      response = await request.put(`/Questions/${editingId.value}`, payload, {
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      })
+      response = await request.put(`/Questions/${editingId.value}`, payload)
     } else {
       // 新增模式：使用 POST 請求
       console.log(`新增模式 - 發送 POST 請求到: /Questions`)
-      response = await request.post('/Questions', payload, {
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      })
+      response = await request.post('/Questions', payload)
     }
 
     console.log('API 回應:', response.data)
 
     // 業務失敗會被攔截器轉成 reject，走到這裡即代表成功
     const successMessage = isEditMode.value ? '資料已成功修改！' : '資料已成功存入資料庫！'
-    alert(successMessage)
+    notify.success(successMessage)
     closeModal() // 自動執行清空邏輯
     await fetchQuestions()
   } catch (error) {
     console.error('完整錯誤訊息:', error)
 
-    // 詳細的錯誤診斷
-    if (error.isBusinessError) {
-      // HTTP 200 但業務失敗（訊息已由攔截器放進 error.message）
-      alert('儲存失敗：' + (error.message || '未知錯誤'))
-    } else if (error.response) {
-      // 伺服器有回應，但狀態碼表示錯誤
-      console.error('HTTP 狀態碼:', error.response.status)
-      console.error('伺服器回應:', error.response.data)
-      alert(`伺服器錯誤 (${error.response.status})：${error.message || '請檢查伺服器日誌'}`)
-    } else if (error.request) {
-      // 請求已發送但沒有收到回應
-      console.error('未收到伺服器回應:', error.request)
-      alert('無法連線到伺服器，請檢查：\n1. 後端服務是否正在運行\n2. URL 是否正確\n3. 防火牆設置')
-    } else {
-      // 其他錯誤
-      console.error('錯誤訊息:', error.message)
-      alert('發生錯誤：' + error.message)
-    }
+    // 網路中斷、逾時由攔截器統一提示，這裡只處理伺服器有回應的錯誤
+    if (error.response) notifyError(error, '儲存失敗：' + error.message)
   } finally {
     isSubmitting.value = false
   }
 }
 // 刪除題目
 const deleteQuestion = async (id) => {
-  if (!confirm('確定要刪除此題目嗎？')) {
+  if (!(await confirm('確定要刪除此題目嗎？', { danger: true, confirmText: '刪除' }))) {
     return
   }
 
   try {
     console.log(`刪除題目 ID: ${id}`)
-    const response = await request.delete(`/Questions/${id}`, {
-      headers: {
-        'Content-Type': 'application/json',
-      },
-    })
+    const response = await request.delete(`/Questions/${id}`)
     console.log('刪除回應:', response.data)
 
     // 業務失敗會被攔截器轉成 reject，走到這裡即代表成功
-    alert('題目已成功刪除！')
+    notify.success('題目已成功刪除！')
     await fetchQuestions()
   } catch (error) {
     console.error('刪除失敗:', error)
-    if (error.isBusinessError) {
-      alert('刪除失敗：' + (error.message || '未知錯誤'))
-    } else if (error.response) {
-      alert(`刪除失敗 (${error.response.status})：${error.message || '請檢查伺服器日誌'}`)
-    } else if (error.request) {
-      alert('無法連線到伺服器')
-    } else {
-      alert('刪除失敗：' + error.message)
-    }
+    // 網路中斷、逾時由攔截器統一提示，這裡只處理伺服器有回應的錯誤
+    if (error.response) notifyError(error, '刪除失敗：' + error.message)
   }
 }
 </script>
@@ -360,162 +327,153 @@ const deleteQuestion = async (id) => {
   </div>
 
   <!-- Modal 新增題目-->
-  <Modal v-if="isModalOpen" :fullScreenBackdrop="false" @close="closeModal">
-    <template #body>
-      <div class="fixed inset-0 bg-gray-900/40 backdrop-blur-sm" @click="closeModal"></div>
-      <div
-        class="relative z-10 w-full max-w-2xl overflow-hidden rounded-2xl bg-white shadow-xl dark:bg-gray-900">
-        <!-- Header -->
-        <div
-          class="flex items-center justify-between border-b border-gray-100 px-6 py-4 dark:border-gray-800">
-          <h3 class="text-xl text-gray-800 dark:text-white">
-            {{ isEditMode ? '編輯題目' : '新增題目' }}
-          </h3>
-          <button @click="closeModal" class="text-gray-400 transition-colors hover:text-gray-600">
-            <span class="text-2xl">&times;</span>
-          </button>
+  <Modal v-if="isModalOpen" size="lg" @close="closeModal">
+    <!-- Header -->
+    <div
+      class="flex items-center justify-between border-b border-gray-100 px-6 py-4 dark:border-gray-800">
+      <h3 class="text-xl text-gray-800 dark:text-white">
+        {{ isEditMode ? '編輯題目' : '新增題目' }}
+      </h3>
+      <button @click="closeModal" class="text-gray-400 transition-colors hover:text-gray-600">
+        <span class="text-2xl">&times;</span>
+      </button>
+    </div>
+
+    <!-- Body (表單內容) -->
+    <div class="custom-scrollbar max-h-[70vh] space-y-4 overflow-y-auto p-6">
+      <!-- 題目類型 -->
+      <div>
+        <label class="text-theme-sm mb-1 block font-medium text-gray-700 dark:text-white">
+          題目類型
+          <span class="text-error-500">*</span>
+        </label>
+        <select
+          v-model="newQuestion.GameName"
+          class="text-theme-sm focus:border-brand-500 w-full rounded-lg border border-gray-300 px-4 py-2 outline-none dark:bg-gray-900 dark:text-gray-500">
+          <option value="" disabled>請選擇既有類型</option>
+          <!-- 使用 v-for 跑原本篩選用的 gameCategories，但排除「全部」 -->
+          <option v-for="cat in gameCategories.filter((c) => c !== '全部')" :key="cat" :value="cat">
+            {{ cat }}
+          </option>
+        </select>
+      </div>
+
+      <!-- 題目內容 -->
+      <div>
+        <label class="text-theme-sm mb-1 block font-medium text-gray-700 dark:text-white">
+          題目內容
+          <span class="text-error-500">*</span>
+        </label>
+        <textarea
+          v-model="newQuestion.Questions"
+          rows="3"
+          placeholder="輸入題目內容"
+          class="text-theme-sm focus:border-brand-500 w-full rounded-lg border border-gray-300 px-4 py-2 outline-none dark:text-gray-500"></textarea>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4">
+        <!-- 題目形式 (唯讀範例) -->
+        <div>
+          <label class="text-theme-sm mb-1 block font-medium text-gray-700 dark:text-white">
+            題目形式
+            <span class="text-error-500">*</span>
+          </label>
+          <select
+            v-model="newQuestion.Type"
+            class="text-theme-sm focus:border-brand-500 w-full rounded-lg border border-gray-300 px-4 py-2 outline-none dark:bg-gray-900 dark:text-gray-500">
+            <option value="問答">問答</option>
+            <!-- <option value="多選">多選</option> -->
+          </select>
         </div>
+        <!-- 正確答案 (根據形式動態顯示) -->
+        <div>
+          <label class="text-theme-sm mb-1 block font-medium text-gray-700 dark:text-white">
+            正確答案
+            <span class="text-error-500">*</span>
+          </label>
 
-        <!-- Body (表單內容) -->
-        <div class="custom-scrollbar max-h-[70vh] space-y-4 overflow-y-auto p-6">
-          <!-- 題目類型 -->
-          <div>
-            <label class="text-theme-sm mb-1 block font-medium text-gray-700 dark:text-white">
-              題目類型
-              <span class="text-error-500">*</span>
-            </label>
-            <select
-              v-model="newQuestion.GameName"
-              class="text-theme-sm focus:border-brand-500 w-full rounded-lg border border-gray-300 px-4 py-2 outline-none dark:bg-gray-900 dark:text-gray-500">
-              <option value="" disabled>請選擇既有類型</option>
-              <!-- 使用 v-for 跑原本篩選用的 gameCategories，但排除「全部」 -->
-              <option
-                v-for="cat in gameCategories.filter((c) => c !== '全部')"
-                :key="cat"
-                :value="cat">
-                {{ cat }}
-              </option>
-            </select>
-          </div>
+          <!-- A 區塊：問答 -->
+          <select
+            v-if="newQuestion.Type === '問答'"
+            v-model.number="newQuestion.Answers"
+            class="text-theme-sm focus:border-brand-500 w-full rounded-lg border border-gray-300 px-4 py-2 transition-all outline-none dark:text-gray-500">
+            <option :value="1">是 (Yes)</option>
+            <option :value="0">否 (No)</option>
+          </select>
 
-          <!-- 題目內容 -->
-          <div>
-            <label class="text-theme-sm mb-1 block font-medium text-gray-700 dark:text-white">
-              題目內容
-              <span class="text-error-500">*</span>
-            </label>
-            <textarea
-              v-model="newQuestion.Questions"
-              rows="3"
-              placeholder="輸入題目內容"
-              class="text-theme-sm focus:border-brand-500 w-full rounded-lg border border-gray-300 px-4 py-2 outline-none dark:text-gray-500"></textarea>
-          </div>
-
-          <div class="grid grid-cols-2 gap-4">
-            <!-- 題目形式 (唯讀範例) -->
-            <div>
-              <label class="text-theme-sm mb-1 block font-medium text-gray-700 dark:text-white">
-                題目形式
-                <span class="text-error-500">*</span>
-              </label>
-              <select
-                v-model="newQuestion.Type"
-                class="text-theme-sm focus:border-brand-500 w-full rounded-lg border border-gray-300 px-4 py-2 outline-none dark:bg-gray-900 dark:text-gray-500">
-                <option value="問答">問答</option>
-                <!-- <option value="多選">多選</option> -->
-              </select>
-            </div>
-            <!-- 正確答案 (根據形式動態顯示) -->
-            <div>
-              <label class="text-theme-sm mb-1 block font-medium text-gray-700 dark:text-white">
-                正確答案
-                <span class="text-error-500">*</span>
-              </label>
-
-              <!-- A 區塊：問答 -->
-              <select
-                v-if="newQuestion.Type === '問答'"
-                v-model.number="newQuestion.Answers"
-                class="text-theme-sm focus:border-brand-500 w-full rounded-lg border border-gray-300 px-4 py-2 transition-all outline-none dark:text-gray-500">
-                <option :value="1">是 (Yes)</option>
-                <option :value="0">否 (No)</option>
-              </select>
-
-              <!-- B 區塊：多選 (如果 Type 不是問答，就顯示這個) -->
-              <select
-                v-else
-                v-model.number="newQuestion.Answers"
-                class="text-theme-sm focus:border-brand-500 w-full rounded-lg border border-gray-300 px-4 py-2 transition-all outline-none dark:text-gray-500">
-                <option :value="1">1</option>
-                <option :value="2">2</option>
-                <option :value="3">3</option>
-                <option :value="4">4</option>
-              </select>
-            </div>
-          </div>
-
-          <!-- 詳細解答 -->
-          <div>
-            <label class="text-theme-sm mb-1 block font-medium text-gray-700 dark:text-white">
-              詳細解答
-              <span class="text-error-500">*</span>
-            </label>
-            <textarea
-              v-model="newQuestion.AnswersDetail"
-              rows="3"
-              placeholder="輸入詳細解答"
-              class="text-theme-sm focus:border-brand-500 w-full rounded-lg border border-gray-300 px-4 py-2 outline-none dark:text-gray-500"></textarea>
-          </div>
-
-          <div class="grid grid-cols-2 gap-4">
-            <!-- 解題獎勵 -->
-            <div>
-              <label class="text-theme-sm mb-1 block font-medium text-gray-700 dark:text-white">
-                解題獎勵 (點數)
-                <span class="text-error-500">*</span>
-              </label>
-              <select
-                v-model.number="newQuestion.Rewards"
-                class="text-theme-sm focus:border-brand-500 w-full rounded-lg border border-gray-300 px-4 py-2 outline-none dark:bg-gray-900 dark:text-gray-500">
-                <option :value="10">10 點</option>
-                <option :value="20">20 點</option>
-                <option :value="30">30 點</option>
-              </select>
-            </div>
-
-            <!-- 啟用狀態 (改回 Select 方式) -->
-            <div>
-              <label class="text-theme-sm mb-1 block font-medium text-gray-700 dark:text-white">
-                啓用狀態
-                <span class="text-error-500">*</span>
-              </label>
-              <select
-                v-model="newQuestion.IsActive"
-                class="text-theme-sm focus:border-brand-500 w-full rounded-lg border border-gray-300 px-4 py-2 transition-all outline-none dark:text-gray-500">
-                <option :value="true">啓用</option>
-                <option :value="false">停用</option>
-              </select>
-            </div>
-          </div>
-        </div>
-        <!-- Footer -->
-        <div
-          class="flex items-center justify-end gap-3 border-t border-gray-100 bg-gray-50/50 px-6 py-4 dark:border-gray-800 dark:bg-gray-900">
-          <button
-            @click="saveQuestion"
-            :disabled="isSubmitting"
-            class="bg-brand-success-500 flex items-center gap-2 rounded-lg px-5 py-2 text-white transition-all active:scale-95 disabled:cursor-not-allowed disabled:opacity-50">
-            <!-- 如果正在傳輸，顯示一個簡單的小轉圈或文字 -->
-            <span v-if="isSubmitting" class="animate-spin text-lg">⏳</span>
-            {{ isSubmitting ? '處理中...' : isEditMode ? '確認修改' : '確認新增' }}
-          </button>
-          <button
-            @click="closeModal"
-            class="text-theme-sm rounded-lg border border-gray-300 bg-white px-5 py-2 font-semibold text-gray-700 hover:bg-gray-50 active:scale-95">
-            取消
-          </button>
+          <!-- B 區塊：多選 (如果 Type 不是問答，就顯示這個) -->
+          <select
+            v-else
+            v-model.number="newQuestion.Answers"
+            class="text-theme-sm focus:border-brand-500 w-full rounded-lg border border-gray-300 px-4 py-2 transition-all outline-none dark:text-gray-500">
+            <option :value="1">1</option>
+            <option :value="2">2</option>
+            <option :value="3">3</option>
+            <option :value="4">4</option>
+          </select>
         </div>
       </div>
-    </template>
+
+      <!-- 詳細解答 -->
+      <div>
+        <label class="text-theme-sm mb-1 block font-medium text-gray-700 dark:text-white">
+          詳細解答
+          <span class="text-error-500">*</span>
+        </label>
+        <textarea
+          v-model="newQuestion.AnswersDetail"
+          rows="3"
+          placeholder="輸入詳細解答"
+          class="text-theme-sm focus:border-brand-500 w-full rounded-lg border border-gray-300 px-4 py-2 outline-none dark:text-gray-500"></textarea>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4">
+        <!-- 解題獎勵 -->
+        <div>
+          <label class="text-theme-sm mb-1 block font-medium text-gray-700 dark:text-white">
+            解題獎勵 (點數)
+            <span class="text-error-500">*</span>
+          </label>
+          <select
+            v-model.number="newQuestion.Rewards"
+            class="text-theme-sm focus:border-brand-500 w-full rounded-lg border border-gray-300 px-4 py-2 outline-none dark:bg-gray-900 dark:text-gray-500">
+            <option :value="10">10 點</option>
+            <option :value="20">20 點</option>
+            <option :value="30">30 點</option>
+          </select>
+        </div>
+
+        <!-- 啟用狀態 (改回 Select 方式) -->
+        <div>
+          <label class="text-theme-sm mb-1 block font-medium text-gray-700 dark:text-white">
+            啓用狀態
+            <span class="text-error-500">*</span>
+          </label>
+          <select
+            v-model="newQuestion.IsActive"
+            class="text-theme-sm focus:border-brand-500 w-full rounded-lg border border-gray-300 px-4 py-2 transition-all outline-none dark:text-gray-500">
+            <option :value="true">啓用</option>
+            <option :value="false">停用</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <!-- Footer -->
+    <div
+      class="flex items-center justify-end gap-3 border-t border-gray-100 bg-gray-50/50 px-6 py-4 dark:border-gray-800 dark:bg-gray-900">
+      <button
+        @click="saveQuestion"
+        :disabled="isSubmitting"
+        class="bg-brand-success-500 flex items-center gap-2 rounded-lg px-5 py-2 text-white transition-all active:scale-95 disabled:cursor-not-allowed disabled:opacity-50">
+        <!-- 如果正在傳輸，顯示一個簡單的小轉圈或文字 -->
+        <span v-if="isSubmitting" class="animate-spin text-lg">⏳</span>
+        {{ isSubmitting ? '處理中...' : isEditMode ? '確認修改' : '確認新增' }}
+      </button>
+      <button
+        @click="closeModal"
+        class="text-theme-sm rounded-lg border border-gray-300 bg-white px-5 py-2 font-semibold text-gray-700 hover:bg-gray-50 active:scale-95">
+        取消
+      </button>
+    </div>
   </Modal>
 </template>

@@ -3,6 +3,7 @@ import { ref, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import request from '@/api/axios'
 import PageBreadcrumb from '@/components/Pet/PageBreadcrumb.vue'
+import { notify, notifyError } from '@/composables/useNotify'
 
 const router = useRouter()
 const route = useRoute()
@@ -55,12 +56,12 @@ const fetchAdoptionData = async () => {
         followUpDeadline: formatDateForInput(data.followUpDeadline),
       }
     } else {
-      alert('找不到該筆紀錄')
+      notify.error('找不到該筆紀錄')
       goBack()
     }
   } catch (error) {
     console.error('取得資料失敗:', error)
-    alert('讀取資料失敗')
+    notifyError(error, '讀取資料失敗')
   } finally {
     fetching.value = false
   }
@@ -71,16 +72,13 @@ const handleSubmit = async () => {
   loading.value = true
   try {
     // 業務失敗會被攔截器轉成 reject，走到這裡即代表成功（含 204）
-    await request.put(
-      `/AdoptionRecord/${adoptionId}`,
-      form.value,
-    )
+    await request.put(`/AdoptionRecord/${adoptionId}`, form.value)
 
-    alert('修改成功！')
+    notify.success('修改成功！')
     router.push({ name: 'admin-adoptlist' })
   } catch (error) {
     console.error('更新失敗:', error)
-    alert('修改失敗：' + (error.message || '未知錯誤'))
+    notifyError(error, '修改失敗：' + (error.message || '未知錯誤'))
   } finally {
     loading.value = false
   }

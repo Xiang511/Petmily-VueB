@@ -3,6 +3,7 @@ import { ref, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import request from '@/api/axios'
 import PageBreadcrumb from '@/components/Pet/PageBreadcrumb.vue'
+import { notify, notifyError } from '@/composables/useNotify'
 
 const router = useRouter()
 const route = useRoute() // 用來取得網址參數
@@ -53,12 +54,12 @@ const fetchPetData = async () => {
         updatedAt: new Date().toISOString().split('T')[0], // 編輯時更新「最後更新時間」
       }
     } else {
-      alert('找不到該寵物資料')
+      notify.error('找不到該寵物資料')
       goBack()
     }
   } catch (error) {
     console.error('取得資料失敗:', error)
-    alert('讀取資料失敗')
+    notifyError(error, '讀取資料失敗')
   } finally {
     fetching.value = false
   }
@@ -71,11 +72,11 @@ const handleSubmit = async () => {
     // 根據你的 Controller，PUT 路徑通常是 /api/Pet/{id}
     // 業務失敗會被攔截器轉成 reject，走到這裡即代表成功（含 204 NoContent）
     await request.put(`/Pet/${petId}`, form.value)
-    alert('修改成功！')
+    notify.success('修改成功！')
     router.push({ name: 'admin-petlist' })
   } catch (error) {
     console.error('更新失敗:', error)
-    alert('修改失敗：' + (error.message || '未知錯誤'))
+    notifyError(error, '修改失敗：' + (error.message || '未知錯誤'))
   } finally {
     loading.value = false
   }

@@ -5,6 +5,8 @@ import { useRouter } from 'vue-router'
 import request from '@/api/axios'
 import PageBreadcrumb from '@/components/Pet/PageBreadcrumb.vue'
 import { EditIcon, Trash2, FileText } from 'lucide-vue-next'
+import { notify, notifyError } from '@/composables/useNotify'
+import { confirm } from '@/composables/useConfirm'
 
 // --- 狀態定義 ---
 const currentPageTitle = ref('寵物資料一覽表')
@@ -38,7 +40,7 @@ const fetchPets = async () => {
   } catch (error) {
     // 業務失敗與 4xx/5xx 錯誤都會進到這裡
     console.error('取得資料失敗:', error.message)
-    alert('無法取得資料，請稍後再試')
+    notifyError(error, '無法取得資料，請稍後再試')
   } finally {
     loading.value = false
   }
@@ -46,16 +48,16 @@ const fetchPets = async () => {
 
 // --- 刪除方法 ---
 const deletePet = async (id) => {
-  if (!confirm('確定要刪除嗎?')) return
+  if (!(await confirm('確定要刪除嗎?', { danger: true, confirmText: '刪除' }))) return
 
   try {
     // 後端回傳 NoContent (204) 或 success，Axios 都判定為成功
     await request.patch(`/Pet/${id}`)
-    alert('刪除成功')
+    notify.success('刪除成功')
     fetchPets() // 刷新列表
   } catch (error) {
     console.error('刪除失敗:', error)
-    alert('刪除失敗')
+    notifyError(error, '刪除失敗')
   }
 }
 

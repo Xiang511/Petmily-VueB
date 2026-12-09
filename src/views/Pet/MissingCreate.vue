@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import request from '@/api/axios'
 import PageBreadcrumb from '@/components/Pet/PageBreadcrumb.vue'
+import { notify, notifyError } from '@/composables/useNotify'
 
 const router = useRouter()
 const currentPageTitle = ref('新增走失資料')
@@ -37,11 +38,11 @@ const handleSubmit = async () => {
   try {
     // 業務失敗會被攔截器轉成 reject，走到這裡即代表成功
     await request.post('/MissingReports', form.value)
-    alert('新增成功！')
+    notify.success('新增成功！')
     router.push({ name: 'admin-missinglist' }) // 導回列表
   } catch (error) {
     console.error('提交失敗:', error)
-    alert('新增失敗：' + (error.message || '未知錯誤'))
+    notifyError(error, '新增失敗：' + (error.message || '未知錯誤'))
   } finally {
     loading.value = false
   }

@@ -1,5 +1,4 @@
 <script setup>
-import axios from 'axios'
 import { onMounted, ref } from 'vue'
 import request from '@/api/axios'
 const memberCount = ref(0)

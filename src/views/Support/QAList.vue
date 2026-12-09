@@ -3,6 +3,8 @@ import { ref, onMounted, nextTick } from 'vue'
 import { MessageSquareText, Eye, X } from 'lucide-vue-next'
 import Chart from 'chart.js/auto'
 import request from '@/api/axios'
+import { notify, notifyError } from '@/composables/useNotify'
+import Modal from '@/components/base/ui/Modal.vue'
 
 const qaData = ref([])
 const currentPage = ref(1)
@@ -13,7 +15,7 @@ const isDashboardLoading = ref(false)
 const loadQaData = async (page = 1) => {
   isLoading.value = true
   try {
-    const response = await request.get(`/Support/Qa?page=${page}`)
+    const response = await request.get('/Support/Qa', { params: { page } })
     const result = response.data
     qaData.value = result.items || []
     totalPages.value = result.totalPages || 1
@@ -75,7 +77,7 @@ const openReplyModal = (item) => {
 
 const submitReply = async () => {
   if (!currentQa.value.replyContent) {
-    alert('請填寫回覆內容')
+    notify.warning('請填寫回覆內容')
     return
   }
   isSubmitting.value = true
@@ -87,10 +89,10 @@ const submitReply = async () => {
     })
     showReplyModal.value = false
     loadQaData(currentPage.value)
-    alert('回覆送出成功！')
+    notify.success('回覆送出成功！')
   } catch (error) {
     console.error('API錯誤:', error)
-    alert('回覆失敗，請稍後再試')
+    notifyError(error, '回覆失敗，請稍後再試')
   } finally {
     isSubmitting.value = false
   }
@@ -318,100 +320,92 @@ const renderStatusChart = (statsObj) => {
     </div>
   </div>
 
-  <Teleport to="body">
-    <div
-      v-if="showReplyModal"
-      class="bg-opacity-50 fixed inset-0 z-99999 overflow-y-auto bg-black px-4 backdrop-blur-sm">
-      <div class="min-h-screen w-full py-12">
-        <div class="mx-auto w-full max-w-4xl rounded-lg bg-white shadow-xl">
-          <div class="flex items-center justify-between border-b border-gray-200 px-6 py-4">
-            <h3 class="text-xl font-bold text-gray-800">客服人員回覆</h3>
-            <button
-              @click="showReplyModal = false"
-              class="text-gray-400 transition-colors hover:text-gray-600">
-              <X class="h-6 w-6" />
-            </button>
+  <Modal v-if="showReplyModal" size="2xl" @close="showReplyModal = false">
+    <div class="flex items-center justify-between border-b border-gray-200 px-6 py-4">
+      <h3 class="text-xl font-bold text-gray-800">客服人員回覆</h3>
+      <button
+        @click="showReplyModal = false"
+        class="text-gray-400 transition-colors hover:text-gray-600">
+        <X class="h-6 w-6" />
+      </button>
+    </div>
+
+    <div class="space-y-6 p-6 text-sm">
+      <div class="rounded-md border border-gray-200">
+        <div class="border-b border-gray-200 bg-gray-50 px-4 py-3 font-bold text-gray-700">
+          會員發問內容 (會員ID：{{ currentQa.userId }})
+        </div>
+        <div class="space-y-4 p-6">
+          <div class="flex items-start">
+            <div class="w-32 shrink-0 font-medium text-gray-500">• 問題類型</div>
+            <div class="text-gray-800">{{ currentQa.questionType }}</div>
           </div>
-
-          <div class="space-y-6 p-6 text-sm">
-            <div class="rounded-md border border-gray-200">
-              <div class="border-b border-gray-200 bg-gray-50 px-4 py-3 font-bold text-gray-700">
-                會員發問內容 (會員ID：{{ currentQa.userId }})
-              </div>
-              <div class="space-y-4 p-6">
-                <div class="flex items-start">
-                  <div class="w-32 shrink-0 font-medium text-gray-500">• 問題類型</div>
-                  <div class="text-gray-800">{{ currentQa.questionType }}</div>
-                </div>
-                <div class="flex items-start">
-                  <div class="w-32 shrink-0 font-medium text-gray-500">• 發問時間</div>
-                  <div class="text-gray-800">{{ formatDate(currentQa.questionDate) }}</div>
-                </div>
-                <div class="flex items-start">
-                  <div class="w-32 shrink-0 font-medium text-gray-500">• 主訴</div>
-                  <div class="text-gray-800">{{ currentQa.chiefComplaint }}</div>
-                </div>
-                <div class="flex items-start">
-                  <div class="w-32 shrink-0 font-medium text-gray-500">• 詳細內容</div>
-                  <div
-                    class="min-h-25 flex-1 rounded-md bg-gray-100 p-4 whitespace-pre-wrap text-gray-700">
-                    {{ currentQa.chatContent }}
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div class="rounded-md border border-gray-200">
-              <div class="border-b border-gray-200 bg-gray-50 px-4 py-3 font-bold text-[#20c997]">
-                客服回覆區
-              </div>
-              <div class="space-y-5 p-6">
-                <div class="flex items-center">
-                  <div class="w-32 shrink-0 font-medium text-gray-500">• 處理客服</div>
-                  <input
-                    v-model="currentQa.csname"
-                    type="text"
-                    class="flex-1 rounded-md border border-gray-300 px-4 py-2 focus:border-[#20c997] focus:ring-1 focus:ring-[#20c997] focus:outline-none" />
-                </div>
-                <div class="flex items-start">
-                  <div class="w-32 shrink-0 pt-2 font-medium text-gray-500">• 回覆內容</div>
-                  <textarea
-                    v-model="currentQa.replyContent"
-                    rows="5"
-                    class="flex-1 rounded-md border border-gray-300 px-4 py-3 focus:border-[#20c997] focus:ring-1 focus:ring-[#20c997] focus:outline-none"></textarea>
-                </div>
-                <div class="flex items-center">
-                  <div class="w-32 shrink-0 font-medium text-gray-500">
-                    • 內部備註
-                    <br />
-                    <span class="text-xs font-normal">(填入回覆狀態)</span>
-                  </div>
-                  <input
-                    v-model="currentQa.note"
-                    type="text"
-                    placeholder="例如：追蹤中、已結案"
-                    class="flex-1 rounded-md border border-gray-300 px-4 py-2 focus:border-[#20c997] focus:ring-1 focus:ring-[#20c997] focus:outline-none" />
-                </div>
-              </div>
+          <div class="flex items-start">
+            <div class="w-32 shrink-0 font-medium text-gray-500">• 發問時間</div>
+            <div class="text-gray-800">{{ formatDate(currentQa.questionDate) }}</div>
+          </div>
+          <div class="flex items-start">
+            <div class="w-32 shrink-0 font-medium text-gray-500">• 主訴</div>
+            <div class="text-gray-800">{{ currentQa.chiefComplaint }}</div>
+          </div>
+          <div class="flex items-start">
+            <div class="w-32 shrink-0 font-medium text-gray-500">• 詳細內容</div>
+            <div
+              class="min-h-25 flex-1 rounded-md bg-gray-100 p-4 whitespace-pre-wrap text-gray-700">
+              {{ currentQa.chatContent }}
             </div>
           </div>
+        </div>
+      </div>
 
-          <div
-            class="flex items-center justify-between rounded-b-lg border-t border-gray-200 bg-gray-50 px-6 py-4">
-            <button
-              @click="showReplyModal = false"
-              class="bg-brand-error-500 hover:bg-brand-error-600 rounded-md px-6 py-2.5 text-sm font-medium text-white transition-all active:scale-95">
-              取消回覆並返回
-            </button>
-            <button
-              @click="submitReply"
-              :disabled="isSubmitting"
-              class="bg-brand-info-500 hover:bg-brand-info-600 flex items-center gap-2 rounded-md px-8 py-2.5 text-sm font-medium text-white transition-all active:scale-95 disabled:opacity-50">
-              {{ isSubmitting ? '處理中...' : '確認回覆' }}
-            </button>
+      <div class="rounded-md border border-gray-200">
+        <div class="border-b border-gray-200 bg-gray-50 px-4 py-3 font-bold text-[#20c997]">
+          客服回覆區
+        </div>
+        <div class="space-y-5 p-6">
+          <div class="flex items-center">
+            <div class="w-32 shrink-0 font-medium text-gray-500">• 處理客服</div>
+            <input
+              v-model="currentQa.csname"
+              type="text"
+              class="flex-1 rounded-md border border-gray-300 px-4 py-2 focus:border-[#20c997] focus:ring-1 focus:ring-[#20c997] focus:outline-none" />
+          </div>
+          <div class="flex items-start">
+            <div class="w-32 shrink-0 pt-2 font-medium text-gray-500">• 回覆內容</div>
+            <textarea
+              v-model="currentQa.replyContent"
+              rows="5"
+              class="flex-1 rounded-md border border-gray-300 px-4 py-3 focus:border-[#20c997] focus:ring-1 focus:ring-[#20c997] focus:outline-none"></textarea>
+          </div>
+          <div class="flex items-center">
+            <div class="w-32 shrink-0 font-medium text-gray-500">
+              • 內部備註
+              <br />
+              <span class="text-xs font-normal">(填入回覆狀態)</span>
+            </div>
+            <input
+              v-model="currentQa.note"
+              type="text"
+              placeholder="例如：追蹤中、已結案"
+              class="flex-1 rounded-md border border-gray-300 px-4 py-2 focus:border-[#20c997] focus:ring-1 focus:ring-[#20c997] focus:outline-none" />
           </div>
         </div>
       </div>
     </div>
-  </Teleport>
+
+    <div
+      class="flex items-center justify-between rounded-b-lg border-t border-gray-200 bg-gray-50 px-6 py-4">
+      <button
+        @click="showReplyModal = false"
+        class="bg-brand-error-500 hover:bg-brand-error-600 rounded-md px-6 py-2.5 text-sm font-medium text-white transition-all active:scale-95">
+        取消回覆並返回
+      </button>
+      <button
+        @click="submitReply"
+        :disabled="isSubmitting"
+        class="bg-brand-info-500 hover:bg-brand-info-600 flex items-center gap-2 rounded-md px-8 py-2.5 text-sm font-medium text-white transition-all active:scale-95 disabled:opacity-50">
+        {{ isSubmitting ? '處理中...' : '確認回覆' }}
+      </button>
+    </div>
+  </Modal>
 </template>

@@ -4,6 +4,8 @@ import request from '@/api/axios'
 import Modal from '@/components/base/ui/Modal.vue'
 import SearchBar from '@/components/Game/SearchBar.vue'
 import { EditIcon, Trash2, FileText } from 'lucide-vue-next'
+import { notify, notifyError } from '@/composables/useNotify'
+import { confirm } from '@/composables/useConfirm'
 
 // 初始化
 const players = ref([])
@@ -37,12 +39,12 @@ const saveChanges = async () => {
 
     // 業務失敗會被攔截器轉成 reject，走到這裡即代表成功
     await request.put(`/Player/${payload.PlayerId}`, payload)
-    alert('更新成功')
+    notify.success('更新成功')
     closeModal()
     await fetchPlayers()
   } catch (error) {
     console.error('API 呼叫失敗:', error.message)
-    alert('更新失敗：' + (error.message || '儲存發生錯誤'))
+    notifyError(error, '更新失敗：' + (error.message || '儲存發生錯誤'))
   } finally {
     isSubmitting.value = false
   }
@@ -89,7 +91,10 @@ const fetchPlayers = async () => {
 const deletePlayer = async (playerId, userName) => {
   const displayName = userName || `ID: ${playerId}`
   if (
-    !confirm(`確定要刪除玩家 ${displayName} 嗎？\n這將會連同造型庫存與遊玩紀錄一併刪除且無法復原！`)
+    !(await confirm(
+      `確定要刪除玩家 ${displayName} 嗎？\n這將會連同造型庫存與遊玩紀錄一併刪除且無法復原！`,
+      { danger: true, confirmText: '刪除' },
+    ))
   ) {
     return
   }
@@ -97,11 +102,11 @@ const deletePlayer = async (playerId, userName) => {
   try {
     // 業務失敗會被攔截器轉成 reject，走到這裡即代表成功
     await request.delete(`/Player/${playerId}`)
-    alert(`玩家 ${displayName} 已成功刪除`)
+    notify.success(`玩家 ${displayName} 已成功刪除`)
     await fetchPlayers()
   } catch (error) {
     console.error('刪除玩家失敗:', error)
-    alert('刪除失敗：' + (error.message || '伺服器錯誤，無法刪除玩家'))
+    notifyError(error, '刪除失敗：' + (error.message || '伺服器錯誤，無法刪除玩家'))
   }
 }
 
@@ -142,7 +147,7 @@ const searchPlayers = async (keyword) => {
   } catch (error) {
     console.error('搜尋失敗:', error)
     players.value = []
-    alert('搜尋發生錯誤: ' + error.message)
+    notifyError(error, '搜尋發生錯誤: ' + error.message)
   } finally {
     isLoading.value = false // 務必確保這行會執行
   }
@@ -177,7 +182,7 @@ const openRecordModal = async (player) => {
     }
   } catch (error) {
     console.error('載入紀錄失敗:', error)
-    alert('無法取得該玩家紀錄')
+    notifyError(error, '無法取得該玩家紀錄')
     isRecordModalOpen.value = false
   } finally {
     recordLoading.value = false
@@ -314,264 +319,238 @@ const closeModal = () => {
     </div>
   </div>
 
-  <Modal v-if="isModalOpen" @close="closeModal">
-    <template #body>
-      <div class="fixed inset-0 bg-gray-900/40 backdrop-blur-sm" @click="closeModal"></div>
+  <Modal v-if="isModalOpen" size="md" @close="closeModal">
+    <div
+      class="flex items-center justify-between border-b border-gray-100 px-6 py-4 dark:border-gray-800">
+      <h3 class="text-xl text-gray-800 dark:text-white">編輯玩家：{{ editingPlayer.userName }}</h3>
+      <button
+        @click="closeModal"
+        class="text-2xl text-gray-400 transition-colors hover:text-gray-600">
+        &times;
+      </button>
+    </div>
 
-      <div
-        class="relative z-10 w-full max-w-xl overflow-hidden rounded-2xl bg-white shadow-xl dark:bg-gray-900">
-        <div
-          class="flex items-center justify-between border-b border-gray-100 px-6 py-4 dark:border-gray-800">
-          <h3 class="text-xl text-gray-800 dark:text-white">
-            編輯玩家：{{ editingPlayer.userName }}
-          </h3>
-          <button
-            @click="closeModal"
-            class="text-2xl text-gray-400 transition-colors hover:text-gray-600">
-            &times;
-          </button>
+    <div class="custom-scrollbar max-h-[70vh] space-y-5 overflow-y-auto p-6">
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="text-theme-sm mb-1 block font-medium text-gray-800 dark:text-white">
+            玩家 ID
+          </label>
+          <input
+            :value="editingPlayer.playerId"
+            disabled
+            class="w-full rounded-lg border border-gray-300 bg-gray-200 px-4 py-2 outline-none dark:bg-gray-800 dark:text-gray-400" />
         </div>
-
-        <div class="custom-scrollbar max-h-[70vh] space-y-5 overflow-y-auto p-6">
-          <div class="grid grid-cols-2 gap-4">
-            <div>
-              <label class="text-theme-sm mb-1 block font-medium text-gray-800 dark:text-white">
-                玩家 ID
-              </label>
-              <input
-                :value="editingPlayer.playerId"
-                disabled
-                class="w-full rounded-lg border border-gray-300 bg-gray-200 px-4 py-2 outline-none dark:bg-gray-800 dark:text-gray-400" />
-            </div>
-            <div>
-              <label class="text-theme-sm mb-1 block font-medium text-gray-800 dark:text-white">
-                建立時間
-              </label>
-              <input
-                :value="formatDate(editingPlayer.createTime)"
-                disabled
-                class="w-full rounded-lg border border-gray-300 bg-gray-200 px-4 py-2 outline-none dark:bg-gray-800 dark:text-gray-400" />
-            </div>
-          </div>
-
-          <div>
-            <label class="text-theme-sm mb-1 block font-medium text-gray-800 dark:text-white">
-              現有點數
-            </label>
-            <input
-              v-model.number="editingPlayer.currentPoint"
-              type="number"
-              class="focus:border-brand-info-500 w-full rounded-lg border border-gray-300 px-4 py-2 outline-none dark:bg-gray-900 dark:text-white" />
-          </div>
-
-          <div class="grid grid-cols-2 gap-4">
-            <div>
-              <label class="text-theme-sm mb-1 block font-medium text-gray-800 dark:text-white">
-                目前進度
-              </label>
-              <div
-                class="rounded-lg border border-gray-300 bg-gray-200 px-4 py-2 text-gray-600 dark:bg-gray-800 dark:text-gray-400">
-                第 {{ editingPlayer.maxGameId }} 關
-              </div>
-            </div>
-            <div>
-              <label class="text-theme-sm mb-1 block font-medium text-gray-800 dark:text-white">
-                最後遊玩時間
-              </label>
-              <div
-                class="rounded-lg border border-gray-300 bg-gray-200 px-4 py-2 text-gray-600 dark:bg-gray-800 dark:text-gray-400">
-                {{ formatDate(editingPlayer.lastPlayedDate) }}
-              </div>
-            </div>
-          </div>
-
-          <div>
-            <label class="text-theme-sm mb-2 block font-medium text-gray-700 dark:text-gray-300">
-              持有造型列表 (勾選以啟用)
-            </label>
-            <div class="space-y-2 rounded-xl border border-gray-100 p-2 dark:border-gray-800">
-              <div
-                v-for="skin in editingPlayer.ownedSkins"
-                :key="skin.skinId"
-                class="flex items-center justify-between rounded-lg p-3 transition-colors hover:bg-gray-50 dark:hover:bg-white/[0.02]">
-                <div class="flex items-center gap-4">
-                  <img
-                    v-if="skin.skinImage && !skin.hasError"
-                    :src="skin.skinImage"
-                    class="h-12 w-12 rounded-lg object-cover shadow-sm"
-                    @error="skin.hasError = true" />
-                  <div
-                    v-else
-                    class="flex h-12 w-12 items-center justify-center rounded-lg border border-gray-200 bg-gray-200 text-[10px] text-gray-500 dark:border-white/20 dark:bg-white/10 dark:text-gray-400">
-                    無圖片
-                  </div>
-                  <div>
-                    <p class="text-sm text-gray-800 dark:text-white/90">
-                      {{ skin.skinName }}
-                    </p>
-                    <p class="font-mono text-xs text-gray-400">ID: {{ skin.skinId }}</p>
-                  </div>
-                </div>
-                <input
-                  type="checkbox"
-                  :checked="skin.enable"
-                  @change="handleSkinEnable(skin.skinId)"
-                  class="text-brand-info-500 focus:ring-brand-info-500 h-5 w-5 rounded border-gray-300" />
-              </div>
-
-              <div
-                v-if="!editingPlayer.ownedSkins || editingPlayer.ownedSkins.length === 0"
-                class="py-6 text-center text-sm text-gray-800 italic dark:text-white">
-                此玩家尚未擁有任何造型
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div
-          class="flex items-center justify-end gap-3 border-t border-gray-100 bg-gray-50/50 px-6 py-4 dark:border-gray-800 dark:bg-gray-900/50">
-          <button
-            @click="saveChanges"
-            :disabled="isSubmitting"
-            class="bg-brand-success-500 flex items-center gap-2 rounded-lg px-6 py-2.5 text-white transition-all active:scale-95 disabled:opacity-50 dark:text-white">
-            <span v-if="isSubmitting" class="animate-spin text-lg">⏳</span>
-            {{ isSubmitting ? '儲存中...' : '確認修改' }}
-          </button>
-          <button
-            @click="closeModal"
-            class="rounded-lg border border-gray-300 bg-white px-6 py-2.5 font-semibold text-gray-700 transition-all hover:bg-gray-50 active:scale-95">
-            取消
-          </button>
+        <div>
+          <label class="text-theme-sm mb-1 block font-medium text-gray-800 dark:text-white">
+            建立時間
+          </label>
+          <input
+            :value="formatDate(editingPlayer.createTime)"
+            disabled
+            class="w-full rounded-lg border border-gray-300 bg-gray-200 px-4 py-2 outline-none dark:bg-gray-800 dark:text-gray-400" />
         </div>
       </div>
-    </template>
+
+      <div>
+        <label class="text-theme-sm mb-1 block font-medium text-gray-800 dark:text-white">
+          現有點數
+        </label>
+        <input
+          v-model.number="editingPlayer.currentPoint"
+          type="number"
+          class="focus:border-brand-info-500 w-full rounded-lg border border-gray-300 px-4 py-2 outline-none dark:bg-gray-900 dark:text-white" />
+      </div>
+
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="text-theme-sm mb-1 block font-medium text-gray-800 dark:text-white">
+            目前進度
+          </label>
+          <div
+            class="rounded-lg border border-gray-300 bg-gray-200 px-4 py-2 text-gray-600 dark:bg-gray-800 dark:text-gray-400">
+            第 {{ editingPlayer.maxGameId }} 關
+          </div>
+        </div>
+        <div>
+          <label class="text-theme-sm mb-1 block font-medium text-gray-800 dark:text-white">
+            最後遊玩時間
+          </label>
+          <div
+            class="rounded-lg border border-gray-300 bg-gray-200 px-4 py-2 text-gray-600 dark:bg-gray-800 dark:text-gray-400">
+            {{ formatDate(editingPlayer.lastPlayedDate) }}
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <label class="text-theme-sm mb-2 block font-medium text-gray-700 dark:text-gray-300">
+          持有造型列表 (勾選以啟用)
+        </label>
+        <div class="space-y-2 rounded-xl border border-gray-100 p-2 dark:border-gray-800">
+          <div
+            v-for="skin in editingPlayer.ownedSkins"
+            :key="skin.skinId"
+            class="flex items-center justify-between rounded-lg p-3 transition-colors hover:bg-gray-50 dark:hover:bg-white/[0.02]">
+            <div class="flex items-center gap-4">
+              <img
+                v-if="skin.skinImage && !skin.hasError"
+                :src="skin.skinImage"
+                class="h-12 w-12 rounded-lg object-cover shadow-sm"
+                @error="skin.hasError = true" />
+              <div
+                v-else
+                class="flex h-12 w-12 items-center justify-center rounded-lg border border-gray-200 bg-gray-200 text-[10px] text-gray-500 dark:border-white/20 dark:bg-white/10 dark:text-gray-400">
+                無圖片
+              </div>
+              <div>
+                <p class="text-sm text-gray-800 dark:text-white/90">
+                  {{ skin.skinName }}
+                </p>
+                <p class="font-mono text-xs text-gray-400">ID: {{ skin.skinId }}</p>
+              </div>
+            </div>
+            <input
+              type="checkbox"
+              :checked="skin.enable"
+              @change="handleSkinEnable(skin.skinId)"
+              class="text-brand-info-500 focus:ring-brand-info-500 h-5 w-5 rounded border-gray-300" />
+          </div>
+
+          <div
+            v-if="!editingPlayer.ownedSkins || editingPlayer.ownedSkins.length === 0"
+            class="py-6 text-center text-sm text-gray-800 italic dark:text-white">
+            此玩家尚未擁有任何造型
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div
+      class="flex items-center justify-end gap-3 border-t border-gray-100 bg-gray-50/50 px-6 py-4 dark:border-gray-800 dark:bg-gray-900/50">
+      <button
+        @click="saveChanges"
+        :disabled="isSubmitting"
+        class="bg-brand-success-500 flex items-center gap-2 rounded-lg px-6 py-2.5 text-white transition-all active:scale-95 disabled:opacity-50 dark:text-white">
+        <span v-if="isSubmitting" class="animate-spin text-lg">⏳</span>
+        {{ isSubmitting ? '儲存中...' : '確認修改' }}
+      </button>
+      <button
+        @click="closeModal"
+        class="rounded-lg border border-gray-300 bg-white px-6 py-2.5 font-semibold text-gray-700 transition-all hover:bg-gray-50 active:scale-95">
+        取消
+      </button>
+    </div>
   </Modal>
 
-  <Modal v-if="isRecordModalOpen" @close="isRecordModalOpen = false">
-    <template #body>
-      <div
-        class="fixed inset-0 bg-gray-900/40 backdrop-blur-sm"
-        @click="isRecordModalOpen = false"></div>
+  <Modal v-if="isRecordModalOpen" size="lg" @close="isRecordModalOpen = false">
+    <div
+      class="flex items-center justify-between border-b border-gray-100 px-6 py-4 dark:border-gray-800">
+      <h3 class="text-xl text-gray-800 dark:text-white">
+        玩家紀錄：{{ playerRecords.playerName }}
+      </h3>
+      <button
+        @click="isRecordModalOpen = false"
+        class="text-2xl text-gray-400 transition-colors hover:text-gray-600">
+        &times;
+      </button>
+    </div>
 
-      <div
-        class="relative z-10 w-full max-w-2xl overflow-hidden rounded-2xl bg-white shadow-xl dark:bg-gray-900">
+    <div class="custom-scrollbar max-h-[70vh] space-y-6 overflow-y-auto p-6">
+      <div v-if="recordLoading" class="py-10 text-center">
         <div
-          class="flex items-center justify-between border-b border-gray-100 px-6 py-4 dark:border-gray-800">
-          <h3 class="text-xl text-gray-800 dark:text-white">
-            玩家紀錄：{{ playerRecords.playerName }}
-          </h3>
-          <button
-            @click="isRecordModalOpen = false"
-            class="text-2xl text-gray-400 transition-colors hover:text-gray-600">
-            &times;
-          </button>
-        </div>
-
-        <div class="custom-scrollbar max-h-[70vh] space-y-6 overflow-y-auto p-6">
-          <div v-if="recordLoading" class="py-10 text-center">
-            <div
-              class="border-brand-success-500 inline-block h-8 w-8 animate-spin rounded-full border-2 border-t-transparent"></div>
-            <p class="mt-2 text-sm text-gray-400">紀錄載入中...</p>
-          </div>
-
-          <template v-else>
-            <section>
-              <div class="mb-3 flex items-center gap-2">
-                <div class="bg-brand-error-500 h-5 w-1.5 rounded-full"></div>
-                <h4 class="text-xl text-gray-800 dark:text-white">造型消費紀錄</h4>
-              </div>
-              <div class="overflow-hidden rounded-xl border border-gray-100 dark:border-gray-800">
-                <table class="w-full table-fixed text-left text-sm">
-                  <thead class="bg-gray-50/50 text-gray-500 dark:bg-gray-800/50">
-                    <tr>
-                      <th class="w-[30%] px-4 py-3 font-medium dark:text-white">造型名稱</th>
-                      <th class="w-[40%] px-4 py-3 text-center font-medium dark:text-white">
-                        時間
-                      </th>
-                      <th class="w-[30%] px-4 py-3 text-right font-medium dark:text-white">點數</th>
-                    </tr>
-                  </thead>
-                  <tbody class="divide-y divide-gray-100 dark:divide-gray-800">
-                    <tr
-                      v-for="log in playerRecords.consumptionLogs"
-                      :key="log.transactionDate"
-                      class="transition-colors hover:bg-gray-50/50 dark:hover:bg-white/[0.02]">
-                      <td class="px-4 py-3 text-gray-800 dark:text-gray-200">
-                        {{ log.description }}
-                      </td>
-                      <td class="px-4 py-3 text-center font-mono text-gray-400">
-                        {{ formatDate(log.transactionDate) }}
-                      </td>
-                      <td class="px-4 py-3 text-right font-mono text-red-500">
-                        {{ log.amount }}
-                      </td>
-                    </tr>
-                    <tr v-if="playerRecords.consumptionLogs.length === 0">
-                      <td colspan="3" class="py-6 text-center text-gray-400 italic">
-                        <div class="flex flex-col items-center justify-center gap-2">
-                          尚無消費紀錄
-                        </div>
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </section>
-
-            <section>
-              <div class="mb-3 flex items-center gap-2">
-                <div class="bg-brand-success-500 h-5 w-1.5 rounded-full"></div>
-                <h4 class="text-xl text-gray-800 dark:text-white">點數獲取紀錄</h4>
-              </div>
-              <div class="overflow-hidden rounded-xl border border-gray-100 dark:border-gray-800">
-                <table class="w-full table-fixed text-left text-sm">
-                  <thead class="bg-gray-50/50 text-gray-500 dark:bg-gray-800/50">
-                    <tr>
-                      <th class="w-[30%] px-4 py-3 font-medium dark:text-white">獲取來源</th>
-                      <th class="w-[40%] px-4 py-3 text-center font-medium dark:text-white">
-                        時間
-                      </th>
-                      <th class="w-[30%] px-4 py-3 text-right font-medium dark:text-white">點數</th>
-                    </tr>
-                  </thead>
-                  <tbody class="divide-y divide-gray-100 dark:divide-gray-800">
-                    <tr
-                      v-for="log in playerRecords.pointLogs"
-                      :key="log.transactionDate"
-                      class="transition-colors hover:bg-gray-50/50 dark:hover:bg-white/[0.02]">
-                      <td class="px-4 py-3 text-gray-800 dark:text-gray-200">
-                        {{ log.description }}
-                      </td>
-                      <td class="px-4 py-3 text-center font-mono text-gray-400">
-                        {{ formatDate(log.transactionDate) }}
-                      </td>
-                      <td class="px-4 py-3 text-right font-mono text-green-500">
-                        +{{ log.amount }}
-                      </td>
-                    </tr>
-                    <tr v-if="playerRecords.pointLogs.length === 0">
-                      <td colspan="3" class="py-6 text-center text-gray-400 italic">
-                        <div class="flex flex-col items-center justify-center gap-2">
-                          尚無點數獲取紀錄
-                        </div>
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </section>
-          </template>
-        </div>
-
-        <div
-          class="flex items-center justify-end border-t border-gray-100 bg-gray-50/50 px-6 py-4 dark:border-gray-800 dark:bg-gray-900/50">
-          <button
-            @click="isRecordModalOpen = false"
-            class="rounded-lg border border-gray-300 bg-white px-6 py-2.5 text-gray-700 transition-all hover:bg-gray-50 active:scale-95 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700">
-            關閉
-          </button>
-        </div>
+          class="border-brand-success-500 inline-block h-8 w-8 animate-spin rounded-full border-2 border-t-transparent"></div>
+        <p class="mt-2 text-sm text-gray-400">紀錄載入中...</p>
       </div>
-    </template>
+
+      <template v-else>
+        <section>
+          <div class="mb-3 flex items-center gap-2">
+            <div class="bg-brand-error-500 h-5 w-1.5 rounded-full"></div>
+            <h4 class="text-xl text-gray-800 dark:text-white">造型消費紀錄</h4>
+          </div>
+          <div class="overflow-hidden rounded-xl border border-gray-100 dark:border-gray-800">
+            <table class="w-full table-fixed text-left text-sm">
+              <thead class="bg-gray-50/50 text-gray-500 dark:bg-gray-800/50">
+                <tr>
+                  <th class="w-[30%] px-4 py-3 font-medium dark:text-white">造型名稱</th>
+                  <th class="w-[40%] px-4 py-3 text-center font-medium dark:text-white">時間</th>
+                  <th class="w-[30%] px-4 py-3 text-right font-medium dark:text-white">點數</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-100 dark:divide-gray-800">
+                <tr
+                  v-for="log in playerRecords.consumptionLogs"
+                  :key="log.transactionDate"
+                  class="transition-colors hover:bg-gray-50/50 dark:hover:bg-white/[0.02]">
+                  <td class="px-4 py-3 text-gray-800 dark:text-gray-200">
+                    {{ log.description }}
+                  </td>
+                  <td class="px-4 py-3 text-center font-mono text-gray-400">
+                    {{ formatDate(log.transactionDate) }}
+                  </td>
+                  <td class="px-4 py-3 text-right font-mono text-red-500">
+                    {{ log.amount }}
+                  </td>
+                </tr>
+                <tr v-if="playerRecords.consumptionLogs.length === 0">
+                  <td colspan="3" class="py-6 text-center text-gray-400 italic">
+                    <div class="flex flex-col items-center justify-center gap-2">尚無消費紀錄</div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section>
+          <div class="mb-3 flex items-center gap-2">
+            <div class="bg-brand-success-500 h-5 w-1.5 rounded-full"></div>
+            <h4 class="text-xl text-gray-800 dark:text-white">點數獲取紀錄</h4>
+          </div>
+          <div class="overflow-hidden rounded-xl border border-gray-100 dark:border-gray-800">
+            <table class="w-full table-fixed text-left text-sm">
+              <thead class="bg-gray-50/50 text-gray-500 dark:bg-gray-800/50">
+                <tr>
+                  <th class="w-[30%] px-4 py-3 font-medium dark:text-white">獲取來源</th>
+                  <th class="w-[40%] px-4 py-3 text-center font-medium dark:text-white">時間</th>
+                  <th class="w-[30%] px-4 py-3 text-right font-medium dark:text-white">點數</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-100 dark:divide-gray-800">
+                <tr
+                  v-for="log in playerRecords.pointLogs"
+                  :key="log.transactionDate"
+                  class="transition-colors hover:bg-gray-50/50 dark:hover:bg-white/[0.02]">
+                  <td class="px-4 py-3 text-gray-800 dark:text-gray-200">
+                    {{ log.description }}
+                  </td>
+                  <td class="px-4 py-3 text-center font-mono text-gray-400">
+                    {{ formatDate(log.transactionDate) }}
+                  </td>
+                  <td class="px-4 py-3 text-right font-mono text-green-500">+{{ log.amount }}</td>
+                </tr>
+                <tr v-if="playerRecords.pointLogs.length === 0">
+                  <td colspan="3" class="py-6 text-center text-gray-400 italic">
+                    <div class="flex flex-col items-center justify-center gap-2">
+                      尚無點數獲取紀錄
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </template>
+    </div>
+
+    <div
+      class="flex items-center justify-end border-t border-gray-100 bg-gray-50/50 px-6 py-4 dark:border-gray-800 dark:bg-gray-900/50">
+      <button
+        @click="isRecordModalOpen = false"
+        class="rounded-lg border border-gray-300 bg-white px-6 py-2.5 text-gray-700 transition-all hover:bg-gray-50 active:scale-95 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700">
+        關閉
+      </button>
+    </div>
   </Modal>
 </template>
