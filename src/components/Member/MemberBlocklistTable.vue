@@ -5,7 +5,7 @@ import request from '@/api/axios'
 
 import { EditIcon, Trash2, X, UserRoundX, UserRound } from 'lucide-vue-next'
 import DataTablePagination from './DataTablePagination.vue'
-import { notify } from '@/composables/useNotify'
+import { notify, notifyError } from '@/composables/useNotify'
 import { confirm } from '@/composables/useConfirm'
 import Modal from '@/components/base/ui/Modal.vue'
 
@@ -102,7 +102,7 @@ async function addBlockUser() {
     isAddBlockModal.value = false
   } catch (error) {
     console.error('新增失敗:', error)
-    notify.error('新增失敗，請稍後再試')
+    notifyError(error, '新增失敗，請稍後再試')
   }
 }
 
@@ -126,7 +126,7 @@ async function saveProfile() {
     isProfileInfoModal.value = false
   } catch (error) {
     console.error('更新失敗:', error)
-    notify.error('更新失敗，請稍後再試')
+    notifyError(error, '更新失敗，請稍後再試')
   }
 }
 
@@ -147,7 +147,7 @@ async function ModifyBanStatus(user) {
       notify.success('解除封鎖成功')
     } catch (error) {
       console.error('解除封鎖失敗:', error)
-      notify.error('解除封鎖失敗，請稍後再試')
+      notifyError(error, '解除封鎖失敗，請稍後再試')
     }
   }
 }

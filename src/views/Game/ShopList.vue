@@ -3,7 +3,7 @@ import { ref, onMounted } from 'vue'
 import request from '@/api/axios'
 import Modal from '@/components/base/ui/Modal.vue'
 import { EditIcon, Trash2 } from 'lucide-vue-next'
-import { notify } from '@/composables/useNotify'
+import { notify, notifyError } from '@/composables/useNotify'
 import { confirm } from '@/composables/useConfirm'
 
 // 資料狀態
@@ -118,7 +118,7 @@ const deleteSkin = async (id) => {
     console.error('刪除失敗:', error)
 
     // 網路中斷、逾時由攔截器統一提示，這裡只處理伺服器有回應的錯誤
-    if (error.response) notify.error('刪除失敗：' + error.message)
+    if (error.response) notifyError(error, '刪除失敗：' + error.message)
   }
 }
 

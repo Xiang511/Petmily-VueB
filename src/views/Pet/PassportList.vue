@@ -3,7 +3,7 @@ import { ref, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import request from '@/api/axios'
 import PageBreadcrumb from '@/components/Pet/PageBreadcrumb.vue'
-import { notify } from '@/composables/useNotify'
+import { notify, notifyError } from '@/composables/useNotify'
 import { confirm } from '@/composables/useConfirm'
 
 const router = useRouter()
@@ -36,7 +36,7 @@ const fetchPassports = async () => {
     currentPage.value = 1
   } catch (error) {
     console.error('取得護照列表失敗:', error)
-    notify.error('讀取資料發生錯誤')
+    notifyError(error, '讀取資料發生錯誤')
   } finally {
     loading.value = false
   }
@@ -58,7 +58,7 @@ const deletePassport = async (id) => {
     fetchPassports()
   } catch (error) {
     console.error('刪除失敗:', error)
-    notify.error('刪除失敗，該紀錄可能已被引用')
+    notifyError(error, '刪除失敗，該紀錄可能已被引用')
   }
 }
 

@@ -5,7 +5,7 @@ import { useRouter } from 'vue-router'
 import request from '@/api/axios'
 import PageBreadcrumb from '@/components/Pet/PageBreadcrumb.vue'
 import { EditIcon, Trash2, FileText } from 'lucide-vue-next'
-import { notify } from '@/composables/useNotify'
+import { notify, notifyError } from '@/composables/useNotify'
 import { confirm } from '@/composables/useConfirm'
 
 // --- 狀態定義 ---
@@ -40,7 +40,7 @@ const fetchPets = async () => {
   } catch (error) {
     // 業務失敗與 4xx/5xx 錯誤都會進到這裡
     console.error('取得資料失敗:', error.message)
-    notify.error('無法取得資料，請稍後再試')
+    notifyError(error, '無法取得資料，請稍後再試')
   } finally {
     loading.value = false
   }
@@ -57,7 +57,7 @@ const deletePet = async (id) => {
     fetchPets() // 刷新列表
   } catch (error) {
     console.error('刪除失敗:', error)
-    notify.error('刪除失敗')
+    notifyError(error, '刪除失敗')
   }
 }
 

@@ -2,7 +2,7 @@
 import { ref, reactive, onMounted } from 'vue'
 import { Mail, Plus, Edit, Trash2, X } from 'lucide-vue-next'
 import request from '@/api/axios'
-import { notify } from '@/composables/useNotify'
+import { notify, notifyError } from '@/composables/useNotify'
 import Modal from '@/components/base/ui/Modal.vue'
 import { confirm } from '@/composables/useConfirm'
 
@@ -114,7 +114,7 @@ const submitCreate = async () => {
     notify.success('電子報新增成功！')
   } catch (error) {
     console.error('API 錯誤:', error)
-    notify.error('新增失敗，請檢查資料格式')
+    notifyError(error, '新增失敗，請檢查資料格式')
   } finally {
     isSubmitting.value = false
   }
@@ -181,7 +181,7 @@ const submitEdit = async () => {
     notify.success('電子報修改成功！')
   } catch (error) {
     console.error('API 錯誤:', error)
-    notify.error('修改失敗，請檢查資料格式')
+    notifyError(error, '修改失敗，請檢查資料格式')
   } finally {
     isEditing.value = false
   }
@@ -203,7 +203,7 @@ const openDeleteModal = async (id) => {
     notify.success('刪除成功！')
   } catch (error) {
     console.error('API 錯誤:', error)
-    notify.error('刪除失敗')
+    notifyError(error, '刪除失敗')
   }
 }
 

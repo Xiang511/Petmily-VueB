@@ -2,7 +2,7 @@
 import { ref, reactive, onMounted } from 'vue'
 import { MessageCircle, Send, X, Bot } from 'lucide-vue-next'
 import request from '@/api/axios'
-import { notify } from '@/composables/useNotify'
+import { notify, notifyError } from '@/composables/useNotify'
 import Modal from '@/components/base/ui/Modal.vue'
 
 const lineMessages = ref([])
@@ -96,7 +96,7 @@ const submitReply = async () => {
     loadLineMessages()
   } catch (error) {
     console.error('API 錯誤:', error)
-    notify.error('回覆發送失敗，請檢查後端狀態')
+    notifyError(error, '回覆發送失敗，請檢查後端狀態')
   } finally {
     isSubmitting.value = false
   }

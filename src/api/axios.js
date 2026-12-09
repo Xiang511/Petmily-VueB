@@ -66,8 +66,10 @@ service.interceptors.response.use(
             ? '連線逾時，請稍後再試'
             : '無法連線到伺服器，請稍後再試'
         notify.error(message, { key: 'network-error' })
+        error.handled = true
       } else if (status >= 500) {
         notify.error('伺服器發生錯誤，請稍後再試', { key: 'server-error' })
+        error.handled = true
       }
     }
 
@@ -78,6 +80,7 @@ service.interceptors.response.use(
     // 多個請求同時 401 時，只處理第一個，避免重複清除與重複導頁
     if (error.response?.status === 401 && !error.config?.skipAuthRedirect && !handling401) {
       handling401 = true
+      error.handled = true
       useAuthStore().clearLoginInfo()
       if (currentPath !== '/dashboard/login') {
         router.push('/dashboard/login').finally(() => {
@@ -93,6 +96,7 @@ service.interceptors.response.use(
     //  - 操作類請求（新增、修改、刪除）→ 留在原頁，只跳 toast
     //  - skipForbiddenRedirect：GET 請求也不要導頁（例如搜尋、局部資料），改跳 toast
     if (error.response?.status === 403) {
+      error.handled = true
       const isPageLoad = error.config?.method?.toLowerCase() === 'get'
       if (isPageLoad && !error.config?.skipForbiddenRedirect) {
         if (currentPath !== '/dashboard/error-403') router.push('/dashboard/error-403')

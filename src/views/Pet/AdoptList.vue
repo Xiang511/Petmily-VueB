@@ -4,7 +4,7 @@ import { useRouter } from 'vue-router'
 import request from '@/api/axios'
 import PageBreadcrumb from '@/components/Pet/PageBreadcrumb.vue'
 import { EditIcon, Trash2, FileText } from 'lucide-vue-next'
-import { notify } from '@/composables/useNotify'
+import { notify, notifyError } from '@/composables/useNotify'
 import { confirm } from '@/composables/useConfirm'
 
 const router = useRouter()
@@ -38,7 +38,7 @@ const fetchRecords = async () => {
     currentPage.value = 1 // 搜尋後回到第一頁
   } catch (error) {
     console.error('取得領養紀錄失敗:', error)
-    notify.error('無法取得資料，請確認後端 API 是否啟動')
+    notifyError(error, '無法取得資料，請確認後端 API 是否啟動')
   } finally {
     loading.value = false
   }
@@ -54,7 +54,7 @@ const deleteRecord = async (id) => {
     fetchRecords() // 刷新列表
   } catch (error) {
     console.error('刪除失敗:', error)
-    notify.error('刪除失敗')
+    notifyError(error, '刪除失敗')
   }
 }
 

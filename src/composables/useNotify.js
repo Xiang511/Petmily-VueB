@@ -37,6 +37,17 @@ export const notify = {
   info: (message, options) => push('info', message, options),
 }
 
+/**
+ * 在 catch 中顯示錯誤提示
+ * 攔截器已處理（已跳 toast 或已導頁）的錯誤會標記 error.handled，這裡就不再重複提示
+ * @param {Error} error catch 到的錯誤
+ * @param {string} message 要顯示的文字
+ */
+export function notifyError(error, message) {
+  if (error?.handled) return
+  notify.error(message)
+}
+
 export function useNotify() {
   return { toasts, notify, remove }
 }

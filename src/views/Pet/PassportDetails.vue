@@ -3,7 +3,7 @@ import { ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import request from '@/api/axios'
 import PageBreadcrumb from '@/components/Pet/PageBreadcrumb.vue'
-import { notify } from '@/composables/useNotify'
+import { notify, notifyError } from '@/composables/useNotify'
 
 const route = useRoute()
 const router = useRouter()
@@ -32,7 +32,7 @@ const fetchDetails = async () => {
     }
   } catch (error) {
     console.error('取得詳情失敗:', error)
-    notify.error('系統錯誤')
+    notifyError(error, '系統錯誤')
   } finally {
     loading.value = false
   }

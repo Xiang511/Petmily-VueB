@@ -3,7 +3,7 @@ import { ref, onMounted, nextTick } from 'vue'
 import { MessageSquareText, Eye, X } from 'lucide-vue-next'
 import Chart from 'chart.js/auto'
 import request from '@/api/axios'
-import { notify } from '@/composables/useNotify'
+import { notify, notifyError } from '@/composables/useNotify'
 import Modal from '@/components/base/ui/Modal.vue'
 
 const qaData = ref([])
@@ -92,7 +92,7 @@ const submitReply = async () => {
     notify.success('回覆送出成功！')
   } catch (error) {
     console.error('API錯誤:', error)
-    notify.error('回覆失敗，請稍後再試')
+    notifyError(error, '回覆失敗，請稍後再試')
   } finally {
     isSubmitting.value = false
   }

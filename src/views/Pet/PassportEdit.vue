@@ -3,7 +3,7 @@ import { ref, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import request from '@/api/axios'
 import PageBreadcrumb from '@/components/Pet/PageBreadcrumb.vue'
-import { notify } from '@/composables/useNotify'
+import { notify, notifyError } from '@/composables/useNotify'
 
 const router = useRouter()
 const route = useRoute()
@@ -50,7 +50,7 @@ const fetchPassportData = async () => {
     }
   } catch (error) {
     console.error('讀取失敗:', error)
-    notify.error('資料讀取失敗')
+    notifyError(error, '資料讀取失敗')
   } finally {
     fetching.value = false
   }
@@ -67,7 +67,7 @@ const handleSubmit = async () => {
     router.push({ name: 'admin-passportlist' })
   } catch (error) {
     console.error('更新失敗:', error)
-    notify.error('修改失敗：' + (error.message || '未知錯誤'))
+    notifyError(error, '修改失敗：' + (error.message || '未知錯誤'))
   } finally {
     loading.value = false
   }

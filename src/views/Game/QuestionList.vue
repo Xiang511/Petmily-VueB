@@ -3,7 +3,7 @@ import { ref, onMounted, computed, watch } from 'vue'
 import request from '@/api/axios'
 import Modal from '@/components/base/ui/Modal.vue'
 import { EditIcon, Trash2 } from 'lucide-vue-next'
-import { notify } from '@/composables/useNotify'
+import { notify, notifyError } from '@/composables/useNotify'
 import { confirm } from '@/composables/useConfirm'
 
 const questions = ref([])
@@ -151,7 +151,7 @@ const saveQuestion = async () => {
     console.error('完整錯誤訊息:', error)
 
     // 網路中斷、逾時由攔截器統一提示，這裡只處理伺服器有回應的錯誤
-    if (error.response) notify.error('儲存失敗：' + error.message)
+    if (error.response) notifyError(error, '儲存失敗：' + error.message)
   } finally {
     isSubmitting.value = false
   }
@@ -173,7 +173,7 @@ const deleteQuestion = async (id) => {
   } catch (error) {
     console.error('刪除失敗:', error)
     // 網路中斷、逾時由攔截器統一提示，這裡只處理伺服器有回應的錯誤
-    if (error.response) notify.error('刪除失敗：' + error.message)
+    if (error.response) notifyError(error, '刪除失敗：' + error.message)
   }
 }
 </script>

@@ -4,7 +4,7 @@ import request from '@/api/axios'
 import Modal from '@/components/base/ui/Modal.vue'
 import SearchBar from '@/components/Game/SearchBar.vue'
 import { EditIcon, Trash2, FileText } from 'lucide-vue-next'
-import { notify } from '@/composables/useNotify'
+import { notify, notifyError } from '@/composables/useNotify'
 import { confirm } from '@/composables/useConfirm'
 
 // 初始化
@@ -44,7 +44,7 @@ const saveChanges = async () => {
     await fetchPlayers()
   } catch (error) {
     console.error('API 呼叫失敗:', error.message)
-    notify.error('更新失敗：' + (error.message || '儲存發生錯誤'))
+    notifyError(error, '更新失敗：' + (error.message || '儲存發生錯誤'))
   } finally {
     isSubmitting.value = false
   }
@@ -106,7 +106,7 @@ const deletePlayer = async (playerId, userName) => {
     await fetchPlayers()
   } catch (error) {
     console.error('刪除玩家失敗:', error)
-    notify.error('刪除失敗：' + (error.message || '伺服器錯誤，無法刪除玩家'))
+    notifyError(error, '刪除失敗：' + (error.message || '伺服器錯誤，無法刪除玩家'))
   }
 }
 
@@ -147,7 +147,7 @@ const searchPlayers = async (keyword) => {
   } catch (error) {
     console.error('搜尋失敗:', error)
     players.value = []
-    notify.error('搜尋發生錯誤: ' + error.message)
+    notifyError(error, '搜尋發生錯誤: ' + error.message)
   } finally {
     isLoading.value = false // 務必確保這行會執行
   }
@@ -182,7 +182,7 @@ const openRecordModal = async (player) => {
     }
   } catch (error) {
     console.error('載入紀錄失敗:', error)
-    notify.error('無法取得該玩家紀錄')
+    notifyError(error, '無法取得該玩家紀錄')
     isRecordModalOpen.value = false
   } finally {
     recordLoading.value = false

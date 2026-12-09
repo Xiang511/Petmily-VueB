@@ -4,7 +4,7 @@ import { useRouter } from 'vue-router'
 import request from '@/api/axios'
 import PageBreadcrumb from '@/components/Pet/PageBreadcrumb.vue'
 import { EditIcon, Trash2, FileText } from 'lucide-vue-next'
-import { notify } from '@/composables/useNotify'
+import { notify, notifyError } from '@/composables/useNotify'
 import { confirm } from '@/composables/useConfirm'
 
 const router = useRouter()
@@ -38,7 +38,7 @@ const fetchReports = async () => {
     currentPage.value = 1
   } catch (error) {
     console.error('取得走失列表失敗:', error)
-    notify.error('無法取得資料')
+    notifyError(error, '無法取得資料')
   } finally {
     loading.value = false
   }
@@ -54,7 +54,7 @@ const deleteReport = async (id) => {
     fetchReports()
   } catch (error) {
     console.error('刪除失敗:', error)
-    notify.error('刪除失敗')
+    notifyError(error, '刪除失敗')
   }
 }
 

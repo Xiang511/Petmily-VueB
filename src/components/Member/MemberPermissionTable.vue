@@ -4,7 +4,7 @@ import { useDataTable } from '@/composables/useMemberDataTableLogic.js'
 import request from '@/api/axios'
 import { EditIcon, Trash2, X, Plus } from 'lucide-vue-next'
 import DataTablePagination from './DataTablePagination.vue'
-import { notify } from '@/composables/useNotify'
+import { notify, notifyError } from '@/composables/useNotify'
 import { confirm } from '@/composables/useConfirm'
 import Modal from '@/components/base/ui/Modal.vue'
 
@@ -225,7 +225,7 @@ async function handleDeletePermission(mappingId) {
       notify.success('刪除成功')
     } catch (error) {
       console.error('刪除失敗:', error)
-      notify.error('刪除失敗，請稍後再試')
+      notifyError(error, '刪除失敗，請稍後再試')
     }
   }
 }
@@ -262,7 +262,7 @@ async function addNewPermission() {
     notify.success('新增成功')
   } catch (error) {
     console.error('新增失敗:', error)
-    notify.error('新增失敗，請稍後再試')
+    notifyError(error, '新增失敗，請稍後再試')
   }
 }
 
