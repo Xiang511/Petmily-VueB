@@ -133,19 +133,11 @@ const saveQuestion = async () => {
 
     if (isEditMode.value) {
       // 編輯模式：使用 PUT 請求
-      response = await request.put(`/Questions/${editingId.value}`, payload, {
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      })
+      response = await request.put(`/Questions/${editingId.value}`, payload)
     } else {
       // 新增模式：使用 POST 請求
       console.log(`新增模式 - 發送 POST 請求到: /Questions`)
-      response = await request.post('/Questions', payload, {
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      })
+      response = await request.post('/Questions', payload)
     }
 
     console.log('API 回應:', response.data)
@@ -172,11 +164,7 @@ const deleteQuestion = async (id) => {
 
   try {
     console.log(`刪除題目 ID: ${id}`)
-    const response = await request.delete(`/Questions/${id}`, {
-      headers: {
-        'Content-Type': 'application/json',
-      },
-    })
+    const response = await request.delete(`/Questions/${id}`)
     console.log('刪除回應:', response.data)
 
     // 業務失敗會被攔截器轉成 reject，走到這裡即代表成功

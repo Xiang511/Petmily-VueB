@@ -1,6 +1,5 @@
 <script setup>
 import { ref, onMounted, reactive, computed } from 'vue'
-import axios from 'axios'
 import { useDataTable } from '@/composables/useMemberDataTableLogic.js'
 import request from '@/api/axios'
 import { EditIcon, Trash2, X, Plus } from 'lucide-vue-next'

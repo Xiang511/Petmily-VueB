@@ -1,6 +1,5 @@
 <script setup>
 import { ref, onMounted, reactive } from 'vue'
-import axios from 'axios'
 import { useDataTable } from '@/composables/useMemberDataTableLogic.js'
 import request from '@/api/axios'
 

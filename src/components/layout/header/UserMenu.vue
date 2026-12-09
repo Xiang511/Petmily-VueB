@@ -3,7 +3,6 @@ import { ref, onMounted, onUnmounted } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import router from '@/router'
-import axios from 'axios'
 import request from '@/api/axios'
 import {
   UserCircleIcon,

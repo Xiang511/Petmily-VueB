@@ -4,6 +4,9 @@ import router from '@/router'
 import { notify } from '@/composables/useNotify'
 import { useAuthStore } from '@/stores/auth'
 
+// 同時有多個請求 401 時，用來避免重複處理
+let handling401 = false
+
 // 建立 Axios 實例
 const service = axios.create({
   baseURL: '/api', // 使用相對路徑，透過 Vite 代理轉發到後端
@@ -72,16 +75,30 @@ service.interceptors.response.use(
 
     // 401 未認證：清除登入資訊並跳到後台登入頁
     // skipAuthRedirect：用於「確認是否已登入」的請求，未登入是正常結果，不需跳轉
-    if (error.response?.status === 401 && !error.config?.skipAuthRedirect) {
+    // 多個請求同時 401 時，只處理第一個，避免重複清除與重複導頁
+    if (error.response?.status === 401 && !error.config?.skipAuthRedirect && !handling401) {
+      handling401 = true
       useAuthStore().clearLoginInfo()
       if (currentPath !== '/dashboard/login') {
-        router.push('/dashboard/login')
+        router.push('/dashboard/login').finally(() => {
+          handling401 = false
+        })
+      } else {
+        handling401 = false
       }
     }
 
-    // 403 權限不足：跳到後台 403 頁
-    if (error.response?.status === 403 && currentPath !== '/dashboard/error-403') {
-      router.push('/dashboard/error-403')
+    // 403 權限不足：
+    //  - 讀取頁面資料（GET）→ 整頁導向 403 頁，因為這一頁本來就不該被看到
+    //  - 操作類請求（新增、修改、刪除）→ 留在原頁，只跳 toast
+    //  - skipForbiddenRedirect：GET 請求也不要導頁（例如搜尋、局部資料），改跳 toast
+    if (error.response?.status === 403) {
+      const isPageLoad = error.config?.method?.toLowerCase() === 'get'
+      if (isPageLoad && !error.config?.skipForbiddenRedirect) {
+        if (currentPath !== '/dashboard/error-403') router.push('/dashboard/error-403')
+      } else {
+        notify.error('你沒有執行此操作的權限', { key: 'forbidden' })
+      }
     }
 
     return Promise.reject(error)
