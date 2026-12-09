@@ -1,6 +1,7 @@
 import axios from 'axios'
 
 import router from '@/router'
+import { notify } from '@/composables/useNotify'
 import { useAuthStore } from '@/stores/auth'
 
 // 建立 Axios 實例
@@ -45,6 +46,27 @@ service.interceptors.response.use(
     // 把後端回傳的錯誤訊息放到 error.message，呼叫端統一讀 err.message
     const serverMsg = error.response?.data?.message
     if (serverMsg) error.message = serverMsg
+
+    // 使用者主動取消（AbortController）不是錯誤，不需提示
+    if (axios.isCancel(error)) return Promise.reject(error)
+
+    // 網路中斷、逾時、伺服器錯誤：呼叫端通常無法處理，由攔截器統一提示
+    // 請求設定 silent: true 可略過（例如 /Auth/me 的背景檢查）
+    if (!error.config?.silent) {
+      const status = error.response?.status
+      if (!error.response) {
+        const isTimeout = error.code === 'ECONNABORTED' || error.code === 'ETIMEDOUT'
+        const offline = typeof navigator !== 'undefined' && navigator.onLine === false
+        const message = offline
+          ? '網路已中斷，請檢查連線後再試'
+          : isTimeout
+            ? '連線逾時，請稍後再試'
+            : '無法連線到伺服器，請稍後再試'
+        notify.error(message, { key: 'network-error' })
+      } else if (status >= 500) {
+        notify.error('伺服器發生錯誤，請稍後再試', { key: 'server-error' })
+      }
+    }
 
     const currentPath = window.location.pathname
 

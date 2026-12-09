@@ -46,7 +46,7 @@ export const useAuthStore = defineStore('auth', {
         try {
           // 動態載入，避免 store 與 axios 設定互相循環引用
           const { default: request } = await import('@/api/axios')
-          const res = await request.get('/Auth/me', { skipAuthRedirect: true })
+          const res = await request.get('/Auth/me', { skipAuthRedirect: true, silent: true })
           const user = res.data?.user
           if (user) {
             this.setLoginInfo(user)
