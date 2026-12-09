@@ -17,7 +17,7 @@ const variants = {
 <template>
   <!-- 仿 shadcn / sonner：白底細框、小圖示、單行文字，狀態只靠圖示顏色表達 -->
   <div
-    class="pointer-events-none fixed top-4 right-4 z-[100000] flex w-[22rem] max-w-[calc(100vw-2rem)] flex-col gap-2"
+    class="pointer-events-none fixed right-4 bottom-4 z-[100001] flex w-[22rem] max-w-[calc(100vw-2rem)] flex-col gap-2"
     aria-live="polite">
     <TransitionGroup name="toast">
       <div
@@ -34,7 +34,7 @@ const variants = {
         <!-- 滑鼠移入或鍵盤聚焦時才出現的關閉鈕，位於卡片左上角 -->
         <button
           type="button"
-          class="absolute -top-2 -left-2 flex h-5 w-5 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-500 opacity-0 transition-opacity group-hover:opacity-100 hover:text-gray-900 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:outline-none dark:border-gray-700 dark:bg-gray-900 dark:text-gray-400 dark:hover:text-white"
+          class="focus-visible:ring-brand-500 absolute -top-2 -left-2 flex h-5 w-5 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-500 opacity-0 transition-opacity group-hover:opacity-100 hover:text-gray-900 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:outline-none dark:border-gray-700 dark:bg-gray-900 dark:text-gray-400 dark:hover:text-white"
           aria-label="關閉提示"
           @click="remove(toast.id)">
           <X class="h-3 w-3" aria-hidden="true" />
@@ -76,7 +76,7 @@ const variants = {
 }
 .toast-enter-from {
   opacity: 0;
-  transform: translateX(16px);
+  transform: translateY(12px);
 }
 .toast-leave-to {
   opacity: 0;

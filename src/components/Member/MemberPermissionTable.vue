@@ -5,7 +5,9 @@ import { useDataTable } from '@/composables/useMemberDataTableLogic.js'
 import request from '@/api/axios'
 import { EditIcon, Trash2, X, Plus } from 'lucide-vue-next'
 import DataTablePagination from './DataTablePagination.vue'
-import ProfileModal from './ProfileModal.vue'
+import { notify } from '@/composables/useNotify'
+import { confirm } from '@/composables/useConfirm'
+import Modal from '@/components/base/ui/Modal.vue'
 
 const userList = reactive([])
 const groupedUsers = ref([])
@@ -205,7 +207,7 @@ function handleEdit(user) {
 }
 
 async function handleDeletePermission(mappingId) {
-  if (confirm('確定要刪除此權限嗎？')) {
+  if (await confirm('確定要刪除此權限嗎？', { danger: true, confirmText: '刪除' })) {
     try {
       await request.delete(`/users/${mappingId}/roles`)
 
@@ -221,17 +223,17 @@ async function handleDeletePermission(mappingId) {
         }))
       }
 
-      alert('刪除成功')
+      notify.success('刪除成功')
     } catch (error) {
       console.error('刪除失敗:', error)
-      alert('刪除失敗，請稍後再試')
+      notify.error('刪除失敗，請稍後再試')
     }
   }
 }
 
 async function addNewPermission() {
   if (!newPermission.systemId || !newPermission.roleId) {
-    alert('請選擇系統和角色')
+    notify.warning('請選擇系統和角色')
     return
   }
 
@@ -258,10 +260,10 @@ async function addNewPermission() {
     newPermission.systemId = ''
     newPermission.roleId = ''
 
-    alert('新增成功')
+    notify.success('新增成功')
   } catch (error) {
     console.error('新增失敗:', error)
-    alert('新增失敗，請稍後再試')
+    notify.error('新增失敗，請稍後再試')
   }
 }
 
@@ -421,141 +423,138 @@ onMounted(() => {
   </div>
 
   <!-- Edit Modal -->
-  <ProfileModal v-if="isProfileInfoModal" @close="closeModal">
-    <template #body>
-      <div
-        class="no-scrollbar relative w-full max-w-200 overflow-y-auto rounded-3xl bg-white p-4 lg:p-11 dark:bg-gray-900">
-        <!-- 關閉按鈕 -->
+  <Modal v-if="isProfileInfoModal" size="xl" @close="closeModal">
+    <div class="no-scrollbar relative p-4 lg:p-11">
+      <!-- 關閉按鈕 -->
+      <button
+        @click="closeModal"
+        type="button"
+        class="absolute top-4 right-4 z-10 rounded-lg p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-gray-800 dark:hover:text-gray-300">
+        <X :size="20" />
+      </button>
+
+      <div class="px-2 pr-14">
+        <h4 class="mb-2 text-left text-2xl font-semibold text-gray-800 dark:text-white/90">
+          管理會員權限
+        </h4>
+        <p class="mt-5 mb-6 text-left text-3xl text-gray-500 lg:mb-7 dark:text-gray-400">
+          {{ selectedUser.userName }} (ID: {{ selectedUser.userId }})
+        </p>
+      </div>
+
+      <div class="custom-scrollbar max-h-[600px] overflow-y-auto p-2">
+        <!-- 現有權限列表 -->
+        <div class="mb-8">
+          <h5 class="mb-4 text-left text-lg font-medium text-gray-800 dark:text-white/90">
+            現有權限列表
+          </h5>
+
+          <div
+            v-if="selectedUser.permissions.length === 0"
+            class="rounded-lg border border-gray-200 p-6 text-center dark:border-gray-700">
+            <p class="text-sm text-gray-500 dark:text-gray-400">此用戶尚無任何權限</p>
+          </div>
+
+          <div v-else class="space-y-3">
+            <div
+              v-for="perm in selectedUser.permissions"
+              :key="perm.mappingId"
+              class="flex items-center justify-between rounded-lg border border-gray-200 bg-gray-50 p-4 dark:border-gray-700 dark:bg-gray-800/50">
+              <div class="flex-1 items-center">
+                <div class="flex items-center gap-3">
+                  <span
+                    :class="[
+                      'inline-flex items-center rounded-md px-2.5 py-1 text-sm font-medium',
+                      getSystemColor(perm.systemId).bg,
+                      getSystemColor(perm.systemId).text,
+                      getSystemColor(perm.systemId).darkBg,
+                      getSystemColor(perm.systemId).darkText,
+                    ]">
+                    {{ perm.systemName }}
+                  </span>
+                  <span
+                    class="inline-flex items-center rounded-md bg-green-100 px-2.5 py-1 text-sm font-medium text-green-800 dark:bg-green-900/30 dark:text-green-300">
+                    {{ perm.roleName }}
+                  </span>
+                  <p
+                    class="inline-flex items-center rounded-md px-2.5 py-1 text-sm font-medium text-green-800 dark:bg-green-900/30 dark:text-green-300">
+                    更新時間: {{ perm.updatedAt.toLocaleDateString('zh-TW') }}
+                  </p>
+                </div>
+              </div>
+              <button
+                @click="handleDeletePermission(perm.mappingId)"
+                type="button"
+                class="bg-brand-error-500 hover:bg-brand-error-600 ml-4 inline-flex items-center justify-center rounded-lg p-2 text-white transition-all active:scale-95">
+                <Trash2 :size="18" />
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 新增權限表單 -->
+        <div>
+          <h5 class="mb-4 text-left text-lg font-medium text-gray-800 dark:text-white/90">
+            新增權限
+          </h5>
+
+          <div
+            class="rounded-lg border border-gray-200 bg-white p-6 dark:border-gray-700 dark:bg-gray-900">
+            <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
+              <div>
+                <label
+                  class="mb-2 block text-left text-sm font-medium text-gray-700 dark:text-gray-400">
+                  選擇系統
+                </label>
+                <select
+                  v-model="newPermission.systemId"
+                  class="focus:border-brand-500 focus:ring-brand-500/20 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:ring-2 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white/90">
+                  <option value="">請選擇系統</option>
+                  <option
+                    v-for="system in systemList"
+                    :key="system.systemId"
+                    :value="system.systemId">
+                    {{ system.systemName }}
+                  </option>
+                </select>
+              </div>
+
+              <div>
+                <label
+                  class="mb-2 block text-left text-sm font-medium text-gray-700 dark:text-gray-400">
+                  選擇角色
+                </label>
+                <select
+                  v-model="newPermission.roleId"
+                  class="focus:border-brand-500 focus:ring-brand-500/20 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:ring-2 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white/90">
+                  <option value="">請選擇角色</option>
+                  <option v-for="role in roleList" :key="role.roleId" :value="role.roleId">
+                    {{ role.roleName }}
+                  </option>
+                </select>
+              </div>
+              <button
+                @click="addNewPermission"
+                type="button"
+                class="bg-brand-success-500 hover:bg-brand-success-600 mt-4 mt-7 inline-flex w-full items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium text-white transition-all active:scale-95 lg:w-auto">
+                <Plus :size="18" />
+                新增權限
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-6 flex items-center justify-end gap-3 px-2">
         <button
           @click="closeModal"
           type="button"
-          class="absolute top-4 right-4 z-10 rounded-lg p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-gray-800 dark:hover:text-gray-300">
-          <X :size="20" />
+          class="rounded-lg border border-gray-300 bg-white px-6 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-white/3">
+          關閉
         </button>
-
-        <div class="px-2 pr-14">
-          <h4 class="mb-2 text-left text-2xl font-semibold text-gray-800 dark:text-white/90">
-            管理會員權限
-          </h4>
-          <p class="mt-5 mb-6 text-left text-3xl text-gray-500 lg:mb-7 dark:text-gray-400">
-            {{ selectedUser.userName }} (ID: {{ selectedUser.userId }})
-          </p>
-        </div>
-
-        <div class="custom-scrollbar max-h-[600px] overflow-y-auto p-2">
-          <!-- 現有權限列表 -->
-          <div class="mb-8">
-            <h5 class="mb-4 text-left text-lg font-medium text-gray-800 dark:text-white/90">
-              現有權限列表
-            </h5>
-
-            <div
-              v-if="selectedUser.permissions.length === 0"
-              class="rounded-lg border border-gray-200 p-6 text-center dark:border-gray-700">
-              <p class="text-sm text-gray-500 dark:text-gray-400">此用戶尚無任何權限</p>
-            </div>
-
-            <div v-else class="space-y-3">
-              <div
-                v-for="perm in selectedUser.permissions"
-                :key="perm.mappingId"
-                class="flex items-center justify-between rounded-lg border border-gray-200 bg-gray-50 p-4 dark:border-gray-700 dark:bg-gray-800/50">
-                <div class="flex-1 items-center">
-                  <div class="flex items-center gap-3">
-                    <span
-                      :class="[
-                        'inline-flex items-center rounded-md px-2.5 py-1 text-sm font-medium',
-                        getSystemColor(perm.systemId).bg,
-                        getSystemColor(perm.systemId).text,
-                        getSystemColor(perm.systemId).darkBg,
-                        getSystemColor(perm.systemId).darkText,
-                      ]">
-                      {{ perm.systemName }}
-                    </span>
-                    <span
-                      class="inline-flex items-center rounded-md bg-green-100 px-2.5 py-1 text-sm font-medium text-green-800 dark:bg-green-900/30 dark:text-green-300">
-                      {{ perm.roleName }}
-                    </span>
-                    <p
-                      class="inline-flex items-center rounded-md px-2.5 py-1 text-sm font-medium text-green-800 dark:bg-green-900/30 dark:text-green-300">
-                      更新時間: {{ perm.updatedAt.toLocaleDateString('zh-TW') }}
-                    </p>
-                  </div>
-                </div>
-                <button
-                  @click="handleDeletePermission(perm.mappingId)"
-                  type="button"
-                  class="bg-brand-error-500 hover:bg-brand-error-600 ml-4 inline-flex items-center justify-center rounded-lg p-2 text-white transition-all active:scale-95">
-                  <Trash2 :size="18" />
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <!-- 新增權限表單 -->
-          <div>
-            <h5 class="mb-4 text-left text-lg font-medium text-gray-800 dark:text-white/90">
-              新增權限
-            </h5>
-
-            <div
-              class="rounded-lg border border-gray-200 bg-white p-6 dark:border-gray-700 dark:bg-gray-900">
-              <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
-                <div>
-                  <label
-                    class="mb-2 block text-left text-sm font-medium text-gray-700 dark:text-gray-400">
-                    選擇系統
-                  </label>
-                  <select
-                    v-model="newPermission.systemId"
-                    class="focus:border-brand-500 focus:ring-brand-500/20 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:ring-2 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white/90">
-                    <option value="">請選擇系統</option>
-                    <option
-                      v-for="system in systemList"
-                      :key="system.systemId"
-                      :value="system.systemId">
-                      {{ system.systemName }}
-                    </option>
-                  </select>
-                </div>
-
-                <div>
-                  <label
-                    class="mb-2 block text-left text-sm font-medium text-gray-700 dark:text-gray-400">
-                    選擇角色
-                  </label>
-                  <select
-                    v-model="newPermission.roleId"
-                    class="focus:border-brand-500 focus:ring-brand-500/20 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 focus:ring-2 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white/90">
-                    <option value="">請選擇角色</option>
-                    <option v-for="role in roleList" :key="role.roleId" :value="role.roleId">
-                      {{ role.roleName }}
-                    </option>
-                  </select>
-                </div>
-                <button
-                  @click="addNewPermission"
-                  type="button"
-                  class="bg-brand-success-500 hover:bg-brand-success-600 mt-4 mt-7 inline-flex w-full items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium text-white transition-all active:scale-95 lg:w-auto">
-                  <Plus :size="18" />
-                  新增權限
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="mt-6 flex items-center justify-end gap-3 px-2">
-          <button
-            @click="closeModal"
-            type="button"
-            class="rounded-lg border border-gray-300 bg-white px-6 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-white/3">
-            關閉
-          </button>
-        </div>
       </div>
-    </template>
-  </ProfileModal>
+    </div>
+  </Modal>
 </template>
 
 <style scoped></style>

@@ -4,6 +4,8 @@ import { useRouter } from 'vue-router'
 import request from '@/api/axios'
 import PageBreadcrumb from '@/components/Pet/PageBreadcrumb.vue'
 import { EditIcon, Trash2, FileText } from 'lucide-vue-next'
+import { notify } from '@/composables/useNotify'
+import { confirm } from '@/composables/useConfirm'
 
 const router = useRouter()
 const currentPageTitle = ref('走失列表')
@@ -36,7 +38,7 @@ const fetchReports = async () => {
     currentPage.value = 1
   } catch (error) {
     console.error('取得走失列表失敗:', error)
-    alert('無法取得資料')
+    notify.error('無法取得資料')
   } finally {
     loading.value = false
   }
@@ -44,15 +46,15 @@ const fetchReports = async () => {
 
 // --- 刪除方法 ---
 const deleteReport = async (id) => {
-  if (!confirm('確定要刪除這筆走失報告嗎?')) return
+  if (!(await confirm('確定要刪除這筆走失報告嗎?', { danger: true, confirmText: '刪除' }))) return
 
   try {
     await request.patch(`/MissingReports/${id}`)
-    alert('刪除成功')
+    notify.success('刪除成功')
     fetchReports()
   } catch (error) {
     console.error('刪除失敗:', error)
-    alert('刪除失敗')
+    notify.error('刪除失敗')
   }
 }
 

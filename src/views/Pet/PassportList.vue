@@ -3,6 +3,8 @@ import { ref, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import request from '@/api/axios'
 import PageBreadcrumb from '@/components/Pet/PageBreadcrumb.vue'
+import { notify } from '@/composables/useNotify'
+import { confirm } from '@/composables/useConfirm'
 
 const router = useRouter()
 const currentPageTitle = ref('寵物健康護照')
@@ -34,7 +36,7 @@ const fetchPassports = async () => {
     currentPage.value = 1
   } catch (error) {
     console.error('取得護照列表失敗:', error)
-    alert('讀取資料發生錯誤')
+    notify.error('讀取資料發生錯誤')
   } finally {
     loading.value = false
   }
@@ -42,15 +44,21 @@ const fetchPassports = async () => {
 
 // --- 刪除方法 ---
 const deletePassport = async (id) => {
-  if (!confirm('確定要刪除這筆健康護照紀錄嗎？此動作不可撤回。')) return
+  if (
+    !(await confirm('確定要刪除這筆健康護照紀錄嗎？此動作不可撤回。', {
+      danger: true,
+      confirmText: '刪除',
+    }))
+  )
+    return
 
   try {
     await request.patch(`/PassPort/${id}`)
-    alert('刪除成功')
+    notify.success('刪除成功')
     fetchPassports()
   } catch (error) {
     console.error('刪除失敗:', error)
-    alert('刪除失敗，該紀錄可能已被引用')
+    notify.error('刪除失敗，該紀錄可能已被引用')
   }
 }
 

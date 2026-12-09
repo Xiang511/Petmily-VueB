@@ -2,6 +2,9 @@
 import { ref, reactive, onMounted } from 'vue'
 import { Plus, Edit, Trash2, X, HelpCircle } from 'lucide-vue-next'
 import request from '@/api/axios'
+import { notify } from '@/composables/useNotify'
+import Modal from '@/components/base/ui/Modal.vue'
+import { confirm } from '@/composables/useConfirm'
 
 const faqData = ref([])
 const currentPage = ref(1)
@@ -67,7 +70,7 @@ const openCreateModal = () => {
 
 const submitCreate = async () => {
   if (!newFaq.questionType || !newFaq.question || !newFaq.answer) {
-    alert('請填寫必填欄位 (*)')
+    notify.warning('請填寫必填欄位 (*)')
     return
   }
 
@@ -82,10 +85,10 @@ const submitCreate = async () => {
 
     showCreateModal.value = false
     loadFaqData(1)
-    alert('新增成功！')
+    notify.success('新增成功！')
   } catch (error) {
     console.error('API 錯誤:', error)
-    alert('新增失敗，請檢查資料格式')
+    notify.error('新增失敗，請檢查資料格式')
   } finally {
     isSubmitting.value = false
   }
@@ -116,7 +119,7 @@ const openEditModal = (item) => {
 
 const submitEdit = async () => {
   if (!currentEditFaq.questionType || !currentEditFaq.question || !currentEditFaq.answer) {
-    alert('請填寫必填欄位 (*)')
+    notify.warning('請填寫必填欄位 (*)')
     return
   }
 
@@ -132,40 +135,32 @@ const submitEdit = async () => {
 
     showEditModal.value = false
     loadFaqData(currentPage.value)
-    alert('修改成功！')
+    notify.success('修改成功！')
   } catch (error) {
     console.error('API 錯誤:', error)
-    alert('修改失敗，請檢查資料格式')
+    notify.error('修改失敗，請檢查資料格式')
   } finally {
     isEditing.value = false
   }
 }
 
-const showDeleteModal = ref(false)
-const isDeleting = ref(false)
-const deleteTargetId = ref(null)
+const openDeleteModal = async (id) => {
+  if (!id) return
+  if (
+    !(await confirm('確定要刪除嗎？此動作執行後將無法復原。', {
+      danger: true,
+      confirmText: '刪除',
+    }))
+  )
+    return
 
-const openDeleteModal = (id) => {
-  deleteTargetId.value = id
-  showDeleteModal.value = true
-}
-
-const submitDelete = async () => {
-  if (!deleteTargetId.value) return
-
-  isDeleting.value = true
   try {
-    await request.patch(`/Support/Faq/${deleteTargetId.value}`)
-
-    showDeleteModal.value = false
+    await request.patch(`/Support/Faq/${id}`)
     loadFaqData(currentPage.value)
-    alert('刪除成功！')
+    notify.success('刪除成功！')
   } catch (error) {
     console.error('API 錯誤:', error)
-    alert('刪除失敗，請檢查 API 設定')
-  } finally {
-    isDeleting.value = false
-    deleteTargetId.value = null
+    notify.error('刪除失敗，請檢查 API 設定')
   }
 }
 
@@ -279,219 +274,177 @@ const formatDate = (dateStr) => {
     </div>
   </div>
 
-  <div
-    v-if="showCreateModal"
-    class="bg-opacity-50 bg-brand-success-950 fixed inset-0 z-[9999] flex items-center justify-center px-4 py-6">
+  <Modal v-if="showCreateModal" size="lg" @close="showCreateModal = false">
+    <div class="flex items-center justify-between border-b border-gray-200 px-6 py-4">
+      <div>
+        <h3 class="text-xl font-bold text-gray-800">新增項目</h3>
+        <p class="mt-2 text-sm text-gray-500">
+          ※請輸入常見問題項目
+          <span class="text-red-500">* 必填 *</span>
+        </p>
+      </div>
+      <button @click="showCreateModal = false" class="text-gray-400 hover:text-gray-600">
+        <X class="h-6 w-6" />
+      </button>
+    </div>
+
+    <div class="space-y-4 p-6">
+      <div>
+        <label class="mb-2 block text-sm font-medium text-gray-700">
+          類型
+          <span class="text-red-500">*</span>
+        </label>
+        <select
+          v-model="newFaq.questionType"
+          class="focus:border-brand-info-500 focus:ring-brand-info-500 w-full rounded-md border border-gray-300 px-4 py-2 focus:ring-1 focus:outline-none">
+          <option value="" disabled>-- 請選擇問題類型 --</option>
+          <option value="帳號問題">帳號問題</option>
+          <option value="領養諮詢">領養諮詢</option>
+          <option value="互動遊戲">互動遊戲</option>
+          <option value="健康護照">健康護照</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="mb-2 block text-sm font-medium text-gray-700">
+          問題
+          <span class="text-red-500">*</span>
+        </label>
+        <input
+          type="text"
+          v-model="newFaq.question"
+          class="focus:border-brand-info-500 focus:ring-brand-info-500 w-full rounded-md border border-gray-300 px-4 py-2 focus:ring-1 focus:outline-none" />
+      </div>
+
+      <div>
+        <label class="mb-2 block text-sm font-medium text-gray-700">
+          回答
+          <span class="text-red-500">*</span>
+        </label>
+        <textarea
+          v-model="newFaq.answer"
+          rows="4"
+          class="focus:border-brand-info-500 focus:ring-brand-info-500 w-full rounded-md border border-gray-300 px-4 py-2 focus:ring-1 focus:outline-none"></textarea>
+      </div>
+
+      <div>
+        <label class="mb-2 block text-sm font-medium text-gray-700">備註</label>
+        <textarea
+          v-model="newFaq.note"
+          rows="2"
+          placeholder="若沒有，請寫「無」"
+          class="focus:border-brand-info-500 focus:ring-brand-info-500 w-full rounded-md border border-gray-300 px-4 py-2 focus:ring-1 focus:outline-none"></textarea>
+      </div>
+    </div>
+
+    <div class="flex items-center justify-between border-t border-gray-200 px-6 py-4">
+      <button
+        @click="showCreateModal = false"
+        class="bg-brand-error-500 hover:bg-brand-error-600 rounded-md px-6 py-2.5 text-sm font-medium text-white transition-all active:scale-95">
+        取消並返回
+      </button>
+
+      <button
+        @click="submitCreate"
+        :disabled="isSubmitting"
+        class="bg-brand-info-500 hover:bg-brand-info-600 flex items-center gap-2 rounded-md px-6 py-2.5 text-sm font-medium text-white transition-all active:scale-95 disabled:opacity-50">
+        <span v-if="isSubmitting">處理中...</span>
+        <span v-else>確認新增</span>
+      </button>
+    </div>
+  </Modal>
+
+  <Modal v-if="showEditModal" size="lg" @close="showEditModal = false">
     <div
-      class="mx-auto max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-lg bg-white shadow-lg">
-      <div class="flex items-center justify-between border-b border-gray-200 px-6 py-4">
-        <div>
-          <h3 class="text-xl font-bold text-gray-800">新增項目</h3>
-          <p class="mt-2 text-sm text-gray-500">
-            ※請輸入常見問題項目
-            <span class="text-red-500">* 必填 *</span>
-          </p>
-        </div>
-        <button @click="showCreateModal = false" class="text-gray-400 hover:text-gray-600">
-          <X class="h-6 w-6" />
-        </button>
+      class="sticky top-0 z-1 flex items-center justify-between border-b border-gray-200 bg-white px-6 py-4">
+      <div>
+        <h3 class="text-xl font-bold text-gray-800">修改項目</h3>
+        <p class="mt-2 text-sm text-gray-500">
+          ※請修改常見問題內容
+          <span class="text-red-500">* 必填 *</span>
+        </p>
+      </div>
+      <button @click="showEditModal = false" class="text-gray-400 hover:text-gray-600">
+        <X class="h-6 w-6" />
+      </button>
+    </div>
+    <div class="space-y-4 p-6">
+      <div>
+        <label class="mb-2 block text-sm font-medium text-gray-700">
+          類型
+          <span class="text-red-500">*</span>
+        </label>
+        <select
+          v-model="currentEditFaq.questionType"
+          class="focus:border-brand-info-500 focus:ring-brand-info-500 w-full rounded-md border border-gray-300 px-4 py-2 focus:ring-1 focus:outline-none">
+          <option value="帳號問題">帳號問題</option>
+          <option value="領養諮詢">領養諮詢</option>
+          <option value="互動遊戲">互動遊戲</option>
+          <option value="健康護照">健康護照</option>
+        </select>
       </div>
 
-      <div class="space-y-4 p-6">
-        <div>
-          <label class="mb-2 block text-sm font-medium text-gray-700">
-            類型
-            <span class="text-red-500">*</span>
-          </label>
-          <select
-            v-model="newFaq.questionType"
-            class="focus:border-brand-info-500 focus:ring-brand-info-500 w-full rounded-md border border-gray-300 px-4 py-2 focus:ring-1 focus:outline-none">
-            <option value="" disabled>-- 請選擇問題類型 --</option>
-            <option value="帳號問題">帳號問題</option>
-            <option value="領養諮詢">領養諮詢</option>
-            <option value="互動遊戲">互動遊戲</option>
-            <option value="健康護照">健康護照</option>
-          </select>
-        </div>
-
-        <div>
-          <label class="mb-2 block text-sm font-medium text-gray-700">
-            問題
-            <span class="text-red-500">*</span>
-          </label>
-          <input
-            type="text"
-            v-model="newFaq.question"
-            class="focus:border-brand-info-500 focus:ring-brand-info-500 w-full rounded-md border border-gray-300 px-4 py-2 focus:ring-1 focus:outline-none" />
-        </div>
-
-        <div>
-          <label class="mb-2 block text-sm font-medium text-gray-700">
-            回答
-            <span class="text-red-500">*</span>
-          </label>
-          <textarea
-            v-model="newFaq.answer"
-            rows="4"
-            class="focus:border-brand-info-500 focus:ring-brand-info-500 w-full rounded-md border border-gray-300 px-4 py-2 focus:ring-1 focus:outline-none"></textarea>
-        </div>
-
-        <div>
-          <label class="mb-2 block text-sm font-medium text-gray-700">備註</label>
-          <textarea
-            v-model="newFaq.note"
-            rows="2"
-            placeholder="若沒有，請寫「無」"
-            class="focus:border-brand-info-500 focus:ring-brand-info-500 w-full rounded-md border border-gray-300 px-4 py-2 focus:ring-1 focus:outline-none"></textarea>
-        </div>
+      <div>
+        <label class="mb-2 block text-sm font-medium text-gray-700">
+          問題
+          <span class="text-red-500">*</span>
+        </label>
+        <input
+          type="text"
+          v-model="currentEditFaq.question"
+          class="focus:border-brand-info-500 focus:ring-brand-info-500 w-full rounded-md border border-gray-300 px-4 py-2 focus:ring-1 focus:outline-none" />
       </div>
 
-      <div class="flex items-center justify-between border-t border-gray-200 px-6 py-4">
-        <button
-          @click="showCreateModal = false"
-          class="bg-brand-error-500 hover:bg-brand-error-600 rounded-md px-6 py-2.5 text-sm font-medium text-white transition-all active:scale-95">
-          取消並返回
-        </button>
+      <div>
+        <label class="mb-2 block text-sm font-medium text-gray-700">
+          回答
+          <span class="text-red-500">*</span>
+        </label>
+        <textarea
+          v-model="currentEditFaq.answer"
+          rows="4"
+          class="focus:border-brand-info-500 focus:ring-brand-info-500 w-full rounded-md border border-gray-300 px-4 py-2 focus:ring-1 focus:outline-none"></textarea>
+      </div>
 
-        <button
-          @click="submitCreate"
-          :disabled="isSubmitting"
-          class="bg-brand-info-500 hover:bg-brand-info-600 flex items-center gap-2 rounded-md px-6 py-2.5 text-sm font-medium text-white transition-all active:scale-95 disabled:opacity-50">
-          <span v-if="isSubmitting">處理中...</span>
-          <span v-else>確認新增</span>
-        </button>
+      <div class="h-2"></div>
+
+      <div>
+        <label class="mb-2 block text-sm font-medium text-gray-700">備註</label>
+        <textarea
+          v-model="currentEditFaq.note"
+          rows="2"
+          class="focus:border-brand-info-500 focus:ring-brand-info-500 w-full rounded-md border border-gray-300 px-4 py-2 focus:ring-1 focus:outline-none"></textarea>
+      </div>
+
+      <div>
+        <label class="mb-2 block text-sm font-medium text-gray-700">
+          發佈狀態
+          <span class="text-red-500">*</span>
+        </label>
+        <select
+          v-model="currentEditFaq.status"
+          class="focus:border-brand-info-500 focus:ring-brand-info-500 w-full rounded-md border border-gray-300 px-4 py-2 focus:ring-1 focus:outline-none">
+          <option value="待發佈">待發佈</option>
+          <option value="已發佈">已發佈</option>
+          <option value="已下架">已下架</option>
+        </select>
       </div>
     </div>
-  </div>
 
-  <div
-    v-if="showEditModal"
-    class="bg-opacity-50 fixed inset-0 z-[9999] flex items-center justify-center bg-gray-900 px-4 py-6">
-    <div
-      class="mx-auto max-h-[70vh] w-full max-w-2xl overflow-y-auto rounded-lg bg-white shadow-lg">
-      <div
-        class="sticky top-0 z-1 flex items-center justify-between border-b border-gray-200 bg-white px-6 py-4">
-        <div>
-          <h3 class="text-xl font-bold text-gray-800">修改項目</h3>
-          <p class="mt-2 text-sm text-gray-500">
-            ※請修改常見問題內容
-            <span class="text-red-500">* 必填 *</span>
-          </p>
-        </div>
-        <button @click="showEditModal = false" class="text-gray-400 hover:text-gray-600">
-          <X class="h-6 w-6" />
-        </button>
-      </div>
-      <div class="space-y-4 p-6">
-        <div>
-          <label class="mb-2 block text-sm font-medium text-gray-700">
-            類型
-            <span class="text-red-500">*</span>
-          </label>
-          <select
-            v-model="currentEditFaq.questionType"
-            class="focus:border-brand-info-500 focus:ring-brand-info-500 w-full rounded-md border border-gray-300 px-4 py-2 focus:ring-1 focus:outline-none">
-            <option value="帳號問題">帳號問題</option>
-            <option value="領養諮詢">領養諮詢</option>
-            <option value="互動遊戲">互動遊戲</option>
-            <option value="健康護照">健康護照</option>
-          </select>
-        </div>
+    <div class="flex items-center justify-between border-t border-gray-200 px-6 py-4">
+      <button
+        @click="showEditModal = false"
+        class="bg-brand-error-500 hover:bg-brand-error-600 rounded-md px-6 py-2.5 text-sm font-medium text-white transition-all active:scale-95">
+        取消修改並返回
+      </button>
 
-        <div>
-          <label class="mb-2 block text-sm font-medium text-gray-700">
-            問題
-            <span class="text-red-500">*</span>
-          </label>
-          <input
-            type="text"
-            v-model="currentEditFaq.question"
-            class="focus:border-brand-info-500 focus:ring-brand-info-500 w-full rounded-md border border-gray-300 px-4 py-2 focus:ring-1 focus:outline-none" />
-        </div>
-
-        <div>
-          <label class="mb-2 block text-sm font-medium text-gray-700">
-            回答
-            <span class="text-red-500">*</span>
-          </label>
-          <textarea
-            v-model="currentEditFaq.answer"
-            rows="4"
-            class="focus:border-brand-info-500 focus:ring-brand-info-500 w-full rounded-md border border-gray-300 px-4 py-2 focus:ring-1 focus:outline-none"></textarea>
-        </div>
-
-        <div class="h-2"></div>
-
-        <div>
-          <label class="mb-2 block text-sm font-medium text-gray-700">備註</label>
-          <textarea
-            v-model="currentEditFaq.note"
-            rows="2"
-            class="focus:border-brand-info-500 focus:ring-brand-info-500 w-full rounded-md border border-gray-300 px-4 py-2 focus:ring-1 focus:outline-none"></textarea>
-        </div>
-
-        <div>
-          <label class="mb-2 block text-sm font-medium text-gray-700">
-            發佈狀態
-            <span class="text-red-500">*</span>
-          </label>
-          <select
-            v-model="currentEditFaq.status"
-            class="focus:border-brand-info-500 focus:ring-brand-info-500 w-full rounded-md border border-gray-300 px-4 py-2 focus:ring-1 focus:outline-none">
-            <option value="待發佈">待發佈</option>
-            <option value="已發佈">已發佈</option>
-            <option value="已下架">已下架</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="flex items-center justify-between border-t border-gray-200 px-6 py-4">
-        <button
-          @click="showEditModal = false"
-          class="bg-brand-error-500 hover:bg-brand-error-600 rounded-md px-6 py-2.5 text-sm font-medium text-white transition-all active:scale-95">
-          取消修改並返回
-        </button>
-
-        <button
-          @click="submitEdit"
-          :disabled="isEditing"
-          class="bg-brand-info-500 hover:bg-brand-info-600 flex items-center gap-2 rounded-md px-6 py-2.5 text-sm font-medium text-white transition-all active:scale-95 disabled:opacity-50">
-          <span v-if="isEditing">處理中...</span>
-          <span v-else>確認修改</span>
-        </button>
-      </div>
+      <button
+        @click="submitEdit"
+        :disabled="isEditing"
+        class="bg-brand-info-500 hover:bg-brand-info-600 flex items-center gap-2 rounded-md px-6 py-2.5 text-sm font-medium text-white transition-all active:scale-95 disabled:opacity-50">
+        <span v-if="isEditing">處理中...</span>
+        <span v-else>確認修改</span>
+      </button>
     </div>
-  </div>
-
-  <div
-    v-if="showDeleteModal"
-    class="bg-opacity-50 fixed inset-0 z-[9999] flex items-center justify-center bg-black px-4 py-6">
-    <div class="mx-auto w-full max-w-md overflow-hidden rounded-lg bg-white shadow-lg">
-      <div class="p-6 text-center">
-        <div
-          class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-red-100">
-          <Trash2 class="text-brand-error-500 h-8 w-8" />
-        </div>
-
-        <h3 class="mb-2 text-xl font-bold text-gray-800">確定要刪除嗎？</h3>
-        <p class="text-sm text-gray-500">此動作執行後將無法復原，請確認是否繼續。</p>
-      </div>
-
-      <div class="flex items-center justify-center gap-4 bg-gray-50 px-6 py-4">
-        <button
-          @click="showDeleteModal = false"
-          class="w-full rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition-all hover:bg-gray-50 active:scale-95">
-          取消
-        </button>
-
-        <button
-          @click="submitDelete"
-          :disabled="isDeleting"
-          class="bg-brand-error-500 hover:bg-brand-error-600 flex w-full items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-medium text-white transition-all active:scale-95 disabled:opacity-50">
-          <span v-if="isDeleting">處理中...</span>
-          <span v-else>確定刪除</span>
-        </button>
-      </div>
-    </div>
-  </div>
+  </Modal>
 </template>

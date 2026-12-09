@@ -2,6 +2,8 @@
 import { ref, reactive, onMounted } from 'vue'
 import { MessageCircle, Send, X, Bot } from 'lucide-vue-next'
 import request from '@/api/axios'
+import { notify } from '@/composables/useNotify'
+import Modal from '@/components/base/ui/Modal.vue'
 
 const lineMessages = ref([])
 const currentPage = ref(1)
@@ -78,7 +80,7 @@ const openReplyModal = (item) => {
 
 const submitReply = async () => {
   if (!currentReply.replyText) {
-    alert('請填寫回覆內容')
+    notify.warning('請填寫回覆內容')
     return
   }
 
@@ -89,12 +91,12 @@ const submitReply = async () => {
       replyText: currentReply.replyText,
     })
 
-    alert(`已成功發送 LINE 訊息給 ${currentReply.userName}！`)
+    notify.success(`已成功發送 LINE 訊息給 ${currentReply.userName}！`)
     showReplyModal.value = false
     loadLineMessages()
   } catch (error) {
     console.error('API 錯誤:', error)
-    alert('回覆發送失敗，請檢查後端狀態')
+    notify.error('回覆發送失敗，請檢查後端狀態')
   } finally {
     isSubmitting.value = false
   }
@@ -197,59 +199,55 @@ const formatDate = (dateStr) => {
     </div>
   </div>
 
-  <div
-    v-if="showReplyModal"
-    class="bg-opacity-50 fixed inset-0 z-9999 flex items-center justify-center bg-black px-4">
-    <div class="mx-auto flex max-h-[90vh] w-full max-w-2xl flex-col rounded-lg bg-white shadow-lg">
-      <div class="flex shrink-0 items-center justify-between border-b border-gray-200 px-6 py-4">
-        <h3 class="flex items-center gap-2 text-xl font-bold text-gray-800">
-          <MessageCircle class="h-5 w-5 text-[#06C755]" />
-          回覆 LINE 訊息
-        </h3>
-        <button @click="showReplyModal = false" class="text-gray-400 hover:text-gray-600">
-          <X class="h-6 w-6" />
-        </button>
+  <Modal v-if="showReplyModal" size="lg" @close="showReplyModal = false">
+    <div class="flex shrink-0 items-center justify-between border-b border-gray-200 px-6 py-4">
+      <h3 class="flex items-center gap-2 text-xl font-bold text-gray-800">
+        <MessageCircle class="h-5 w-5 text-[#06C755]" />
+        回覆 LINE 訊息
+      </h3>
+      <button @click="showReplyModal = false" class="text-gray-400 hover:text-gray-600">
+        <X class="h-6 w-6" />
+      </button>
+    </div>
+
+    <div class="space-y-6 overflow-y-auto p-6">
+      <!-- 上半部 -->
+      <div class="relative rounded-lg border border-gray-100 bg-gray-50 p-4">
+        <div
+          class="absolute top-4 -left-2 h-4 w-4 rotate-45 border-t border-l border-gray-100 bg-gray-50"></div>
+        <div class="mb-2 flex items-center justify-between">
+          <span class="font-bold text-gray-700">{{ currentReply.userName }}</span>
+        </div>
+        <div class="text-gray-700">{{ currentReply.userMessage }}</div>
       </div>
 
-      <div class="space-y-6 overflow-y-auto p-6">
-        <!-- 上半部 -->
-        <div class="relative rounded-lg border border-gray-100 bg-gray-50 p-4">
-          <div
-            class="absolute top-4 -left-2 h-4 w-4 rotate-45 border-t border-l border-gray-100 bg-gray-50"></div>
-          <div class="mb-2 flex items-center justify-between">
-            <span class="font-bold text-gray-700">{{ currentReply.userName }}</span>
-          </div>
-          <div class="text-gray-700">{{ currentReply.userMessage }}</div>
-        </div>
-
-        <!-- 下半部 -->
-        <div>
-          <label class="mb-2 block text-sm font-medium text-gray-700">
-            客服回覆 (將直接發送到對方的 LINE)
-          </label>
-          <textarea
-            v-model="currentReply.replyText"
-            rows="5"
-            placeholder="請輸入回覆訊息..."
-            class="w-full rounded-md border border-gray-300 px-4 py-3 focus:border-[#06C755] focus:ring-1 focus:ring-[#06C755] focus:outline-none"></textarea>
-        </div>
-      </div>
-
-      <div
-        class="flex shrink-0 items-center justify-between rounded-b-lg border-t border-gray-200 bg-gray-50 px-6 py-4">
-        <button
-          @click="showReplyModal = false"
-          class="bg-brand-error-500 hover:bg-brand-error-600 rounded-md px-6 py-2.5 text-sm font-medium text-white transition-all active:scale-95">
-          取消回覆
-        </button>
-        <button
-          @click="submitReply"
-          :disabled="isSubmitting"
-          class="flex items-center gap-2 rounded-md bg-[#06C755] px-6 py-2.5 text-sm font-medium text-white transition-all hover:bg-[#05b04a] active:scale-95 disabled:opacity-50">
-          <span v-if="isSubmitting">傳送中...</span>
-          <span v-else class="flex items-center gap-1">立即發送</span>
-        </button>
+      <!-- 下半部 -->
+      <div>
+        <label class="mb-2 block text-sm font-medium text-gray-700">
+          客服回覆 (將直接發送到對方的 LINE)
+        </label>
+        <textarea
+          v-model="currentReply.replyText"
+          rows="5"
+          placeholder="請輸入回覆訊息..."
+          class="w-full rounded-md border border-gray-300 px-4 py-3 focus:border-[#06C755] focus:ring-1 focus:ring-[#06C755] focus:outline-none"></textarea>
       </div>
     </div>
-  </div>
+
+    <div
+      class="flex shrink-0 items-center justify-between rounded-b-lg border-t border-gray-200 bg-gray-50 px-6 py-4">
+      <button
+        @click="showReplyModal = false"
+        class="bg-brand-error-500 hover:bg-brand-error-600 rounded-md px-6 py-2.5 text-sm font-medium text-white transition-all active:scale-95">
+        取消回覆
+      </button>
+      <button
+        @click="submitReply"
+        :disabled="isSubmitting"
+        class="flex items-center gap-2 rounded-md bg-[#06C755] px-6 py-2.5 text-sm font-medium text-white transition-all hover:bg-[#05b04a] active:scale-95 disabled:opacity-50">
+        <span v-if="isSubmitting">傳送中...</span>
+        <span v-else class="flex items-center gap-1">立即發送</span>
+      </button>
+    </div>
+  </Modal>
 </template>

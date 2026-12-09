@@ -2,6 +2,9 @@
 import { ref, reactive, onMounted } from 'vue'
 import { Mail, Plus, Edit, Trash2, X } from 'lucide-vue-next'
 import request from '@/api/axios'
+import { notify } from '@/composables/useNotify'
+import Modal from '@/components/base/ui/Modal.vue'
+import { confirm } from '@/composables/useConfirm'
 
 const newsletterData = ref([])
 const currentPage = ref(1)
@@ -100,7 +103,7 @@ const submitCreate = async () => {
     !newNewsletter.category ||
     !newNewsletter.status
   ) {
-    alert('請填寫必填欄位 (*)')
+    notify.warning('請填寫必填欄位 (*)')
     return
   }
   isSubmitting.value = true
@@ -108,10 +111,10 @@ const submitCreate = async () => {
     await request.post('/ENewsletter', newNewsletter)
     showCreateModal.value = false
     loadNewsletterData(1)
-    alert('電子報新增成功！')
+    notify.success('電子報新增成功！')
   } catch (error) {
     console.error('API 錯誤:', error)
-    alert('新增失敗，請檢查資料格式')
+    notify.error('新增失敗，請檢查資料格式')
   } finally {
     isSubmitting.value = false
   }
@@ -156,7 +159,7 @@ const submitEdit = async () => {
     !currentEditNewsletter.category ||
     !currentEditNewsletter.status
   ) {
-    alert('請填寫必填欄位 (*)')
+    notify.warning('請填寫必填欄位 (*)')
     return
   }
   isEditing.value = true
@@ -175,38 +178,32 @@ const submitEdit = async () => {
     })
     showEditModal.value = false
     loadNewsletterData(currentPage.value)
-    alert('電子報修改成功！')
+    notify.success('電子報修改成功！')
   } catch (error) {
     console.error('API 錯誤:', error)
-    alert('修改失敗，請檢查資料格式')
+    notify.error('修改失敗，請檢查資料格式')
   } finally {
     isEditing.value = false
   }
 }
 
-const showDeleteModal = ref(false)
-const isDeleting = ref(false)
-const deleteTargetId = ref(null)
+const openDeleteModal = async (id) => {
+  if (!id) return
+  if (
+    !(await confirm('確定要刪除嗎？此動作執行後將無法復原。', {
+      danger: true,
+      confirmText: '刪除',
+    }))
+  )
+    return
 
-const openDeleteModal = (id) => {
-  deleteTargetId.value = id
-  showDeleteModal.value = true
-}
-
-const submitDelete = async () => {
-  if (!deleteTargetId.value) return
-  isDeleting.value = true
   try {
-    await request.patch(`/ENewsletter/${deleteTargetId.value}`)
-    showDeleteModal.value = false
+    await request.patch(`/ENewsletter/${id}`)
     loadNewsletterData(currentPage.value)
-    alert('刪除成功！')
+    notify.success('刪除成功！')
   } catch (error) {
     console.error('API 錯誤:', error)
-    alert('刪除失敗')
-  } finally {
-    isDeleting.value = false
-    deleteTargetId.value = null
+    notify.error('刪除失敗')
   }
 }
 
@@ -343,263 +340,224 @@ const changePage = (newPage) => {
     </div>
   </div>
 
-  <div
-    v-if="showCreateModal"
-    class="bg-opacity-50 bg-brand-success-950 fixed inset-0 z-[9999] flex items-center justify-center px-4 py-6">
+  <Modal v-if="showCreateModal" size="lg" @close="showCreateModal = false">
     <div
-      class="mx-auto max-h-[70vh] w-full max-w-2xl overflow-y-auto rounded-lg bg-white shadow-lg">
-      <div
-        class="sticky top-0 z-1 flex items-center justify-between border-b border-gray-200 bg-white px-6 py-4">
-        <div>
-          <h3 class="text-xl font-bold text-gray-800">新增電子報</h3>
-          <p class="mt-1 text-sm text-gray-500"><span class="text-red-500">* 必填 *</span></p>
-        </div>
-        <button @click="showCreateModal = false" class="text-gray-400 hover:text-gray-600">
-          <X class="h-6 w-6" />
-        </button>
+      class="sticky top-0 z-1 flex items-center justify-between border-b border-gray-200 bg-white px-6 py-4">
+      <div>
+        <h3 class="text-xl font-bold text-gray-800">新增電子報</h3>
+        <p class="mt-1 text-sm text-gray-500"><span class="text-red-500">* 必填 *</span></p>
       </div>
-      <div class="space-y-4 p-6">
-        <div>
-          <label class="mb-2 block text-sm font-medium text-gray-700">
-            標題
-            <span class="text-red-500">*</span>
-          </label>
-          <input
-            type="text"
-            v-model="newNewsletter.title"
-            placeholder="例如：12月寵物領養快訊"
-            class="focus:border-brand-info-500 focus:ring-brand-info-500 w-full rounded-md border border-gray-300 px-4 py-2 focus:ring-1 focus:outline-none" />
-        </div>
-
-        <div>
-          <label class="mb-2 block text-sm font-medium text-gray-700">
-            摘要
-            <span class="text-red-500">*</span>
-          </label>
-          <input
-            type="text"
-            v-model="newNewsletter.summary"
-            placeholder="請輸入顯示在列表的簡短摘要"
-            class="focus:border-brand-info-500 focus:ring-brand-info-500 w-full rounded-md border border-gray-300 px-4 py-2 focus:ring-1 focus:outline-none" />
-        </div>
-
-        <div>
-          <label class="mb-2 block text-sm font-medium text-gray-700">圖片網址</label>
-          <input
-            type="text"
-            v-model="newNewsletter.image"
-            placeholder="例如：https://images.unsplash.com/..."
-            class="focus:border-brand-info-500 focus:ring-brand-info-500 w-full rounded-md border border-gray-300 px-4 py-2 focus:ring-1 focus:outline-none" />
-        </div>
-
-        <div>
-          <label class="mb-2 block text-sm font-medium text-gray-700">
-            內容
-            <span class="text-red-500">*</span>
-          </label>
-          <textarea
-            v-model="newNewsletter.content"
-            rows="5"
-            class="focus:border-brand-info-500 focus:ring-brand-info-500 w-full rounded-md border border-gray-300 px-4 py-2 focus:ring-1 focus:outline-none"></textarea>
-        </div>
-
-        <div class="flex gap-4">
-          <div class="flex-1">
-            <label class="mb-2 block text-sm font-medium text-gray-700">
-              類別
-              <span class="text-red-500">*</span>
-            </label>
-            <select
-              v-model="newNewsletter.category"
-              class="focus:border-brand-info-500 focus:ring-brand-info-500 w-full rounded-md border border-gray-300 px-4 py-2 focus:ring-1 focus:outline-none">
-              <option value="活動公告">活動公告</option>
-              <option value="認養資訊">認養資訊</option>
-              <option value="飼養知識">飼養知識</option>
-              <option value="遊戲挑戰">遊戲挑戰</option>
-              <option value="其它類別">其它類別</option>
-            </select>
-          </div>
-
-          <div class="flex-1">
-            <label class="mb-2 block text-sm font-medium text-gray-700">
-              狀態
-              <span class="text-red-500">*</span>
-            </label>
-            <select
-              v-model="newNewsletter.status"
-              class="focus:border-brand-info-500 focus:ring-brand-info-500 w-full rounded-md border border-gray-300 px-4 py-2 focus:ring-1 focus:outline-none">
-              <option value="草稿">草稿</option>
-              <option value="預約發送">預約發送</option>
-              <option value="已發送">已發送</option>
-              <option value="已下架">已下架</option>
-            </select>
-          </div>
-        </div>
-
-        <div>
-          <label class="mb-2 block text-sm font-medium text-gray-700">內部備註</label>
-          <input
-            type="text"
-            v-model="newNewsletter.note"
-            placeholder="僅限後台查看的備註說明..."
-            class="focus:border-brand-info-500 focus:ring-brand-info-500 w-full rounded-md border border-gray-300 px-4 py-2 focus:ring-1 focus:outline-none" />
-        </div>
-
-        <div class="flex items-center justify-between border-t border-gray-200 px-6 py-4">
-          <button
-            @click="showCreateModal = false"
-            class="bg-brand-error-500 hover:bg-brand-error-600 rounded-md px-6 py-2.5 text-sm font-medium text-white transition-all active:scale-95">
-            取消新增並返回
-          </button>
-          <button
-            @click="submitCreate"
-            :disabled="isSubmitting"
-            class="bg-brand-info-500 hover:bg-brand-info-600 flex items-center gap-2 rounded-md px-8 py-2.5 text-sm font-medium text-white transition-all active:scale-95 disabled:opacity-50">
-            <span v-if="isSubmitting">處理中...</span>
-            <span v-else>確認新增</span>
-          </button>
-        </div>
-      </div>
+      <button @click="showCreateModal = false" class="text-gray-400 hover:text-gray-600">
+        <X class="h-6 w-6" />
+      </button>
     </div>
-  </div>
-
-  <div
-    v-if="showEditModal"
-    class="bg-opacity-50 fixed inset-0 z-[9999] flex items-center justify-center bg-gray-900 px-4 py-6">
-    <div
-      class="mx-auto max-h-[70vh] w-full max-w-2xl overflow-y-auto rounded-lg bg-white shadow-lg">
-      <div
-        class="sticky top-0 z-1 flex items-center justify-between border-b border-gray-200 bg-white px-6 py-4">
-        <div>
-          <h3 class="text-xl font-bold text-gray-800">修改電子報</h3>
-          <p class="mt-1 text-sm text-gray-500"><span class="text-red-500">* 必填 *</span></p>
-        </div>
-        <button @click="showEditModal = false" class="text-gray-400 hover:text-gray-600">
-          <X class="h-6 w-6" />
-        </button>
+    <div class="space-y-4 p-6">
+      <div>
+        <label class="mb-2 block text-sm font-medium text-gray-700">
+          標題
+          <span class="text-red-500">*</span>
+        </label>
+        <input
+          type="text"
+          v-model="newNewsletter.title"
+          placeholder="例如：12月寵物領養快訊"
+          class="focus:border-brand-info-500 focus:ring-brand-info-500 w-full rounded-md border border-gray-300 px-4 py-2 focus:ring-1 focus:outline-none" />
       </div>
 
-      <div class="space-y-4 p-6">
-        <div>
+      <div>
+        <label class="mb-2 block text-sm font-medium text-gray-700">
+          摘要
+          <span class="text-red-500">*</span>
+        </label>
+        <input
+          type="text"
+          v-model="newNewsletter.summary"
+          placeholder="請輸入顯示在列表的簡短摘要"
+          class="focus:border-brand-info-500 focus:ring-brand-info-500 w-full rounded-md border border-gray-300 px-4 py-2 focus:ring-1 focus:outline-none" />
+      </div>
+
+      <div>
+        <label class="mb-2 block text-sm font-medium text-gray-700">圖片網址</label>
+        <input
+          type="text"
+          v-model="newNewsletter.image"
+          placeholder="例如：https://images.unsplash.com/..."
+          class="focus:border-brand-info-500 focus:ring-brand-info-500 w-full rounded-md border border-gray-300 px-4 py-2 focus:ring-1 focus:outline-none" />
+      </div>
+
+      <div>
+        <label class="mb-2 block text-sm font-medium text-gray-700">
+          內容
+          <span class="text-red-500">*</span>
+        </label>
+        <textarea
+          v-model="newNewsletter.content"
+          rows="5"
+          class="focus:border-brand-info-500 focus:ring-brand-info-500 w-full rounded-md border border-gray-300 px-4 py-2 focus:ring-1 focus:outline-none"></textarea>
+      </div>
+
+      <div class="flex gap-4">
+        <div class="flex-1">
           <label class="mb-2 block text-sm font-medium text-gray-700">
-            標題
+            類別
             <span class="text-red-500">*</span>
           </label>
-          <input
-            type="text"
-            v-model="currentEditNewsletter.title"
-            class="focus:border-brand-info-500 focus:ring-brand-info-500 w-full rounded-md border border-gray-300 px-4 py-2 focus:ring-1 focus:outline-none" />
+          <select
+            v-model="newNewsletter.category"
+            class="focus:border-brand-info-500 focus:ring-brand-info-500 w-full rounded-md border border-gray-300 px-4 py-2 focus:ring-1 focus:outline-none">
+            <option value="活動公告">活動公告</option>
+            <option value="認養資訊">認養資訊</option>
+            <option value="飼養知識">飼養知識</option>
+            <option value="遊戲挑戰">遊戲挑戰</option>
+            <option value="其它類別">其它類別</option>
+          </select>
         </div>
 
-        <div>
+        <div class="flex-1">
           <label class="mb-2 block text-sm font-medium text-gray-700">
-            摘要
+            狀態
             <span class="text-red-500">*</span>
           </label>
-          <input
-            type="text"
-            v-model="currentEditNewsletter.summary"
-            class="focus:border-brand-info-500 focus:ring-brand-info-500 w-full rounded-md border border-gray-300 px-4 py-2 focus:ring-1 focus:outline-none" />
+          <select
+            v-model="newNewsletter.status"
+            class="focus:border-brand-info-500 focus:ring-brand-info-500 w-full rounded-md border border-gray-300 px-4 py-2 focus:ring-1 focus:outline-none">
+            <option value="草稿">草稿</option>
+            <option value="預約發送">預約發送</option>
+            <option value="已發送">已發送</option>
+            <option value="已下架">已下架</option>
+          </select>
         </div>
+      </div>
 
-        <div>
-          <label class="mb-2 block text-sm font-medium text-gray-700">圖片網址</label>
-          <input
-            type="text"
-            v-model="currentEditNewsletter.image"
-            class="focus:border-brand-info-500 focus:ring-brand-info-500 w-full rounded-md border border-gray-300 px-4 py-2 focus:ring-1 focus:outline-none" />
-        </div>
-
-        <div>
-          <label class="mb-2 block text-sm font-medium text-gray-700">
-            內容
-            <span class="text-red-500">*</span>
-          </label>
-          <textarea
-            v-model="currentEditNewsletter.content"
-            rows="5"
-            class="focus:border-brand-info-500 focus:ring-brand-info-500 w-full rounded-md border border-gray-300 px-4 py-2 focus:ring-1 focus:outline-none"></textarea>
-        </div>
-
-        <div class="flex gap-4">
-          <div class="flex-1">
-            <label class="mb-2 block text-sm font-medium text-gray-700">類別</label>
-            <select
-              v-model="currentEditNewsletter.category"
-              class="focus:border-brand-info-500 focus:ring-brand-info-500 w-full rounded-md border border-gray-300 px-4 py-2 focus:ring-1 focus:outline-none">
-              <option value="活動公告">活動公告</option>
-              <option value="認養資訊">認養資訊</option>
-              <option value="飼養知識">飼養知識</option>
-              <option value="遊戲挑戰">遊戲挑戰</option>
-              <option value="其它類別">其它類別</option>
-            </select>
-          </div>
-
-          <div class="flex-1">
-            <label class="mb-2 block text-sm font-medium text-gray-700">狀態</label>
-            <select
-              v-model="currentEditNewsletter.status"
-              class="focus:border-brand-info-500 focus:ring-brand-info-500 w-full rounded-md border border-gray-300 px-4 py-2 focus:ring-1 focus:outline-none">
-              <option value="草稿">草稿</option>
-              <option value="預約發送">預約發送</option>
-              <option value="已發送">已發送</option>
-              <option value="已下架">已下架</option>
-            </select>
-          </div>
-        </div>
-
-        <div>
-          <label class="mb-2 block text-sm font-medium text-gray-700">內部備註 (非必填)</label>
-          <input
-            type="text"
-            v-model="currentEditNewsletter.note"
-            class="focus:border-brand-info-500 focus:ring-brand-info-500 w-full rounded-md border border-gray-300 px-4 py-2 focus:ring-1 focus:outline-none" />
-        </div>
+      <div>
+        <label class="mb-2 block text-sm font-medium text-gray-700">內部備註</label>
+        <input
+          type="text"
+          v-model="newNewsletter.note"
+          placeholder="僅限後台查看的備註說明..."
+          class="focus:border-brand-info-500 focus:ring-brand-info-500 w-full rounded-md border border-gray-300 px-4 py-2 focus:ring-1 focus:outline-none" />
       </div>
 
       <div class="flex items-center justify-between border-t border-gray-200 px-6 py-4">
         <button
-          @click="showEditModal = false"
+          @click="showCreateModal = false"
           class="bg-brand-error-500 hover:bg-brand-error-600 rounded-md px-6 py-2.5 text-sm font-medium text-white transition-all active:scale-95">
-          取消修改並返回
+          取消新增並返回
         </button>
         <button
-          @click="submitEdit"
-          :disabled="isEditing"
+          @click="submitCreate"
+          :disabled="isSubmitting"
           class="bg-brand-info-500 hover:bg-brand-info-600 flex items-center gap-2 rounded-md px-8 py-2.5 text-sm font-medium text-white transition-all active:scale-95 disabled:opacity-50">
-          <span v-if="isEditing">處理中...</span>
-          <span v-else>確認修改</span>
+          <span v-if="isSubmitting">處理中...</span>
+          <span v-else>確認新增</span>
         </button>
       </div>
     </div>
-  </div>
+  </Modal>
 
-  <div
-    v-if="showDeleteModal"
-    class="bg-opacity-50 fixed inset-0 z-[9999] flex items-center justify-center bg-black px-4 py-6">
-    <div class="mx-auto w-full max-w-md overflow-hidden rounded-lg bg-white shadow-lg">
-      <div class="p-6 text-center">
-        <div
-          class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-red-100">
-          <Trash2 class="text-brand-error-500 h-8 w-8" />
-        </div>
-        <h3 class="mb-2 text-xl font-bold text-gray-800">確定要刪除嗎？</h3>
-        <p class="text-sm text-gray-500">此動作執行後將無法復原，請確認是否繼續。</p>
+  <Modal v-if="showEditModal" size="lg" @close="showEditModal = false">
+    <div
+      class="sticky top-0 z-1 flex items-center justify-between border-b border-gray-200 bg-white px-6 py-4">
+      <div>
+        <h3 class="text-xl font-bold text-gray-800">修改電子報</h3>
+        <p class="mt-1 text-sm text-gray-500"><span class="text-red-500">* 必填 *</span></p>
       </div>
-      <div class="flex items-center justify-center gap-4 bg-gray-50 px-6 py-4">
-        <button
-          @click="showDeleteModal = false"
-          class="w-full rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition-all hover:bg-gray-50 active:scale-95">
-          取消
-        </button>
-        <button
-          @click="submitDelete"
-          :disabled="isDeleting"
-          class="bg-brand-error-500 hover:bg-brand-error-600 w-full rounded-md px-4 py-2 text-sm font-medium text-white transition-all active:scale-95 disabled:opacity-50">
-          <span v-if="isDeleting">處理中...</span>
-          <span v-else>確定刪除</span>
-        </button>
+      <button @click="showEditModal = false" class="text-gray-400 hover:text-gray-600">
+        <X class="h-6 w-6" />
+      </button>
+    </div>
+
+    <div class="space-y-4 p-6">
+      <div>
+        <label class="mb-2 block text-sm font-medium text-gray-700">
+          標題
+          <span class="text-red-500">*</span>
+        </label>
+        <input
+          type="text"
+          v-model="currentEditNewsletter.title"
+          class="focus:border-brand-info-500 focus:ring-brand-info-500 w-full rounded-md border border-gray-300 px-4 py-2 focus:ring-1 focus:outline-none" />
+      </div>
+
+      <div>
+        <label class="mb-2 block text-sm font-medium text-gray-700">
+          摘要
+          <span class="text-red-500">*</span>
+        </label>
+        <input
+          type="text"
+          v-model="currentEditNewsletter.summary"
+          class="focus:border-brand-info-500 focus:ring-brand-info-500 w-full rounded-md border border-gray-300 px-4 py-2 focus:ring-1 focus:outline-none" />
+      </div>
+
+      <div>
+        <label class="mb-2 block text-sm font-medium text-gray-700">圖片網址</label>
+        <input
+          type="text"
+          v-model="currentEditNewsletter.image"
+          class="focus:border-brand-info-500 focus:ring-brand-info-500 w-full rounded-md border border-gray-300 px-4 py-2 focus:ring-1 focus:outline-none" />
+      </div>
+
+      <div>
+        <label class="mb-2 block text-sm font-medium text-gray-700">
+          內容
+          <span class="text-red-500">*</span>
+        </label>
+        <textarea
+          v-model="currentEditNewsletter.content"
+          rows="5"
+          class="focus:border-brand-info-500 focus:ring-brand-info-500 w-full rounded-md border border-gray-300 px-4 py-2 focus:ring-1 focus:outline-none"></textarea>
+      </div>
+
+      <div class="flex gap-4">
+        <div class="flex-1">
+          <label class="mb-2 block text-sm font-medium text-gray-700">類別</label>
+          <select
+            v-model="currentEditNewsletter.category"
+            class="focus:border-brand-info-500 focus:ring-brand-info-500 w-full rounded-md border border-gray-300 px-4 py-2 focus:ring-1 focus:outline-none">
+            <option value="活動公告">活動公告</option>
+            <option value="認養資訊">認養資訊</option>
+            <option value="飼養知識">飼養知識</option>
+            <option value="遊戲挑戰">遊戲挑戰</option>
+            <option value="其它類別">其它類別</option>
+          </select>
+        </div>
+
+        <div class="flex-1">
+          <label class="mb-2 block text-sm font-medium text-gray-700">狀態</label>
+          <select
+            v-model="currentEditNewsletter.status"
+            class="focus:border-brand-info-500 focus:ring-brand-info-500 w-full rounded-md border border-gray-300 px-4 py-2 focus:ring-1 focus:outline-none">
+            <option value="草稿">草稿</option>
+            <option value="預約發送">預約發送</option>
+            <option value="已發送">已發送</option>
+            <option value="已下架">已下架</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label class="mb-2 block text-sm font-medium text-gray-700">內部備註 (非必填)</label>
+        <input
+          type="text"
+          v-model="currentEditNewsletter.note"
+          class="focus:border-brand-info-500 focus:ring-brand-info-500 w-full rounded-md border border-gray-300 px-4 py-2 focus:ring-1 focus:outline-none" />
       </div>
     </div>
-  </div>
+
+    <div class="flex items-center justify-between border-t border-gray-200 px-6 py-4">
+      <button
+        @click="showEditModal = false"
+        class="bg-brand-error-500 hover:bg-brand-error-600 rounded-md px-6 py-2.5 text-sm font-medium text-white transition-all active:scale-95">
+        取消修改並返回
+      </button>
+      <button
+        @click="submitEdit"
+        :disabled="isEditing"
+        class="bg-brand-info-500 hover:bg-brand-info-600 flex items-center gap-2 rounded-md px-8 py-2.5 text-sm font-medium text-white transition-all active:scale-95 disabled:opacity-50">
+        <span v-if="isEditing">處理中...</span>
+        <span v-else>確認修改</span>
+      </button>
+    </div>
+  </Modal>
 </template>

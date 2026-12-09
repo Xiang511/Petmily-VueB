@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import request from '@/api/axios'
 import PageBreadcrumb from '@/components/Pet/PageBreadcrumb.vue'
+import { notify } from '@/composables/useNotify'
 
 const router = useRouter()
 const currentPageTitle = ref('新增健康護照')
@@ -48,11 +49,11 @@ const handleSubmit = async () => {
   try {
     // 業務失敗會被攔截器轉成 reject，走到這裡即代表成功
     await request.post('/PassPort', form.value)
-    alert('健康護照紀錄新增成功！')
+    notify.success('健康護照紀錄新增成功！')
     router.push({ name: 'admin-passportlist' })
   } catch (error) {
     console.error('提交錯誤:', error)
-    alert('新增失敗：' + (error.message || '未知錯誤'))
+    notify.error('新增失敗：' + (error.message || '未知錯誤'))
   } finally {
     loading.value = false
   }
