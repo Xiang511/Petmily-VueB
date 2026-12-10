@@ -1,4 +1,6 @@
 <script setup>
+import BaseTag from '@/components/base/ui/BaseTag.vue'
+import BaseButton from '@/components/base/ui/BaseButton.vue'
 import { ref, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import request from '@/api/axios'
@@ -92,17 +94,9 @@ onMounted(fetchReports)
           placeholder="搜尋名稱或地點..."
           class="focus:border-primary rounded-lg border border-gray-300 bg-transparent px-4 py-2 outline-none dark:border-gray-700"
           @keyup.enter="fetchReports" />
-        <button
-          @click="fetchReports"
-          class="rounded-lg bg-blue-600 px-6 py-2 font-medium text-white hover:bg-blue-700">
-          查詢
-        </button>
+        <BaseButton variant="info" @click="fetchReports">查詢</BaseButton>
       </div>
-      <button
-        @click="goToCreate"
-        class="bg-brand-success-500 hover:bg-brand-success-600 rounded-lg px-6 py-2 font-medium text-white">
-        新增走失資料
-      </button>
+      <BaseButton @click="goToCreate">新增走失資料</BaseButton>
     </div>
 
     <div class="overflow-x-auto">
@@ -135,24 +129,18 @@ onMounted(fetchReports)
               {{ item.lastSeenLat?.toFixed(4) }}, {{ item.lastSeenLng?.toFixed(4) }}
             </td>
             <td class="px-4 py-4 text-sm">
-              <span
-                :class="item.isActive ? 'bg-red-50 text-red-500' : 'bg-green-50 text-green-500'"
-                class="rounded-full px-3 py-1 text-xs font-medium">
+              <BaseTag size="sm" :variant="item.isActive ? 'danger' : 'success'">
                 {{ item.isActive ? '尋找中' : '已結案' }}
-              </span>
+              </BaseTag>
             </td>
             <td class="px-4 py-4 text-center text-sm">
               <div class="flex items-center justify-center gap-2">
-                <button
-                  @click="goToEdit(item.reportId)"
-                  class="bg-brand-success-500 text-theme-xl hover:bg-brand-success-600 shadow-theme-sm inline-flex items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-white transition-all active:scale-95">
+                <BaseButton variant="info" icon @click="goToEdit(item.reportId)">
                   <EditIcon />
-                </button>
-                <button
-                  @click="deleteReport(item.reportId)"
-                  class="bg-brand-error-500 text-theme-xl hover:bg-brand-error-600 shadow-theme-sm inline-flex items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-white transition-all active:scale-95">
+                </BaseButton>
+                <BaseButton variant="danger" icon @click="deleteReport(item.reportId)">
                   <Trash2 />
-                </button>
+                </BaseButton>
               </div>
             </td>
           </tr>
@@ -171,18 +159,20 @@ onMounted(fetchReports)
         {{ Math.min(currentPage * pageSize, allReports.length) }} 筆
       </p>
       <div class="flex gap-2">
-        <button
+        <BaseButton
+          variant="outline"
+          size="sm"
           :disabled="currentPage === 1"
-          @click="currentPage--"
-          class="rounded border border-gray-300 px-4 py-2 text-sm hover:bg-gray-100 disabled:opacity-30 dark:border-gray-700">
+          @click="currentPage--">
           上一頁
-        </button>
-        <button
+        </BaseButton>
+        <BaseButton
+          variant="outline"
+          size="sm"
           :disabled="currentPage === totalPages"
-          @click="currentPage++"
-          class="rounded border border-gray-300 px-4 py-2 text-sm hover:bg-gray-100 disabled:opacity-30 dark:border-gray-700">
+          @click="currentPage++">
           下一頁
-        </button>
+        </BaseButton>
       </div>
     </div>
   </div>
