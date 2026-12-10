@@ -2,6 +2,8 @@
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 
+import BaseButton from '@/components/base/ui/BaseButton.vue'
+
 const props = defineProps({
   // 大號狀態碼，例如 404
   code: { type: String, default: '' },
@@ -57,19 +59,10 @@ const goHome = () => router.push('/')
         </p>
 
         <div class="mt-6 flex flex-col gap-3 sm:flex-row">
-          <button
-            type="button"
-            class="bg-brand-success-500 hover:bg-brand-success-600 focus-visible:ring-brand-success-500/30 inline-flex h-10 items-center justify-center rounded-lg px-6 text-sm font-medium text-white transition-colors focus:outline-hidden focus-visible:ring-4"
-            @click="goHome">
-            返回首頁
-          </button>
-          <button
-            v-if="canGoBack"
-            type="button"
-            class="focus-visible:ring-brand-success-500/30 inline-flex h-10 items-center justify-center rounded-lg border border-gray-300 bg-transparent px-6 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-100 focus:outline-hidden focus-visible:ring-4 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-white/[0.05]"
-            @click="goBack">
+          <BaseButton class="w-full sm:w-auto" @click="goHome">返回首頁</BaseButton>
+          <BaseButton v-if="canGoBack" variant="outline" class="w-full sm:w-auto" @click="goBack">
             回上一頁
-          </button>
+          </BaseButton>
         </div>
       </div>
     </div>
