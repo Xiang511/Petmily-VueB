@@ -1,4 +1,5 @@
 <script setup>
+import BaseButton from '@/components/base/ui/BaseButton.vue'
 import { ref, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import request from '@/api/axios'
@@ -210,18 +211,10 @@ onMounted(fetchReportData)
         </div>
 
         <div class="mt-8 flex gap-4 border-t border-gray-200 pt-8 dark:border-gray-800">
-          <button
-            type="submit"
-            :disabled="loading"
-            class="bg-primary hover:bg-opacity-90 flex justify-center rounded px-10 py-3 font-medium text-white disabled:bg-gray-400">
+          <BaseButton type="submit" :loading="loading">
             {{ loading ? '儲存中...' : '儲存修改' }}
-          </button>
-          <button
-            @click="goBack"
-            type="button"
-            class="flex justify-center rounded border border-gray-300 px-10 py-3 font-medium text-gray-800 hover:bg-gray-50 dark:border-gray-700 dark:text-white">
-            取消
-          </button>
+          </BaseButton>
+          <BaseButton variant="outline" @click="goBack">取消</BaseButton>
         </div>
       </form>
     </div>

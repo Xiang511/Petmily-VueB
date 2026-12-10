@@ -1,4 +1,5 @@
 <script setup>
+import BaseButton from '@/components/base/ui/BaseButton.vue'
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import request from '@/api/axios'
@@ -157,18 +158,10 @@ const goBack = () => {
         </div>
 
         <div class="mt-8 flex gap-4">
-          <button
-            type="submit"
-            :disabled="loading"
-            class="bg-primary hover:bg-opacity-90 text-primary flex justify-center rounded border border-gray-300 px-10 py-3 font-medium disabled:bg-gray-400 dark:text-white">
+          <BaseButton type="submit" :loading="loading">
             {{ loading ? '儲存中...' : '建立新資料' }}
-          </button>
-          <button
-            @click="goBack"
-            type="button"
-            class="text-primary flex justify-center rounded border border-gray-300 px-10 py-3 font-medium hover:bg-gray-50 dark:text-white">
-            取消
-          </button>
+          </BaseButton>
+          <BaseButton variant="outline" @click="goBack">取消</BaseButton>
         </div>
       </form>
     </div>
