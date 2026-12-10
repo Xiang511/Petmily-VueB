@@ -2,7 +2,8 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 
 // 全專案共用的 Modal 外殼：遮罩、卡片、點擊外部與 ESC 關閉、鎖定背景捲動
-// 內容（標題、表單、按鈕列）由各頁以預設 slot 提供，或使用 title 與 footer
+// 內容（標題、表單）由各頁以預設 slot 提供，按鈕列一律放進 footer slot
+// footer 規範：靠右對齊，主要動作在左、取消（outline）在右
 const props = defineProps({
   // 卡片寬度：sm 28rem、md 36rem、lg 42rem、xl 48rem、2xl 56rem
   size: { type: String, default: 'lg' },
@@ -84,7 +85,7 @@ onBeforeUnmount(() => {
 
           <div
             v-if="$slots.footer"
-            class="flex items-center justify-end gap-3 border-t border-gray-100 px-6 py-4 dark:border-gray-800">
+            class="flex items-center justify-end gap-3 border-t border-gray-100 bg-gray-50/50 px-6 py-4 dark:border-gray-800 dark:bg-gray-900/50">
             <slot name="footer"></slot>
           </div>
         </div>

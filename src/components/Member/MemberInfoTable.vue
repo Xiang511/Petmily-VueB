@@ -6,6 +6,7 @@ import { EditIcon, Trash2, X } from 'lucide-vue-next'
 import DataTablePagination from './DataTablePagination.vue'
 import { notify, notifyError } from '@/composables/useNotify'
 import { confirm } from '@/composables/useConfirm'
+import BaseButton from '@/components/base/ui/BaseButton.vue'
 import Modal from '@/components/base/ui/Modal.vue'
 
 const userList = reactive([])
@@ -385,7 +386,7 @@ onMounted(() => {
         </p>
       </div>
 
-      <form class="flex flex-col" @submit.prevent="saveProfile">
+      <form id="member-info-form" class="flex flex-col" @submit.prevent="saveProfile">
         <div class="custom-scrollbar h-114.5 overflow-y-auto p-2">
           <div>
             <h5 class="mb-5 text-left text-lg font-medium text-gray-800 lg:mb-6 dark:text-white/90">
@@ -501,21 +502,13 @@ onMounted(() => {
             </div>
           </div>
         </div>
-        <div class="mt-6 flex items-center gap-3 px-2 lg:justify-end">
-          <button
-            @click="isProfileInfoModal = false"
-            type="button"
-            class="flex w-full justify-center rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 sm:w-auto dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-white/3">
-            取消
-          </button>
-          <button
-            type="submit"
-            class="bg-brand-success-500 hover:bg-brand-success-600 flex w-full justify-center rounded-lg px-4 py-2.5 text-sm font-medium text-white sm:w-auto">
-            儲存變更
-          </button>
-        </div>
       </form>
     </div>
+
+    <template #footer>
+      <BaseButton type="submit" form="member-info-form">儲存變更</BaseButton>
+      <BaseButton variant="outline" @click="isProfileInfoModal = false">取消</BaseButton>
+    </template>
   </Modal>
 </template>
 

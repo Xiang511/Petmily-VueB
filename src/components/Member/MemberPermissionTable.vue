@@ -6,6 +6,7 @@ import { EditIcon, Trash2, X, Plus } from 'lucide-vue-next'
 import DataTablePagination from './DataTablePagination.vue'
 import { notify, notifyError } from '@/composables/useNotify'
 import { confirm } from '@/composables/useConfirm'
+import BaseButton from '@/components/base/ui/BaseButton.vue'
 import Modal from '@/components/base/ui/Modal.vue'
 
 const userList = reactive([])
@@ -543,16 +544,11 @@ onMounted(() => {
           </div>
         </div>
       </div>
-
-      <div class="mt-6 flex items-center justify-end gap-3 px-2">
-        <button
-          @click="closeModal"
-          type="button"
-          class="rounded-lg border border-gray-300 bg-white px-6 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-white/3">
-          關閉
-        </button>
-      </div>
     </div>
+
+    <template #footer>
+      <BaseButton variant="outline" @click="closeModal">關閉</BaseButton>
+    </template>
   </Modal>
 </template>
 

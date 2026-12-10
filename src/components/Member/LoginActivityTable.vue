@@ -4,6 +4,7 @@ import request from '@/api/axios'
 import { CheckCircle, XCircle, X, MapPin } from 'lucide-vue-next'
 import { LMap, LTileLayer, LMarker, LPopup } from '@vue-leaflet/vue-leaflet'
 import 'leaflet/dist/leaflet.css'
+import BaseButton from '@/components/base/ui/BaseButton.vue'
 import Modal from '@/components/base/ui/Modal.vue'
 
 const loginActivities = reactive([])
@@ -630,6 +631,10 @@ onMounted(() => {
         </div>
       </div>
     </div>
+
+    <template #footer>
+      <BaseButton variant="outline" @click="closeModal">關閉</BaseButton>
+    </template>
   </Modal>
 </template>
 
