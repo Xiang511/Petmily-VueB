@@ -433,15 +433,15 @@ const changePage = (newPage) => {
           placeholder="僅限後台查看的備註說明..."
           class="focus:border-brand-info-500 focus:ring-brand-info-500 w-full rounded-md border border-gray-300 px-4 py-2 focus:ring-1 focus:outline-none" />
       </div>
-
-      <div class="flex items-center justify-between border-t border-gray-200 px-6 py-4">
-        <BaseButton variant="danger" @click="showCreateModal = false">取消新增並返回</BaseButton>
-        <BaseButton variant="info" @click="submitCreate" :loading="isSubmitting">
-          <span v-if="isSubmitting">處理中...</span>
-          <span v-else>確認新增</span>
-        </BaseButton>
-      </div>
     </div>
+
+    <template #footer>
+      <BaseButton @click="submitCreate" :loading="isSubmitting">
+        <span v-if="isSubmitting">處理中...</span>
+        <span v-else>確認新增</span>
+      </BaseButton>
+      <BaseButton variant="outline" @click="showCreateModal = false">取消</BaseButton>
+    </template>
   </Modal>
 
   <Modal v-if="showEditModal" size="lg" @close="showEditModal = false">
@@ -534,12 +534,12 @@ const changePage = (newPage) => {
       </div>
     </div>
 
-    <div class="flex items-center justify-between border-t border-gray-200 px-6 py-4">
-      <BaseButton variant="danger" @click="showEditModal = false">取消修改並返回</BaseButton>
-      <BaseButton variant="info" @click="submitEdit" :loading="isEditing">
+    <template #footer>
+      <BaseButton @click="submitEdit" :loading="isEditing">
         <span v-if="isEditing">處理中...</span>
         <span v-else>確認修改</span>
       </BaseButton>
-    </div>
+      <BaseButton variant="outline" @click="showEditModal = false">取消</BaseButton>
+    </template>
   </Modal>
 </template>
