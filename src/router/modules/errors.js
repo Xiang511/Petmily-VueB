@@ -5,7 +5,7 @@ export default [
     name: 'admin-error-404',
     component: () => import('@/views/Errors/FourZeroFour.vue'),
     meta: {
-      title: '404 Page',
+      title: '404 找不到頁面',
     },
   },
   {
