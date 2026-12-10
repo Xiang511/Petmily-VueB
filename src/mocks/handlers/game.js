@@ -1,4 +1,10 @@
-import { createPlayerLogs, createPlayers, createQuestions, createSkins } from '../fixtures/game'
+import {
+  createPlayerLogs,
+  createPlayers,
+  createQuestions,
+  createSkins,
+} from '@/mocks/fixtures/game'
+
 import { fail, getParam, nextId, ok } from './helpers'
 import { http } from './secured'
 

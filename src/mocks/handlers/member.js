@@ -1,5 +1,6 @@
-import { createLogins, createPermissions, roles, systems } from '../fixtures/member'
-import { createUsers } from '../fixtures/users'
+import { createLogins, createPermissions, roles, systems } from '@/mocks/fixtures/member'
+import { createUsers } from '@/mocks/fixtures/users'
+
 import { fail, nextId, ok } from './helpers'
 import { http } from './secured'
 

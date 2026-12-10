@@ -3,7 +3,8 @@ import {
   createMissingReports,
   createPassports,
   createPets,
-} from '../fixtures/pets'
+} from '@/mocks/fixtures/pets'
+
 import { createCrudHandlers, fail, ok } from './helpers'
 import { http } from './secured'
 

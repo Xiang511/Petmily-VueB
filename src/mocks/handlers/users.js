@@ -1,4 +1,5 @@
-import { createUsers } from '../fixtures/users'
+import { createUsers } from '@/mocks/fixtures/users'
+
 import { fail, ok } from './helpers'
 import { http } from './secured'
 

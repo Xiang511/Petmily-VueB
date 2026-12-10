@@ -1,7 +1,7 @@
 import { HttpResponse, http as mswHttp } from 'msw'
 
-import { ROLE_LEVEL } from '../fixtures/accounts'
-import { getCurrentUser } from '../jwt'
+import { ROLE_LEVEL } from '@/mocks/fixtures/accounts'
+import { getCurrentUser } from '@/mocks/jwt'
 
 const fail = (message, status) => HttpResponse.json({ success: false, message }, { status })
 
