@@ -16,7 +16,13 @@ import { googleOAuthConfig } from './service/google/google-oauth'
 async function enableMock() {
   if (import.meta.env.DEV && import.meta.env.VITE_USE_MOCK === 'true') {
     const { worker } = await import('./mocks/browser')
-    await worker.start({ onUnhandledRequest: 'bypass' })
+    await worker.start({
+      // 開啟 mock 時 /api 只使用 mock 資料：沒有對應 handler 的 API 請求直接報錯，不會轉發到真後端
+      // 非 /api 的請求（靜態資源、地圖圖磚、Google SDK 等）照常放行
+      onUnhandledRequest(request, print) {
+        if (new URL(request.url).pathname.startsWith('/api')) print.error()
+      },
+    })
   }
 }
 

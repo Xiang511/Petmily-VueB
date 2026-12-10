@@ -19,4 +19,4 @@ src/mocks/
 └── handlers/           # 依模組拆分的 API handler，於 index.js 彙整
 ```
 
-沒有對應 handler 的請求會直接轉發到真後端（`onUnhandledRequest: 'bypass'`）。正式 build 不會載入 MSW。
+開啟 mock 時 `/api` 只使用 mock 資料：沒有對應 handler 的 API 請求會報錯（Console 會指出缺哪一支），不會轉發到真後端；其他請求（靜態資源等）照常放行。要連真後端請把 `VITE_USE_MOCK` 設為 `false`。正式 build 不會載入 MSW。
