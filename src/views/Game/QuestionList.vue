@@ -448,7 +448,7 @@ const deleteQuestion = async (id) => {
     </div>
     <!-- Footer -->
     <div
-      class="flex items-center justify-end gap-3 border-t border-gray-100 bg-gray-50/50 px-6 py-4 dark:border-gray-800 dark:bg-gray-900">
+      class="flex items-center justify-end gap-3 border-t border-gray-100 bg-gray-50/50 px-6 py-4 dark:border-gray-800 dark:bg-gray-900/50">
       <BaseButton @click="saveQuestion" :loading="isSubmitting">
         {{ isSubmitting ? '處理中...' : isEditMode ? '確認修改' : '確認新增' }}
       </BaseButton>
