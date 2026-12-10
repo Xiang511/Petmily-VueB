@@ -1,5 +1,3 @@
-import { http } from 'msw'
-
 import {
   createAdoptions,
   createMissingReports,
@@ -7,6 +5,7 @@ import {
   createPets,
 } from '../fixtures/pets'
 import { createCrudHandlers, fail, ok } from './helpers'
+import { http } from './secured'
 
 const pets = createPets()
 const adoptions = createAdoptions()

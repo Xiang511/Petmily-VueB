@@ -20,5 +20,3 @@ export const createUsers = () =>
       updatedAt: '2026-01-01T00:00:00Z',
     }
   })
-
-export const mockAdmin = { userId: 0, name: 'Mock 管理員', photo: '' }

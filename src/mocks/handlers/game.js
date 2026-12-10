@@ -1,7 +1,6 @@
-import { http } from 'msw'
-
 import { createPlayerLogs, createPlayers, createQuestions, createSkins } from '../fixtures/game'
 import { fail, getParam, nextId, ok } from './helpers'
+import { http } from './secured'
 
 const skins = createSkins()
 const questions = createQuestions()
