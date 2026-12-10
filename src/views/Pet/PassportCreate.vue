@@ -212,7 +212,8 @@ const goBack = () => router.push({ name: 'admin-passportlist' })
       </div>
     </div>
 
-    <div class="flex gap-4 pb-10">
+    <div
+      class="flex items-center justify-end gap-3 rounded-2xl border border-gray-200 bg-gray-50/50 px-6 py-4 dark:border-gray-800 dark:bg-gray-900/50">
       <BaseButton type="submit" :loading="loading">
         {{ loading ? '建立中...' : '確認新增護照' }}
       </BaseButton>

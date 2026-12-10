@@ -102,15 +102,15 @@ onMounted(fetchAdoptionData)
 
   <div
     v-else
-    class="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
+    class="overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
     <div class="border-b border-gray-200 px-7 py-4 dark:border-gray-800">
       <h3 class="font-medium text-gray-800 dark:text-white/90">
         修改領養紀錄資訊 (ID: {{ adoptionId }})
       </h3>
     </div>
 
-    <div class="p-7">
-      <form @submit.prevent="handleSubmit">
+    <form @submit.prevent="handleSubmit">
+      <div class="p-7">
         <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
           <div>
             <label class="mb-2.5 block text-sm font-medium text-gray-800 dark:text-white/90">
@@ -205,14 +205,14 @@ onMounted(fetchAdoptionData)
               class="focus:border-primary w-full rounded-lg border border-gray-300 bg-transparent px-5 py-3 outline-none dark:border-gray-700"></textarea>
           </div>
         </div>
-
-        <div class="mt-8 flex gap-4">
-          <BaseButton type="submit" :loading="loading">
-            {{ loading ? '更新中...' : '儲存修改' }}
-          </BaseButton>
-          <BaseButton variant="outline" @click="goBack">取消修改</BaseButton>
-        </div>
-      </form>
-    </div>
+      </div>
+      <div
+        class="flex items-center justify-end gap-3 border-t border-gray-100 bg-gray-50/50 px-6 py-4 dark:border-gray-800 dark:bg-gray-900/50">
+        <BaseButton type="submit" :loading="loading">
+          {{ loading ? '更新中...' : '儲存修改' }}
+        </BaseButton>
+        <BaseButton variant="outline" @click="goBack">取消</BaseButton>
+      </div>
+    </form>
   </div>
 </template>
