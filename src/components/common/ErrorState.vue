@@ -45,7 +45,7 @@ const goHome = () => router.push('/')
 
         <p
           v-if="description"
-          class="mt-3 max-w-md text-base leading-relaxed whitespace-pre-line text-gray-500 dark:text-gray-400">
+          class="mt-3 max-w-md text-base leading-relaxed text-balance whitespace-pre-line text-gray-500 dark:text-gray-400">
           {{ description }}
         </p>
 
