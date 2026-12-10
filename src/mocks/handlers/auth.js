@@ -29,6 +29,12 @@ export const authHandlers = [
     return ok({ user: mockAdmin }, '登入成功')
   }),
 
+  // Google 登入：不驗證 token，直接視為成功
+  http.post('/api/Auth/google-login', () => {
+    setLogin(true)
+    return ok({ user: mockAdmin }, 'Google 登入成功')
+  }),
+
   http.post('/api/Auth/logout', () => {
     setLogin(false)
     return ok(null, '已登出')
