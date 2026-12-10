@@ -4,7 +4,8 @@ import {
   createLineMessages,
   createNewsletters,
   createQas,
-} from '../fixtures/support'
+} from '@/mocks/fixtures/support'
+
 import { fail, getParam, nextId, ok, paginate } from './helpers'
 import { http } from './secured'
 

@@ -1,7 +1,8 @@
 import { http } from 'msw'
 
-import { buildAccount } from '../fixtures/accounts'
-import { clearTokenCookie, getCurrentUser, setTokenCookie, signToken } from '../jwt'
+import { buildAccount } from '@/mocks/fixtures/accounts'
+import { clearTokenCookie, getCurrentUser, setTokenCookie, signToken } from '@/mocks/jwt'
+
 import { fail, ok } from './helpers'
 
 // 簽發 JWT 並寫入 cookie，回傳前端需要的 user 資料
