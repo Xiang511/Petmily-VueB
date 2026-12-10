@@ -1,4 +1,5 @@
 <script setup>
+import BaseButton from '@/components/base/ui/BaseButton.vue'
 import Modal from '@/components/base/ui/Modal.vue'
 import { useConfirm } from '@/composables/useConfirm'
 
@@ -12,21 +13,10 @@ const { state, accept, cancel } = useConfirm()
     </p>
 
     <template #footer>
-      <button
-        type="button"
-        class="text-theme-sm rounded-lg border border-gray-300 px-4 py-2 text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-white/5"
-        @click="cancel">
-        {{ state.cancelText }}
-      </button>
-      <button
-        type="button"
-        class="text-theme-sm rounded-lg px-4 py-2 text-white"
-        :class="
-          state.danger ? 'bg-error-500 hover:bg-error-600' : 'bg-brand-500 hover:bg-brand-600'
-        "
-        @click="accept">
+      <BaseButton :variant="state.danger ? 'danger' : 'primary'" @click="accept">
         {{ state.confirmText }}
-      </button>
+      </BaseButton>
+      <BaseButton variant="outline" @click="cancel">{{ state.cancelText }}</BaseButton>
     </template>
   </Modal>
 </template>
