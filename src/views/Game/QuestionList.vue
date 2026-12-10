@@ -2,6 +2,8 @@
 import { ref, onMounted, computed, watch } from 'vue'
 import request from '@/api/axios'
 import Modal from '@/components/base/ui/Modal.vue'
+import BaseButton from '@/components/base/ui/BaseButton.vue'
+import BaseTag from '@/components/base/ui/BaseTag.vue'
 import { EditIcon, Trash2 } from 'lucide-vue-next'
 import { notify, notifyError } from '@/composables/useNotify'
 import { confirm } from '@/composables/useConfirm'
@@ -195,11 +197,7 @@ const deleteQuestion = async (id) => {
         </select>
       </div>
     </div>
-    <button
-      @click="openModal"
-      class="bg-brand-success-500 text-theme-sm hover:bg-brand-success-600 shadow-theme-sm inline-flex items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-xl text-white transition-all active:scale-95">
-      新增題目
-    </button>
+    <BaseButton @click="openModal">新增題目</BaseButton>
   </div>
 
   <!-- 表格 -->
@@ -288,15 +286,9 @@ const deleteQuestion = async (id) => {
               </template>
             </td>
             <td class="px-4 py-4 text-center">
-              <span
-                :class="
-                  item.isActive
-                    ? 'text-brand-success-900 bg-brand-success-50'
-                    : 'text-warning-950 bg-brand-error-500'
-                "
-                class="text-theme-sm rounded-full px-3 py-1 font-medium">
+              <BaseTag size="sm" :variant="item.isActive ? 'success' : 'neutral'">
                 {{ item.isActive ? '啓用' : '停用' }}
-              </span>
+              </BaseTag>
             </td>
             <td
               class="text-theme-sm text-brand-info-600 px-4 py-4 text-center font-medium dark:text-white/90">
@@ -308,16 +300,12 @@ const deleteQuestion = async (id) => {
             </td>
             <td class="px-4 py-4 text-center">
               <div class="flex items-center justify-center gap-2">
-                <button
-                  @click="openModal(item)"
-                  class="bg-brand-success-500 text-theme-xl hover:bg-brand-success-600 shadow-theme-sm inline-flex items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-white transition-all active:scale-95">
+                <BaseButton icon @click="openModal(item)">
                   <EditIcon />
-                </button>
-                <button
-                  @click="deleteQuestion(item.gameId)"
-                  class="bg-brand-error-500 text-theme-xl hover:bg-brand-error-600 shadow-theme-sm inline-flex items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-white transition-all active:scale-95">
+                </BaseButton>
+                <BaseButton icon variant="danger" @click="deleteQuestion(item.gameId)">
                   <Trash2 />
-                </button>
+                </BaseButton>
               </div>
             </td>
           </tr>
@@ -334,9 +322,9 @@ const deleteQuestion = async (id) => {
       <h3 class="text-xl text-gray-800 dark:text-white">
         {{ isEditMode ? '編輯題目' : '新增題目' }}
       </h3>
-      <button @click="closeModal" class="text-gray-400 transition-colors hover:text-gray-600">
-        <span class="text-2xl">&times;</span>
-      </button>
+      <BaseButton variant="ghost" @click="closeModal">
+        <span class="text-2xl leading-none">&times;</span>
+      </BaseButton>
     </div>
 
     <!-- Body (表單內容) -->
@@ -461,19 +449,10 @@ const deleteQuestion = async (id) => {
     <!-- Footer -->
     <div
       class="flex items-center justify-end gap-3 border-t border-gray-100 bg-gray-50/50 px-6 py-4 dark:border-gray-800 dark:bg-gray-900">
-      <button
-        @click="saveQuestion"
-        :disabled="isSubmitting"
-        class="bg-brand-success-500 flex items-center gap-2 rounded-lg px-5 py-2 text-white transition-all active:scale-95 disabled:cursor-not-allowed disabled:opacity-50">
-        <!-- 如果正在傳輸，顯示一個簡單的小轉圈或文字 -->
-        <span v-if="isSubmitting" class="animate-spin text-lg">⏳</span>
+      <BaseButton @click="saveQuestion" :loading="isSubmitting">
         {{ isSubmitting ? '處理中...' : isEditMode ? '確認修改' : '確認新增' }}
-      </button>
-      <button
-        @click="closeModal"
-        class="text-theme-sm rounded-lg border border-gray-300 bg-white px-5 py-2 font-semibold text-gray-700 hover:bg-gray-50 active:scale-95">
-        取消
-      </button>
+      </BaseButton>
+      <BaseButton variant="outline" @click="closeModal">取消</BaseButton>
     </div>
   </Modal>
 </template>

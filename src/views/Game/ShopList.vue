@@ -2,6 +2,7 @@
 import { ref, onMounted } from 'vue'
 import request from '@/api/axios'
 import Modal from '@/components/base/ui/Modal.vue'
+import BaseButton from '@/components/base/ui/BaseButton.vue'
 import { EditIcon, Trash2 } from 'lucide-vue-next'
 import { notify, notifyError } from '@/composables/useNotify'
 import { confirm } from '@/composables/useConfirm'
@@ -141,11 +142,7 @@ const handleFileUpload = (event) => {
 <template>
   <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
     <h2 class="text-title-md text-gray-800 dark:text-white/90">商店管理</h2>
-    <button
-      @click="openModal()"
-      class="bg-brand-success-500 text-theme-sm hover:bg-brand-success-600 shadow-theme-sm inline-flex items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-xl text-white transition-all active:scale-95">
-      新增造型
-    </button>
+    <BaseButton @click="openModal()">新增造型</BaseButton>
   </div>
 
   <div
@@ -231,16 +228,12 @@ const handleFileUpload = (event) => {
             </td>
             <td class="px-4 py-4">
               <div class="flex items-center justify-center gap-2">
-                <button
-                  @click="openModal(item)"
-                  class="bg-brand-success-500 text-theme-xl hover:bg-brand-success-600 shadow-theme-sm inline-flex items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-white transition-all active:scale-95">
+                <BaseButton icon @click="openModal(item)">
                   <EditIcon />
-                </button>
-                <button
-                  @click="deleteSkin(item.skinId)"
-                  class="bg-brand-error-500 text-theme-xl hover:bg-brand-error-600 shadow-theme-sm inline-flex items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-white transition-all active:scale-95">
+                </BaseButton>
+                <BaseButton icon variant="danger" @click="deleteSkin(item.skinId)">
                   <Trash2 />
-                </button>
+                </BaseButton>
               </div>
             </td>
           </tr>
@@ -254,9 +247,9 @@ const handleFileUpload = (event) => {
       <h3 class="text-xl text-gray-800 dark:text-white">
         {{ isEditMode ? '編輯造型' : '新增造型' }}
       </h3>
-      <button @click="closeModal" class="text-gray-400 transition-colors hover:text-gray-600">
-        <span class="text-2xl">&times;</span>
-      </button>
+      <BaseButton variant="ghost" @click="closeModal">
+        <span class="text-2xl leading-none">&times;</span>
+      </BaseButton>
     </div>
 
     <div class="custom-scrollbar max-h-[75vh] space-y-4 overflow-y-auto p-6">
@@ -340,18 +333,10 @@ const handleFileUpload = (event) => {
 
     <div
       class="flex items-center justify-end gap-3 border-t border-gray-100 bg-gray-50/50 px-6 py-4 dark:border-gray-800 dark:bg-gray-900/50">
-      <button
-        @click="saveSkin"
-        :disabled="isSubmitting"
-        class="bg-brand-success-500 flex items-center gap-2 rounded-lg px-6 py-2.5 text-white transition-all active:scale-95 disabled:opacity-50 dark:text-white">
-        <span v-if="isSubmitting" class="animate-spin text-lg">⏳</span>
+      <BaseButton @click="saveSkin" :loading="isSubmitting">
         {{ isSubmitting ? '處理中...' : isEditMode ? '確認修改' : '確認新增' }}
-      </button>
-      <button
-        @click="closeModal"
-        class="rounded-lg border border-gray-300 bg-white px-6 py-2.5 font-semibold text-gray-700 transition-all hover:bg-gray-50 active:scale-95">
-        取消
-      </button>
+      </BaseButton>
+      <BaseButton variant="outline" @click="closeModal">取消</BaseButton>
     </div>
   </Modal>
 </template>
