@@ -1,5 +1,3 @@
-import { http } from 'msw'
-
 import {
   createArticles,
   createFaqs,
@@ -8,6 +6,7 @@ import {
   createQas,
 } from '../fixtures/support'
 import { fail, getParam, nextId, ok, paginate } from './helpers'
+import { http } from './secured'
 
 const articles = createArticles()
 const faqs = createFaqs()

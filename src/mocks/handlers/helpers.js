@@ -1,4 +1,6 @@
-import { HttpResponse, http } from 'msw'
+import { HttpResponse } from 'msw'
+
+import { http } from './secured'
 
 // 對齊後端統一包裝格式 { success, data, message }
 export const ok = (data = null, message = '') => HttpResponse.json({ success: true, data, message })

@@ -1,7 +1,6 @@
-import { http } from 'msw'
-
 import { createUsers } from '../fixtures/users'
 import { fail, ok } from './helpers'
+import { http } from './secured'
 
 // 記憶體資料庫：新增、編輯、刪除在重新整理前都有效
 const users = createUsers()

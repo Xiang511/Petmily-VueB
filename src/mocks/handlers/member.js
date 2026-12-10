@@ -1,8 +1,7 @@
-import { http } from 'msw'
-
 import { createLogins, createPermissions, roles, systems } from '../fixtures/member'
 import { createUsers } from '../fixtures/users'
 import { fail, nextId, ok } from './helpers'
+import { http } from './secured'
 
 const permissions = createPermissions()
 const { successful, failed } = createLogins()
