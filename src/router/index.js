@@ -25,11 +25,18 @@ const router = createRouter({
       component: () => import('@/layouts/default.vue'),
       children: [...errorRoutes, ...petRoutes, ...memberRoutes,...gameRoutes,...communityRoutes,...supportRoutes],
     },
-    // 全局 404：後台專案只有後台頁面，一律導向後台 404
+    // 全局 404：直接在後台 layout 內顯示 404，保留使用者原本的網址（不 redirect）
     {
       path: '/:pathMatch(.*)*',
-      name: 'not-found',
-      redirect: '/dashboard/error-404',
+      component: () => import('@/layouts/default.vue'),
+      children: [
+        {
+          path: '',
+          name: 'not-found',
+          component: () => import('@/views/Errors/FourZeroFour.vue'),
+          meta: { title: '404 找不到頁面' },
+        },
+      ],
     },
   ],
 })
