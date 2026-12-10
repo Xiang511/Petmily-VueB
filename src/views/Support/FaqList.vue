@@ -4,6 +4,8 @@ import { Plus, Edit, Trash2, X, HelpCircle } from 'lucide-vue-next'
 import request from '@/api/axios'
 import { notify, notifyError } from '@/composables/useNotify'
 import Modal from '@/components/base/ui/Modal.vue'
+import BaseButton from '@/components/base/ui/BaseButton.vue'
+import BaseTag from '@/components/base/ui/BaseTag.vue'
 import { confirm } from '@/composables/useConfirm'
 
 const faqData = ref([])
@@ -38,17 +40,12 @@ const getStatusText = (status) => {
   return status ? status : '未知'
 }
 
-const getStatusStyle = (status) => {
-  if (status === '已發佈') {
-    return 'bg-brand-success-600 text-white'
-  } else if (status === '已下架') {
-    return 'bg-brand-error-600 text-white'
-  } else if (status === '待發佈') {
-    return 'bg-brand-warning-400 text-yellow-900'
-  } else {
-    return 'bg-gray-400 text-white'
-  }
+const statusVariantMap = {
+  已發佈: 'success',
+  已下架: 'danger',
+  待發佈: 'warning',
 }
+const getStatusVariant = (status) => statusVariantMap[status] ?? 'neutral'
 
 const showCreateModal = ref(false)
 const isSubmitting = ref(false)
@@ -185,12 +182,9 @@ const formatDate = (dateStr) => {
         <HelpCircle class="text-brand-info-500 h-6 w-6" />
         常見問題管理
       </h2>
-      <button
-        @click="openCreateModal"
-        class="bg-brand-success-500 text-theme-sm hover:bg-brand-success-600 shadow-theme-sm inline-flex items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-white transition-all active:scale-95"
-        title="新增常見問題">
+      <BaseButton icon @click="openCreateModal" title="新增常見問題">
         <Plus class="h-5 w-5" />
-      </button>
+      </BaseButton>
     </div>
 
     <div class="rounded-sm border border-gray-200 bg-white shadow-sm">
@@ -219,27 +213,23 @@ const formatDate = (dateStr) => {
               <td class="px-4 py-3 text-center">{{ formatDate(item.createAt) }}</td>
 
               <td class="px-4 py-3 text-center">
-                <span
-                  class="inline-block rounded-full px-3 py-1 text-sm font-medium"
-                  :class="getStatusStyle(item.status)">
+                <BaseTag :variant="getStatusVariant(item.status)">
                   {{ getStatusText(item.status) }}
-                </span>
+                </BaseTag>
               </td>
 
               <td class="px-4 py-3">
                 <div class="flex items-center justify-center gap-3">
-                  <button
-                    @click="openEditModal(item)"
-                    class="bg-brand-info-500 text-theme-xl hover:bg-brand-info-600 shadow-theme-sm inline-flex items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-white transition-all active:scale-95"
-                    title="編輯">
+                  <BaseButton variant="info" icon @click="openEditModal(item)" title="編輯">
                     <Edit class="h-5 w-5" />
-                  </button>
-                  <button
+                  </BaseButton>
+                  <BaseButton
+                    variant="danger"
+                    icon
                     @click="openDeleteModal(item.faqid)"
-                    class="bg-brand-error-500 text-theme-xl hover:bg-brand-error-600 shadow-theme-sm inline-flex items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-white transition-all active:scale-95"
                     title="刪除">
                     <Trash2 class="h-5 w-5" />
-                  </button>
+                  </BaseButton>
                 </div>
               </td>
             </tr>
@@ -256,19 +246,21 @@ const formatDate = (dateStr) => {
           頁
         </span>
         <div class="flex gap-2">
-          <button
+          <BaseButton
+            variant="outline"
+            size="sm"
             @click="changePage(currentPage - 1)"
-            :disabled="currentPage === 1"
-            class="hover:border-brand-info-500 hover:bg-brand-info-500 rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition-all hover:text-white disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-gray-300 disabled:hover:bg-white disabled:hover:text-gray-700">
+            :disabled="currentPage === 1">
             上一頁
-          </button>
+          </BaseButton>
 
-          <button
+          <BaseButton
+            variant="outline"
+            size="sm"
             @click="changePage(currentPage + 1)"
-            :disabled="currentPage === totalPages"
-            class="hover:border-brand-info-500 hover:bg-brand-info-500 rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition-all hover:text-white disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-gray-300 disabled:hover:bg-white disabled:hover:text-gray-700">
+            :disabled="currentPage === totalPages">
             下一頁
-          </button>
+          </BaseButton>
         </div>
       </div>
     </div>
@@ -283,9 +275,9 @@ const formatDate = (dateStr) => {
           <span class="text-red-500">* 必填 *</span>
         </p>
       </div>
-      <button @click="showCreateModal = false" class="text-gray-400 hover:text-gray-600">
+      <BaseButton variant="ghost" @click="showCreateModal = false">
         <X class="h-6 w-6" />
-      </button>
+      </BaseButton>
     </div>
 
     <div class="space-y-4 p-6">
@@ -338,19 +330,12 @@ const formatDate = (dateStr) => {
     </div>
 
     <div class="flex items-center justify-between border-t border-gray-200 px-6 py-4">
-      <button
-        @click="showCreateModal = false"
-        class="bg-brand-error-500 hover:bg-brand-error-600 rounded-md px-6 py-2.5 text-sm font-medium text-white transition-all active:scale-95">
-        取消並返回
-      </button>
+      <BaseButton variant="danger" @click="showCreateModal = false">取消並返回</BaseButton>
 
-      <button
-        @click="submitCreate"
-        :disabled="isSubmitting"
-        class="bg-brand-info-500 hover:bg-brand-info-600 flex items-center gap-2 rounded-md px-6 py-2.5 text-sm font-medium text-white transition-all active:scale-95 disabled:opacity-50">
+      <BaseButton variant="info" @click="submitCreate" :loading="isSubmitting">
         <span v-if="isSubmitting">處理中...</span>
         <span v-else>確認新增</span>
-      </button>
+      </BaseButton>
     </div>
   </Modal>
 
@@ -364,9 +349,9 @@ const formatDate = (dateStr) => {
           <span class="text-red-500">* 必填 *</span>
         </p>
       </div>
-      <button @click="showEditModal = false" class="text-gray-400 hover:text-gray-600">
+      <BaseButton variant="ghost" @click="showEditModal = false">
         <X class="h-6 w-6" />
-      </button>
+      </BaseButton>
     </div>
     <div class="space-y-4 p-6">
       <div>
@@ -432,19 +417,12 @@ const formatDate = (dateStr) => {
     </div>
 
     <div class="flex items-center justify-between border-t border-gray-200 px-6 py-4">
-      <button
-        @click="showEditModal = false"
-        class="bg-brand-error-500 hover:bg-brand-error-600 rounded-md px-6 py-2.5 text-sm font-medium text-white transition-all active:scale-95">
-        取消修改並返回
-      </button>
+      <BaseButton variant="danger" @click="showEditModal = false">取消修改並返回</BaseButton>
 
-      <button
-        @click="submitEdit"
-        :disabled="isEditing"
-        class="bg-brand-info-500 hover:bg-brand-info-600 flex items-center gap-2 rounded-md px-6 py-2.5 text-sm font-medium text-white transition-all active:scale-95 disabled:opacity-50">
+      <BaseButton variant="info" @click="submitEdit" :loading="isEditing">
         <span v-if="isEditing">處理中...</span>
         <span v-else>確認修改</span>
-      </button>
+      </BaseButton>
     </div>
   </Modal>
 </template>
