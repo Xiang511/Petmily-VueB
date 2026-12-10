@@ -173,7 +173,8 @@ onMounted(fetchDetails)
       </div>
     </div>
 
-    <div class="flex gap-4">
+    <div
+      class="flex items-center justify-end gap-3 rounded-2xl border border-gray-200 bg-gray-50/50 px-6 py-4 dark:border-gray-800 dark:bg-gray-900/50">
       <BaseButton @click="goToEdit">編輯此病歷</BaseButton>
       <BaseButton variant="outline" @click="goBack">返回列表</BaseButton>
     </div>
