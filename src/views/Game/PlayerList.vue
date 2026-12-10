@@ -2,6 +2,7 @@
 import { ref, onMounted } from 'vue'
 import request from '@/api/axios'
 import Modal from '@/components/base/ui/Modal.vue'
+import BaseButton from '@/components/base/ui/BaseButton.vue'
 import SearchBar from '@/components/Game/SearchBar.vue'
 import { EditIcon, Trash2, FileText } from 'lucide-vue-next'
 import { notify, notifyError } from '@/composables/useNotify'
@@ -260,10 +261,7 @@ const closeModal = () => {
             :key="player.playerId"
             class="text-center transition-colors hover:bg-gray-50 dark:hover:bg-white/[0.02]">
             <td class="px-4 py-4">
-              <button
-                class="bg-brand-info-500 text-theme-sm hover:bg-brand-info-600 shadow-theme-sm inline-flex items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-white transition-all active:scale-95">
-                查看玩家檔案
-              </button>
+              <BaseButton variant="info" size="sm">查看玩家檔案</BaseButton>
             </td>
 
             <td class="text-theme-sm px-4 py-4 text-gray-500 dark:text-white/90">
@@ -292,21 +290,18 @@ const closeModal = () => {
 
             <td class="px-4 py-4">
               <div class="flex items-center justify-center gap-2">
-                <button
-                  @click="openEditModal(player)"
-                  class="bg-brand-success-500 text-theme-xl hover:bg-brand-success-600 shadow-theme-sm inline-flex items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-white transition-all active:scale-95">
+                <BaseButton icon @click="openEditModal(player)">
                   <EditIcon />
-                </button>
-                <button
-                  @click="deletePlayer(player.playerId, player.userName)"
-                  class="bg-brand-error-500 text-theme-xl hover:bg-brand-error-600 shadow-theme-sm inline-flex items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-white transition-all active:scale-95">
+                </BaseButton>
+                <BaseButton
+                  icon
+                  variant="danger"
+                  @click="deletePlayer(player.playerId, player.userName)">
                   <Trash2 />
-                </button>
-                <button
-                  @click="openRecordModal(player)"
-                  class="bg-brand-info-500 text-theme-xl hover:bg-brand-info-600 shadow-theme-sm inline-flex items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-white transition-all active:scale-95">
+                </BaseButton>
+                <BaseButton icon variant="info" @click="openRecordModal(player)">
                   <FileText />
-                </button>
+                </BaseButton>
               </div>
             </td>
           </tr>
@@ -323,11 +318,9 @@ const closeModal = () => {
     <div
       class="flex items-center justify-between border-b border-gray-100 px-6 py-4 dark:border-gray-800">
       <h3 class="text-xl text-gray-800 dark:text-white">編輯玩家：{{ editingPlayer.userName }}</h3>
-      <button
-        @click="closeModal"
-        class="text-2xl text-gray-400 transition-colors hover:text-gray-600">
-        &times;
-      </button>
+      <BaseButton variant="ghost" @click="closeModal">
+        <span class="text-2xl leading-none">&times;</span>
+      </BaseButton>
     </div>
 
     <div class="custom-scrollbar max-h-[70vh] space-y-5 overflow-y-auto p-6">
@@ -428,18 +421,10 @@ const closeModal = () => {
 
     <div
       class="flex items-center justify-end gap-3 border-t border-gray-100 bg-gray-50/50 px-6 py-4 dark:border-gray-800 dark:bg-gray-900/50">
-      <button
-        @click="saveChanges"
-        :disabled="isSubmitting"
-        class="bg-brand-success-500 flex items-center gap-2 rounded-lg px-6 py-2.5 text-white transition-all active:scale-95 disabled:opacity-50 dark:text-white">
-        <span v-if="isSubmitting" class="animate-spin text-lg">⏳</span>
+      <BaseButton @click="saveChanges" :loading="isSubmitting">
         {{ isSubmitting ? '儲存中...' : '確認修改' }}
-      </button>
-      <button
-        @click="closeModal"
-        class="rounded-lg border border-gray-300 bg-white px-6 py-2.5 font-semibold text-gray-700 transition-all hover:bg-gray-50 active:scale-95">
-        取消
-      </button>
+      </BaseButton>
+      <BaseButton variant="outline" @click="closeModal">取消</BaseButton>
     </div>
   </Modal>
 
@@ -449,11 +434,9 @@ const closeModal = () => {
       <h3 class="text-xl text-gray-800 dark:text-white">
         玩家紀錄：{{ playerRecords.playerName }}
       </h3>
-      <button
-        @click="isRecordModalOpen = false"
-        class="text-2xl text-gray-400 transition-colors hover:text-gray-600">
-        &times;
-      </button>
+      <BaseButton variant="ghost" @click="isRecordModalOpen = false">
+        <span class="text-2xl leading-none">&times;</span>
+      </BaseButton>
     </div>
 
     <div class="custom-scrollbar max-h-[70vh] space-y-6 overflow-y-auto p-6">
@@ -546,11 +529,7 @@ const closeModal = () => {
 
     <div
       class="flex items-center justify-end border-t border-gray-100 bg-gray-50/50 px-6 py-4 dark:border-gray-800 dark:bg-gray-900/50">
-      <button
-        @click="isRecordModalOpen = false"
-        class="rounded-lg border border-gray-300 bg-white px-6 py-2.5 text-gray-700 transition-all hover:bg-gray-50 active:scale-95 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700">
-        關閉
-      </button>
+      <BaseButton variant="outline" @click="isRecordModalOpen = false">關閉</BaseButton>
     </div>
   </Modal>
 </template>
