@@ -391,12 +391,11 @@ const renderStatusChart = (statsObj) => {
       </div>
     </div>
 
-    <div
-      class="flex items-center justify-between rounded-b-lg border-t border-gray-200 bg-gray-50 px-6 py-4">
-      <BaseButton variant="danger" @click="showReplyModal = false">取消回覆並返回</BaseButton>
-      <BaseButton variant="info" @click="submitReply" :loading="isSubmitting">
+    <template #footer>
+      <BaseButton @click="submitReply" :loading="isSubmitting">
         {{ isSubmitting ? '處理中...' : '確認回覆' }}
       </BaseButton>
-    </div>
+      <BaseButton variant="outline" @click="showReplyModal = false">取消</BaseButton>
+    </template>
   </Modal>
 </template>
