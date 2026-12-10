@@ -12,6 +12,14 @@ import router from './router'
 import { useAuthStore } from './stores/auth'
 import { googleOAuthConfig } from './service/google/google-oauth'
 
+// 開發模式且 VITE_USE_MOCK=true 時啟動 MSW，須在任何 API 請求之前完成
+async function enableMock() {
+  if (import.meta.env.DEV && import.meta.env.VITE_USE_MOCK === 'true') {
+    const { worker } = await import('./mocks/browser')
+    await worker.start({ onUnhandledRequest: 'bypass' })
+  }
+}
+
 const pinia = createPinia()
 pinia.use(piniaPluginPersistedstate)
 
@@ -34,7 +42,8 @@ googleSdkLoaded((google) => {
   google.accounts.id.disableAutoSelect()
 })
 
-// 向後端確認登入狀態（不阻擋畫面載入，需要登入的路由會在守衛中等待結果）
-useAuthStore(pinia).initAuth()
-
-app.mount('#app')
+enableMock().then(() => {
+  // 向後端確認登入狀態（不阻擋畫面載入，需要登入的路由會在守衛中等待結果）
+  useAuthStore(pinia).initAuth()
+  app.mount('#app')
+})
