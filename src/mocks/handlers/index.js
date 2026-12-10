@@ -5,7 +5,7 @@ import { petHandlers } from './pet'
 import { supportHandlers } from './support'
 import { userHandlers } from './users'
 
-// 新增模組時在這裡加入；沒有 handler 的請求會直接 bypass 到真後端
+// 新增模組時在這裡加入；開啟 mock 時沒有 handler 的 /api 請求會報錯（見 main.js）
 export const handlers = [
   ...authHandlers,
   ...userHandlers,
