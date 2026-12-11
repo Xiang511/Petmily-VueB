@@ -1,33 +1,15 @@
 <script setup>
-import { ref } from 'vue'
+import { useRoute } from 'vue-router'
 
-import CommonGridShape from '@/components/common/CommonGridShape.vue'
+import ErrorState from '@/components/common/ErrorState.vue'
 
-const currentYear = ref(new Date().getFullYear())
+const route = useRoute()
 </script>
 
 <template>
-  <div
-    class="relative z-1 flex min-h-screen flex-col items-center justify-center overflow-hidden p-6">
-    <common-grid-shape />
-    <!-- Centered Content -->
-    <div class="mx-auto w-full max-w-[242px] text-center sm:max-w-[472px]">
-      <h1 class="text-title-md xl:text-title-2xl mb-8 font-bold text-gray-800 dark:text-white/90">
-        錯誤
-      </h1>
-
-      <img src="/images/error/404.svg" alt="404" class="dark:hidden" />
-      <img src="/images/error/404-dark.svg" alt="404" class="hidden dark:block" />
-
-      <p class="mt-10 mb-6 text-base text-gray-700 sm:text-lg dark:text-gray-400">
-        抱歉，您訪問的頁面不存在。
-      </p>
-
-      <router-link
-        to="/"
-        class="shadow-theme-xs inline-flex items-center justify-center rounded-lg border border-gray-300 bg-white px-5 py-3.5 text-sm font-medium text-gray-700 hover:bg-gray-50 hover:text-gray-800 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-white/[0.03] dark:hover:text-gray-200">
-        返回首頁
-      </router-link>
-    </div>
-  </div>
+  <ErrorState
+    code="404"
+    title="找不到頁面"
+    :description="'您輸入的網址不存在，或頁面已被移動、刪除\n請確認網址是否正確，或回到首頁繼續操作'"
+    :path="route.fullPath" />
 </template>
