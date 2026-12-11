@@ -183,14 +183,15 @@ const formatDate = (dateStr) => {
         <HelpCircle class="text-brand-info-500 h-6 w-6" />
         常見問題管理
       </h2>
-      <BaseButton icon @click="openCreateModal" title="新增常見問題">
-        <Plus class="h-5 w-5" />
-      </BaseButton>
     </div>
 
     <div class="rounded-sm border border-gray-200 bg-white shadow-sm">
       <div class="px-5 pt-5">
-        <CardHeader title="常見問題列表" subtitle="預設顯示10筆資料" />
+        <CardHeader title="常見問題列表" subtitle="預設顯示10筆資料">
+          <BaseButton icon class="h-11 w-11" @click="openCreateModal" title="新增常見問題">
+            <Plus class="h-5 w-5" />
+          </BaseButton>
+        </CardHeader>
       </div>
       <div class="max-w-full overflow-x-auto">
         <table class="w-full table-auto">

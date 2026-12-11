@@ -146,9 +146,9 @@ const handleFileUpload = (event) => {
   </div>
 
   <div
-    class="rounded-2xl border border-gray-200 bg-white px-5 py-7 dark:border-gray-800 dark:bg-white/[0.03]">
+    class="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03]">
     <CardHeader title="造型列表" :subtitle="`共 ${skins.length} 筆資料`">
-      <BaseButton icon @click="openModal()" title="新增造型">
+      <BaseButton icon class="h-11 w-11" @click="openModal()" title="新增造型">
         <Plus class="h-5 w-5" />
       </BaseButton>
     </CardHeader>

@@ -189,7 +189,7 @@ const deleteQuestion = async (id) => {
 
   <!-- 表格 -->
   <div
-    class="rounded-2xl border border-gray-200 bg-white px-5 py-7 dark:border-gray-800 dark:bg-white/[0.03]">
+    class="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03]">
     <CardHeader title="題目列表" :subtitle="`共 ${filteredQuestions.length} 筆資料`">
       <div class="flex items-center gap-2">
         <span class="text-theme-xl font-medium whitespace-nowrap text-gray-500 dark:text-white/90">
@@ -201,7 +201,7 @@ const deleteQuestion = async (id) => {
           <option v-for="cat in gameCategories" :key="cat" :value="cat">{{ cat }}</option>
         </select>
       </div>
-      <BaseButton icon @click="openModal" title="新增題目">
+      <BaseButton icon class="h-11 w-11" @click="openModal" title="新增題目">
         <Plus class="h-5 w-5" />
       </BaseButton>
     </CardHeader>

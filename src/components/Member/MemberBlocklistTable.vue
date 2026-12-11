@@ -3,7 +3,7 @@ import { ref, onMounted, reactive } from 'vue'
 import { useDataTable } from '@/composables/useMemberDataTableLogic.js'
 import request from '@/api/axios'
 
-import { EditIcon, Trash2, X, UserRoundX, UserRound } from 'lucide-vue-next'
+import { EditIcon, Trash2, X, UserRound, Plus } from 'lucide-vue-next'
 import DataTablePagination from './DataTablePagination.vue'
 import { notify, notifyError } from '@/composables/useNotify'
 import { confirm } from '@/composables/useConfirm'
@@ -191,12 +191,9 @@ onMounted(() => {
             placeholder="Search..."
             class="dark:bg-dark-900 shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-300 bg-transparent py-2.5 pr-4 pl-11 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden xl:w-[300px] dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30" />
         </div>
-        <button
-          @click="openAddBlockModal"
-          class="bg-brand-success-500 text-theme-xl hover:bg-brand-success-600 shadow-theme-sm inline-flex items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-white transition-all active:scale-95">
-          新增封鎖人員
-          <UserRoundX />
-        </button>
+        <BaseButton icon class="h-11 w-11" @click="openAddBlockModal" title="新增封鎖人員">
+          <Plus class="h-5 w-5" />
+        </BaseButton>
       </div>
     </div>
   </div>
