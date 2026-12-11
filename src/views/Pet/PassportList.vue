@@ -1,5 +1,6 @@
 <script setup>
 import BaseTag from '@/components/base/ui/BaseTag.vue'
+import { Plus } from 'lucide-vue-next'
 import BaseButton from '@/components/base/ui/BaseButton.vue'
 import { ref, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
@@ -101,7 +102,9 @@ onMounted(fetchPassports)
           @keyup.enter="fetchPassports" />
         <BaseButton variant="info" @click="fetchPassports">查詢</BaseButton>
       </div>
-      <BaseButton @click="goToCreate">新增護照紀錄</BaseButton>
+      <BaseButton icon @click="goToCreate" title="新增護照紀錄">
+        <Plus class="h-5 w-5" />
+      </BaseButton>
     </div>
 
     <div class="overflow-x-auto">

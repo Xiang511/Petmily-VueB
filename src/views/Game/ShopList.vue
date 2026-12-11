@@ -3,7 +3,7 @@ import { ref, onMounted } from 'vue'
 import request from '@/api/axios'
 import Modal from '@/components/base/ui/Modal.vue'
 import BaseButton from '@/components/base/ui/BaseButton.vue'
-import { EditIcon, Trash2 } from 'lucide-vue-next'
+import { EditIcon, Trash2, Plus } from 'lucide-vue-next'
 import { notify, notifyError } from '@/composables/useNotify'
 import { confirm } from '@/composables/useConfirm'
 
@@ -142,7 +142,9 @@ const handleFileUpload = (event) => {
 <template>
   <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
     <h2 class="text-xl font-semibold text-gray-800 dark:text-white/90">商店管理</h2>
-    <BaseButton @click="openModal()">新增造型</BaseButton>
+    <BaseButton icon @click="openModal()" title="新增造型">
+        <Plus class="h-5 w-5" />
+      </BaseButton>
   </div>
 
   <div

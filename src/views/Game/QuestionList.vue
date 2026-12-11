@@ -4,7 +4,7 @@ import request from '@/api/axios'
 import Modal from '@/components/base/ui/Modal.vue'
 import BaseButton from '@/components/base/ui/BaseButton.vue'
 import BaseTag from '@/components/base/ui/BaseTag.vue'
-import { EditIcon, Trash2 } from 'lucide-vue-next'
+import { EditIcon, Trash2, Plus } from 'lucide-vue-next'
 import { notify, notifyError } from '@/composables/useNotify'
 import { confirm } from '@/composables/useConfirm'
 
@@ -197,7 +197,9 @@ const deleteQuestion = async (id) => {
         </select>
       </div>
     </div>
-    <BaseButton @click="openModal">新增題目</BaseButton>
+    <BaseButton icon @click="openModal" title="新增題目">
+        <Plus class="h-5 w-5" />
+      </BaseButton>
   </div>
 
   <!-- 表格 -->

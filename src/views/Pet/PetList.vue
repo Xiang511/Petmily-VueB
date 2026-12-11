@@ -5,7 +5,7 @@ import { useRouter } from 'vue-router'
 // 1. 引入自訂 axios 攔截器
 import request from '@/api/axios'
 import PageBreadcrumb from '@/components/Pet/PageBreadcrumb.vue'
-import { EditIcon, Trash2, FileText } from 'lucide-vue-next'
+import { EditIcon, Trash2, FileText, Plus } from 'lucide-vue-next'
 import { notify, notifyError } from '@/composables/useNotify'
 import { confirm } from '@/composables/useConfirm'
 
@@ -92,7 +92,9 @@ onMounted(fetchPets)
           @keyup.enter="fetchPets" />
         <BaseButton variant="info" @click="fetchPets">查詢</BaseButton>
       </div>
-      <BaseButton @click="goToCreate">建立新資料</BaseButton>
+      <BaseButton icon @click="goToCreate" title="新增寵物資料">
+        <Plus class="h-5 w-5" />
+      </BaseButton>
     </div>
 
     <div class="overflow-x-auto">
