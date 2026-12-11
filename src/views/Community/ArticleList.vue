@@ -1,6 +1,8 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import request from '@/api/axios'
+import BaseButton from '@/components/base/ui/BaseButton.vue'
+import BaseTag from '@/components/base/ui/BaseTag.vue'
 
 //存放文章的陣列
 const Articles = ref([])
@@ -25,6 +27,15 @@ const StatusMap = {
   0: '草稿',
   1: '公開',
   2: '私人',
+}
+//狀態對應 BaseTag 的 variant（草稿=neutral、公開=success、私人=info）
+const StatusVariantMap = {
+  0: 'neutral',
+  1: 'success',
+  2: 'info',
+}
+const GetStatusVariant = (status) => {
+  return StatusVariantMap[status] || 'neutral'
 }
 const GetStatusLabel = (status) => {
   return StatusMap[status] || '未知狀態'
@@ -100,17 +111,9 @@ onMounted(() => {
 
             <!-- 狀態 -->
             <td class="px-5 py-4 sm:px-6">
-              <span
-                :class="[
-                  'rounded-full px-2 py-0.5 text-xs font-medium',
-                  {
-                    'bg-gray-100 text-gray-600': article.status === 0, // 草稿用灰色
-                    'bg-success-50 text-success-700': article.status === 1, // 公開用綠色
-                    'bg-blue-50 text-blue-700': article.status === 2, // 私人用藍色
-                  },
-                ]">
+              <BaseTag :variant="GetStatusVariant(article.status)" size="sm">
                 {{ GetStatusLabel(article.status) }}
-              </span>
+              </BaseTag>
             </td>
 
             <!-- 分類 -->
@@ -122,8 +125,10 @@ onMounted(() => {
 
             <!-- 功能 -->
             <td class="px-5 py-4 sm:px-6">
-              <button class="text-theme-sm mr-3 text-blue-500 hover:underline">編輯</button>
-              <button class="text-theme-sm text-red-500 hover:underline">刪除</button>
+              <div class="flex items-center gap-2">
+                <BaseButton variant="info" size="sm" class="whitespace-nowrap">編輯</BaseButton>
+                <BaseButton variant="danger" size="sm" class="whitespace-nowrap">刪除</BaseButton>
+              </div>
             </td>
           </tr>
         </tbody>
