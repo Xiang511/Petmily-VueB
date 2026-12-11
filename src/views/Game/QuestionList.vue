@@ -189,7 +189,7 @@ const deleteQuestion = async (id) => {
   <!-- 表格 -->
   <div
     class="rounded-2xl border border-gray-200 bg-white px-5 py-7 dark:border-gray-800 dark:bg-white/[0.03]">
-    <div class="mb-5 flex items-center justify-between">
+    <div class="mb-5 flex items-center justify-end gap-4">
       <div class="flex items-center gap-2">
         <span class="text-theme-xl font-medium whitespace-nowrap text-gray-500 dark:text-white/90">
           按照題目類型篩選：

@@ -86,7 +86,7 @@ onMounted(fetchRecords)
 
   <div
     class="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03]">
-    <div class="mb-5 flex flex-wrap items-center justify-between gap-4">
+    <div class="mb-5 flex flex-wrap items-center justify-end gap-4">
       <div class="flex gap-2">
         <input
           v-model="keyword"

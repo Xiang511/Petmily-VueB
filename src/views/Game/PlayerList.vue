@@ -209,7 +209,7 @@ const closeModal = () => {
   </div>
   <div
     class="shadow-theme-xs rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03]">
-    <div class="mb-5 flex items-center justify-between">
+    <div class="mb-5 flex items-center justify-end gap-2">
       <SearchBar @search="searchPlayers" />
     </div>
     <div class="max-w-full overflow-x-auto">
