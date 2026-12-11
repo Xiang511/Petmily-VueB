@@ -5,7 +5,7 @@ import Modal from '@/components/base/ui/Modal.vue'
 import BaseButton from '@/components/base/ui/BaseButton.vue'
 import CardHeader from '@/components/common/CardHeader.vue'
 import BaseTag from '@/components/base/ui/BaseTag.vue'
-import { EditIcon, Trash2, Plus } from 'lucide-vue-next'
+import { EditIcon, Trash2, Plus, ChevronDown } from 'lucide-vue-next'
 import { notify, notifyError } from '@/composables/useNotify'
 import { confirm } from '@/composables/useConfirm'
 
@@ -191,15 +191,17 @@ const deleteQuestion = async (id) => {
   <div
     class="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03]">
     <CardHeader title="題目列表" :subtitle="`共 ${filteredQuestions.length} 筆資料`">
-      <div class="flex items-center gap-2">
-        <span class="text-theme-xl font-medium whitespace-nowrap text-gray-500 dark:text-white/90">
-          按照題目類型篩選：
+      <div class="flex items-center">
+        <span class="relative block">
+          <select
+            v-model="selectedType"
+            aria-label="題目類型"
+            class="shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 h-11 w-40 appearance-none rounded-lg border border-gray-300 bg-white pr-10 pl-4 text-sm text-gray-800 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90">
+            <option v-for="cat in gameCategories" :key="cat" :value="cat">{{ cat }}</option>
+          </select>
+          <ChevronDown
+            class="pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-gray-500 dark:text-gray-400" />
         </span>
-        <select
-          v-model="selectedType"
-          class="text-theme-sm focus:border-brand-info-500 focus:shadow-focus-ring rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-gray-700 transition-all outline-none">
-          <option v-for="cat in gameCategories" :key="cat" :value="cat">{{ cat }}</option>
-        </select>
       </div>
       <BaseButton icon class="h-11 w-11" @click="openModal" title="新增題目">
         <Plus class="h-5 w-5" />
