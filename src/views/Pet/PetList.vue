@@ -1,4 +1,5 @@
 <script setup>
+import BaseButton from '@/components/base/ui/BaseButton.vue'
 import { ref, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
 // 1. 引入自訂 axios 攔截器
@@ -89,17 +90,9 @@ onMounted(fetchPets)
           placeholder="搜尋名稱..."
           class="rounded border border-gray-300 px-3 py-2 dark:bg-gray-900"
           @keyup.enter="fetchPets" />
-        <button
-          @click="fetchPets"
-          class="rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700">
-          查詢
-        </button>
+        <BaseButton variant="info" @click="fetchPets">查詢</BaseButton>
       </div>
-      <button
-        @click="goToCreate"
-        class="bg-brand-success-500 hover:bg-brand-success-600 rounded-lg border border-gray-200 px-4 py-2 text-white">
-        建立新資料
-      </button>
+      <BaseButton @click="goToCreate">建立新資料</BaseButton>
     </div>
 
     <div class="overflow-x-auto">
@@ -124,16 +117,12 @@ onMounted(fetchPets)
             <td class="px-4 py-3">{{ item.currentStatus }}</td>
             <td class="px-4 py-3 text-center">
               <div class="flex items-center justify-center gap-2">
-                <button
-                  @click="goToEdit(item.petId)"
-                  class="bg-brand-success-500 text-theme-xl hover:bg-brand-success-600 shadow-theme-sm inline-flex items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-white transition-all active:scale-95">
+                <BaseButton variant="info" icon @click="goToEdit(item.petId)">
                   <EditIcon />
-                </button>
-                <button
-                  @click="deletePet(item.petId)"
-                  class="bg-brand-error-500 text-theme-xl hover:bg-brand-error-600 shadow-theme-sm inline-flex items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-white transition-all active:scale-95">
+                </BaseButton>
+                <BaseButton variant="danger" icon @click="deletePet(item.petId)">
                   <Trash2 />
-                </button>
+                </BaseButton>
               </div>
             </td>
           </tr>
@@ -146,19 +135,21 @@ onMounted(fetchPets)
     <div class="mt-4 flex items-center justify-between text-sm">
       <span>共 {{ allPets.length }} 筆資料</span>
       <div class="flex gap-2">
-        <button
+        <BaseButton
+          variant="outline"
+          size="sm"
           :disabled="currentPage === 1"
-          @click="currentPage--"
-          class="border px-2 py-1 disabled:opacity-20">
+          @click="currentPage--">
           上一頁
-        </button>
+        </BaseButton>
         <span>{{ currentPage }} / {{ totalPages }}</span>
-        <button
+        <BaseButton
+          variant="outline"
+          size="sm"
           :disabled="currentPage === totalPages"
-          @click="currentPage++"
-          class="border px-2 py-1 disabled:opacity-20">
+          @click="currentPage++">
           下一頁
-        </button>
+        </BaseButton>
       </div>
     </div>
   </div>

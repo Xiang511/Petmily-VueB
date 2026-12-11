@@ -1,4 +1,5 @@
 <script setup>
+import BaseButton from '@/components/base/ui/BaseButton.vue'
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import request from '@/api/axios'
@@ -211,19 +212,12 @@ const goBack = () => router.push({ name: 'admin-passportlist' })
       </div>
     </div>
 
-    <div class="flex gap-4 pb-10">
-      <button
-        type="submit"
-        :disabled="loading"
-        class="bg-primary hover:bg-opacity-90 flex justify-center rounded px-10 py-3 font-medium text-white disabled:bg-gray-400">
+    <div
+      class="flex items-center justify-end gap-3 rounded-2xl border border-gray-200 bg-gray-50/50 px-6 py-4 dark:border-gray-800 dark:bg-gray-900/50">
+      <BaseButton type="submit" :loading="loading">
         {{ loading ? '建立中...' : '確認新增護照' }}
-      </button>
-      <button
-        @click="goBack"
-        type="button"
-        class="flex justify-center rounded border border-gray-300 px-10 py-3 font-medium text-gray-800 hover:bg-gray-50 dark:text-white">
-        取消
-      </button>
+      </BaseButton>
+      <BaseButton variant="outline" @click="goBack">取消</BaseButton>
     </div>
   </form>
 </template>

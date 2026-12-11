@@ -1,4 +1,5 @@
 <script setup>
+import BaseButton from '@/components/base/ui/BaseButton.vue'
 import { ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import request from '@/api/axios'
@@ -172,17 +173,10 @@ onMounted(fetchDetails)
       </div>
     </div>
 
-    <div class="flex gap-4">
-      <button
-        @click="goToEdit"
-        class="bg-primary hover:bg-opacity-90 flex justify-center rounded px-10 py-3 font-medium text-white">
-        編輯此病歷
-      </button>
-      <button
-        @click="goBack"
-        class="flex justify-center rounded border border-gray-300 px-10 py-3 font-medium text-gray-800 hover:bg-gray-50 dark:border-gray-700 dark:text-white">
-        返回列表
-      </button>
+    <div
+      class="flex items-center justify-end gap-3 rounded-2xl border border-gray-200 bg-gray-50/50 px-6 py-4 dark:border-gray-800 dark:bg-gray-900/50">
+      <BaseButton @click="goToEdit">編輯此病歷</BaseButton>
+      <BaseButton variant="outline" @click="goBack">返回列表</BaseButton>
     </div>
   </div>
 </template>

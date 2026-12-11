@@ -1,4 +1,6 @@
 <script setup>
+import BaseTag from '@/components/base/ui/BaseTag.vue'
+import BaseButton from '@/components/base/ui/BaseButton.vue'
 import { ref, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import request from '@/api/axios'
@@ -97,17 +99,9 @@ onMounted(fetchPassports)
           placeholder="搜尋寵物名稱或紀錄類型..."
           class="focus:border-primary rounded-lg border border-gray-300 bg-transparent px-4 py-2 outline-none dark:border-gray-700"
           @keyup.enter="fetchPassports" />
-        <button
-          @click="fetchPassports"
-          class="rounded-lg bg-blue-600 px-6 py-2 font-medium text-white hover:bg-blue-700">
-          查詢
-        </button>
+        <BaseButton variant="info" @click="fetchPassports">查詢</BaseButton>
       </div>
-      <button
-        @click="goToCreate"
-        class="bg-brand-success-500 hover:bg-brand-success-600 rounded-lg px-6 py-2 font-medium text-white">
-        新增護照紀錄
-      </button>
+      <BaseButton @click="goToCreate">新增護照紀錄</BaseButton>
     </div>
 
     <div class="overflow-x-auto">
@@ -138,29 +132,22 @@ onMounted(fetchPassports)
             </td>
             <td class="px-4 py-4 text-sm">{{ item.weight || '---' }}</td>
             <td class="px-4 py-4 text-sm">
-              <span
-                class="inline-flex rounded-full bg-blue-100 px-3 py-1 text-xs font-medium text-blue-600">
+              <BaseTag size="sm" variant="info">
                 {{ item.recordType }}
-              </span>
+              </BaseTag>
             </td>
             <td class="px-4 py-4 text-sm">{{ formatDate(item.recordDate) }}</td>
             <td class="px-4 py-4 text-center text-sm">
               <div class="flex items-center justify-center gap-3">
-                <button
-                  @click="goToDetails(item.passportId)"
-                  class="text-primary font-medium hover:underline">
+                <BaseButton variant="outline" size="sm" @click="goToDetails(item.passportId)">
                   詳情
-                </button>
-                <button
-                  @click="goToEdit(item.passportId)"
-                  class="text-success font-medium hover:underline">
+                </BaseButton>
+                <BaseButton variant="info" size="sm" @click="goToEdit(item.passportId)">
                   編輯
-                </button>
-                <button
-                  @click="deletePassport(item.passportId)"
-                  class="font-medium text-red-500 hover:underline">
+                </BaseButton>
+                <BaseButton variant="danger" size="sm" @click="deletePassport(item.passportId)">
                   刪除
-                </button>
+                </BaseButton>
               </div>
             </td>
           </tr>
@@ -179,18 +166,20 @@ onMounted(fetchPassports)
         {{ Math.min(currentPage * pageSize, passports.length) }} 筆
       </p>
       <div class="flex gap-2">
-        <button
+        <BaseButton
+          variant="outline"
+          size="sm"
           :disabled="currentPage === 1"
-          @click="currentPage--"
-          class="rounded border border-gray-300 px-4 py-2 text-sm hover:bg-gray-100 disabled:opacity-30 dark:border-gray-700">
+          @click="currentPage--">
           上一頁
-        </button>
-        <button
+        </BaseButton>
+        <BaseButton
+          variant="outline"
+          size="sm"
           :disabled="currentPage === totalPages"
-          @click="currentPage++"
-          class="rounded border border-gray-300 px-4 py-2 text-sm hover:bg-gray-100 disabled:opacity-30 dark:border-gray-700">
+          @click="currentPage++">
           下一頁
-        </button>
+        </BaseButton>
       </div>
     </div>
   </div>
