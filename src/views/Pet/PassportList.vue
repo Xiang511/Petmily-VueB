@@ -1,6 +1,6 @@
 <script setup>
 import BaseTag from '@/components/base/ui/BaseTag.vue'
-import { Plus } from 'lucide-vue-next'
+import { EditIcon, Trash2, FileText, Plus } from 'lucide-vue-next'
 import BaseButton from '@/components/base/ui/BaseButton.vue'
 import CardHeader from '@/components/common/CardHeader.vue'
 import { ref, onMounted, computed } from 'vue'
@@ -144,15 +144,23 @@ onMounted(fetchPassports)
             </td>
             <td class="px-4 py-4 text-sm">{{ formatDate(item.recordDate) }}</td>
             <td class="py-4 pr-0 pl-4 text-right text-sm">
-              <div class="flex items-center justify-end gap-3">
-                <BaseButton variant="outline" size="sm" @click="goToDetails(item.passportId)">
-                  詳情
+              <div class="flex items-center justify-end gap-2">
+                <BaseButton
+                  variant="outline"
+                  icon
+                  title="詳情"
+                  @click="goToDetails(item.passportId)">
+                  <FileText class="h-5 w-5" />
                 </BaseButton>
-                <BaseButton variant="info" size="sm" @click="goToEdit(item.passportId)">
-                  編輯
+                <BaseButton variant="info" icon title="編輯" @click="goToEdit(item.passportId)">
+                  <EditIcon class="h-5 w-5" />
                 </BaseButton>
-                <BaseButton variant="danger" size="sm" @click="deletePassport(item.passportId)">
-                  刪除
+                <BaseButton
+                  variant="danger"
+                  icon
+                  title="刪除"
+                  @click="deletePassport(item.passportId)">
+                  <Trash2 class="h-5 w-5" />
                 </BaseButton>
               </div>
             </td>
