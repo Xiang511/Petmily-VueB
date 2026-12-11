@@ -181,7 +181,7 @@ const handleFileUpload = (event) => {
               是否上架
             </th>
             <th
-              class="text-theme-xl w-[20%] px-4 py-4 tracking-wider text-gray-500 uppercase dark:text-white/90">
+              class="text-theme-xl w-[20%] py-4 pr-0 pl-4 text-right tracking-wider text-gray-500 uppercase dark:text-white/90">
               動作
             </th>
           </tr>
@@ -231,8 +231,8 @@ const handleFileUpload = (event) => {
                 {{ item.isAvailable ? '是' : '否' }}
               </span>
             </td>
-            <td class="px-4 py-4">
-              <div class="flex items-center justify-center gap-2">
+            <td class="py-4 pr-0 pl-4 text-right">
+              <div class="flex items-center justify-end gap-2">
                 <BaseButton icon @click="openModal(item)">
                   <EditIcon />
                 </BaseButton>

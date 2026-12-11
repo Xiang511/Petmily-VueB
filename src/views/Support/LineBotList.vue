@@ -135,7 +135,7 @@ const formatDate = (dateStr) => {
               <th class="px-4 py-4 font-bold text-gray-700">LINE 暱稱</th>
               <th class="max-w-64 px-4 py-4 font-bold text-gray-700">訊息內容</th>
               <th class="px-4 py-4 text-center font-bold text-gray-700">狀態</th>
-              <th class="w-32 px-4 py-4 text-center font-bold text-gray-700">操作</th>
+              <th class="w-32 py-4 pr-5 pl-4 text-right font-bold text-gray-700">操作</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-gray-200">
@@ -157,7 +157,7 @@ const formatDate = (dateStr) => {
                   {{ item.status }}
                 </BaseTag>
               </td>
-              <td class="px-6 py-4 text-center">
+              <td class="py-4 pr-5 pl-6 text-right">
                 <BaseButton icon @click="openReplyModal(item)" title="回覆">
                   <MessageCircle class="h-5 w-5" />
                 </BaseButton>

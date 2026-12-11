@@ -112,7 +112,9 @@ onMounted(fetchRecords)
             <th class="px-4 py-3 font-medium text-gray-700 dark:text-white">申請日期</th>
             <th class="px-4 py-3 font-medium text-gray-700 dark:text-white">領養日期</th>
             <th class="px-4 py-3 font-medium text-gray-700 dark:text-white">狀態</th>
-            <th class="px-4 py-3 text-center font-medium text-gray-700 dark:text-white">操作</th>
+            <th class="py-3 pr-0 pl-4 text-right font-medium text-gray-700 dark:text-white">
+              操作
+            </th>
           </tr>
         </thead>
         <tbody v-if="!loading">
@@ -130,8 +132,8 @@ onMounted(fetchRecords)
                 {{ item.status }}
               </BaseTag>
             </td>
-            <td class="px-4 py-4 text-center text-sm">
-              <div class="flex items-center justify-center gap-2">
+            <td class="py-4 pr-0 pl-4 text-right text-sm">
+              <div class="flex items-center justify-end gap-2">
                 <BaseButton variant="info" icon @click="goToEdit(item.adoptionId)">
                   <EditIcon />
                 </BaseButton>

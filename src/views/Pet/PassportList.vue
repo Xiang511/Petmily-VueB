@@ -117,7 +117,9 @@ onMounted(fetchPassports)
             <th class="px-4 py-3 font-medium text-gray-700 dark:text-white">體重 (kg)</th>
             <th class="px-4 py-3 font-medium text-gray-700 dark:text-white">紀錄類型</th>
             <th class="px-4 py-3 font-medium text-gray-700 dark:text-white">紀錄日期</th>
-            <th class="px-4 py-3 text-center font-medium text-gray-700 dark:text-white">操作</th>
+            <th class="py-3 pr-0 pl-4 text-right font-medium text-gray-700 dark:text-white">
+              操作
+            </th>
           </tr>
         </thead>
         <tbody v-if="!loading">
@@ -141,8 +143,8 @@ onMounted(fetchPassports)
               </BaseTag>
             </td>
             <td class="px-4 py-4 text-sm">{{ formatDate(item.recordDate) }}</td>
-            <td class="px-4 py-4 text-center text-sm">
-              <div class="flex items-center justify-center gap-3">
+            <td class="py-4 pr-0 pl-4 text-right text-sm">
+              <div class="flex items-center justify-end gap-3">
                 <BaseButton variant="outline" size="sm" @click="goToDetails(item.passportId)">
                   詳情
                 </BaseButton>

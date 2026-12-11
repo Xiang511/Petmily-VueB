@@ -238,7 +238,7 @@ const changePage = (newPage) => {
               <th class="px-4 py-4 font-bold text-gray-700">電子報標題</th>
               <th class="px-4 py-4 font-bold text-gray-700">內容</th>
               <th class="px-4 py-4 text-center font-bold text-gray-700">狀態</th>
-              <th class="w-32 px-4 py-4 text-center font-bold text-gray-700">操作</th>
+              <th class="w-32 py-4 pr-5 pl-4 text-right font-bold text-gray-700">操作</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-gray-200 text-center">
@@ -287,8 +287,8 @@ const changePage = (newPage) => {
                 </BaseTag>
               </td>
 
-              <td class="px-6 py-4 text-center">
-                <div class="flex items-center justify-center gap-2">
+              <td class="py-4 pr-5 pl-6 text-right">
+                <div class="flex items-center justify-end gap-2">
                   <BaseButton variant="info" icon @click="openEditModal(item)" title="編輯">
                     <Edit class="h-5 w-5" />
                   </BaseButton>

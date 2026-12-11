@@ -252,7 +252,7 @@ const renderStatusChart = (statsObj) => {
               <th class="px-3 py-4 font-bold text-gray-700">回覆時間</th>
               <th class="px-3 py-4 font-bold text-gray-700">滿意度</th>
               <th class="px-3 py-4 font-bold text-gray-700">內部備註</th>
-              <th class="px-3 py-4 font-bold text-gray-700">操作</th>
+              <th class="py-4 pr-5 pl-3 text-right font-bold text-gray-700">操作</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-gray-200">
@@ -285,7 +285,7 @@ const renderStatusChart = (statsObj) => {
                   {{ item.note || '未處理' }}
                 </BaseTag>
               </td>
-              <td class="px-6 py-4 text-center">
+              <td class="py-4 pr-5 pl-6 text-right">
                 <BaseButton variant="info" icon @click="openReplyModal(item)" title="查看/回覆">
                   <Eye class="h-5 w-5" />
                 </BaseButton>

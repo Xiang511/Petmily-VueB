@@ -202,7 +202,7 @@ const formatDate = (dateStr) => {
               <th class="max-w-64 px-4 py-4 font-bold text-gray-700">問題</th>
               <th class="px-4 py-4 font-bold text-gray-700">建立日期</th>
               <th class="px-4 py-4 text-center font-bold text-gray-700">狀態</th>
-              <th class="px-4 py-4 text-center font-bold text-gray-700">操作</th>
+              <th class="py-4 pr-5 pl-4 text-right font-bold text-gray-700">操作</th>
             </tr>
           </thead>
           <tbody>
@@ -223,8 +223,8 @@ const formatDate = (dateStr) => {
                 </BaseTag>
               </td>
 
-              <td class="px-4 py-3">
-                <div class="flex items-center justify-center gap-2">
+              <td class="py-3 pr-5 pl-4 text-right">
+                <div class="flex items-center justify-end gap-2">
                   <BaseButton variant="info" icon @click="openEditModal(item)" title="編輯">
                     <Edit class="h-5 w-5" />
                   </BaseButton>

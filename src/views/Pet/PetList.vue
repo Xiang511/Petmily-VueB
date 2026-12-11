@@ -106,7 +106,7 @@ onMounted(fetchPets)
             <th class="px-4 py-3">寵物名稱</th>
             <th class="px-4 py-3">花色</th>
             <th class="px-4 py-3">狀態</th>
-            <th class="px-4 py-3 text-center">操作</th>
+            <th class="py-3 pr-0 pl-4 text-right">操作</th>
           </tr>
         </thead>
         <tbody v-if="!loading">
@@ -118,8 +118,8 @@ onMounted(fetchPets)
             <td class="px-4 py-3">{{ item.name }}</td>
             <td class="px-4 py-3">{{ item.coatColor }}</td>
             <td class="px-4 py-3">{{ item.currentStatus }}</td>
-            <td class="px-4 py-3 text-center">
-              <div class="flex items-center justify-center gap-2">
+            <td class="py-3 pr-0 pl-4 text-right">
+              <div class="flex items-center justify-end gap-2">
                 <BaseButton variant="info" icon @click="goToEdit(item.petId)">
                   <EditIcon />
                 </BaseButton>

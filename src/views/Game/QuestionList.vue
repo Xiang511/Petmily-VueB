@@ -242,7 +242,7 @@ const deleteQuestion = async (id) => {
               形式
             </th>
             <th
-              class="text-theme-xl px-4 py-4 tracking-wider text-gray-500 uppercase dark:text-white/90">
+              class="text-theme-xl py-4 pr-0 pl-4 text-right tracking-wider text-gray-500 uppercase dark:text-white/90">
               動作
             </th>
           </tr>
@@ -300,8 +300,8 @@ const deleteQuestion = async (id) => {
               class="text-theme-sm text-brand-info-600 px-4 py-4 text-center font-medium dark:text-white/90">
               {{ item.type }}
             </td>
-            <td class="px-4 py-4 text-center">
-              <div class="flex items-center justify-center gap-2">
+            <td class="py-4 pr-0 pl-4 text-right">
+              <div class="flex items-center justify-end gap-2">
                 <BaseButton icon @click="openModal(item)">
                   <EditIcon />
                 </BaseButton>
