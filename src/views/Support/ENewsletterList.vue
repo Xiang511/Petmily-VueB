@@ -5,6 +5,7 @@ import request from '@/api/axios'
 import { notify, notifyError } from '@/composables/useNotify'
 import Modal from '@/components/base/ui/Modal.vue'
 import BaseButton from '@/components/base/ui/BaseButton.vue'
+import CardHeader from '@/components/common/CardHeader.vue'
 import BaseTag from '@/components/base/ui/BaseTag.vue'
 import { confirm } from '@/composables/useConfirm'
 
@@ -223,6 +224,9 @@ const changePage = (newPage) => {
     </div>
 
     <div class="rounded-sm border border-gray-200 bg-white shadow-sm">
+      <div class="px-5 pt-5">
+        <CardHeader title="電子報列表" subtitle="預設顯示10筆資料" />
+      </div>
       <div class="max-w-full overflow-x-auto">
         <table class="w-full table-auto">
           <thead>

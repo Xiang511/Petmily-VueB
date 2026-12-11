@@ -1,6 +1,7 @@
 <script setup>
 import BaseTag from '@/components/base/ui/BaseTag.vue'
 import BaseButton from '@/components/base/ui/BaseButton.vue'
+import CardHeader from '@/components/common/CardHeader.vue'
 import { ref, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import request from '@/api/axios'
@@ -86,7 +87,7 @@ onMounted(fetchReports)
 
   <div
     class="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03]">
-    <div class="mb-5 flex flex-wrap items-center justify-end gap-4">
+    <CardHeader title="走失紀錄列表" subtitle="預設顯示10筆資料">
       <div class="flex gap-2">
         <input
           v-model="keyword"
@@ -99,7 +100,7 @@ onMounted(fetchReports)
       <BaseButton icon class="h-11 w-11" @click="goToCreate" title="新增走失資料">
         <Plus class="h-5 w-5" />
       </BaseButton>
-    </div>
+    </CardHeader>
 
     <div class="overflow-x-auto">
       <table class="w-full table-auto text-left">

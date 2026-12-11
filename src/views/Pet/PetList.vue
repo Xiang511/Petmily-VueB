@@ -1,5 +1,6 @@
 <script setup>
 import BaseButton from '@/components/base/ui/BaseButton.vue'
+import CardHeader from '@/components/common/CardHeader.vue'
 import { ref, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
 // 1. 引入自訂 axios 攔截器
@@ -82,7 +83,7 @@ onMounted(fetchPets)
 
   <div
     class="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03]">
-    <div class="mb-5 flex items-center justify-end gap-2">
+    <CardHeader title="寵物資料列表" subtitle="預設顯示10筆資料">
       <div class="flex gap-2">
         <input
           v-model="keyword"
@@ -95,7 +96,7 @@ onMounted(fetchPets)
       <BaseButton icon class="h-11 w-11" @click="goToCreate" title="新增寵物資料">
         <Plus class="h-5 w-5" />
       </BaseButton>
-    </div>
+    </CardHeader>
 
     <div class="overflow-x-auto">
       <table class="w-full text-left">

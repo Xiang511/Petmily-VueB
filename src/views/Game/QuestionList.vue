@@ -3,6 +3,7 @@ import { ref, onMounted, computed, watch } from 'vue'
 import request from '@/api/axios'
 import Modal from '@/components/base/ui/Modal.vue'
 import BaseButton from '@/components/base/ui/BaseButton.vue'
+import CardHeader from '@/components/common/CardHeader.vue'
 import BaseTag from '@/components/base/ui/BaseTag.vue'
 import { EditIcon, Trash2, Plus } from 'lucide-vue-next'
 import { notify, notifyError } from '@/composables/useNotify'
@@ -189,7 +190,7 @@ const deleteQuestion = async (id) => {
   <!-- 表格 -->
   <div
     class="rounded-2xl border border-gray-200 bg-white px-5 py-7 dark:border-gray-800 dark:bg-white/[0.03]">
-    <div class="mb-5 flex items-center justify-end gap-4">
+    <CardHeader title="題目列表" :subtitle="`共 ${filteredQuestions.length} 筆資料`">
       <div class="flex items-center gap-2">
         <span class="text-theme-xl font-medium whitespace-nowrap text-gray-500 dark:text-white/90">
           按照題目類型篩選：
@@ -203,7 +204,7 @@ const deleteQuestion = async (id) => {
       <BaseButton icon @click="openModal" title="新增題目">
         <Plus class="h-5 w-5" />
       </BaseButton>
-    </div>
+    </CardHeader>
     <div class="max-w-full overflow-x-auto">
       <table class="w-full table-auto border-collapse">
         <thead>

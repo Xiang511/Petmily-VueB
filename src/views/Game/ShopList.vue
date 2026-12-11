@@ -3,6 +3,7 @@ import { ref, onMounted } from 'vue'
 import request from '@/api/axios'
 import Modal from '@/components/base/ui/Modal.vue'
 import BaseButton from '@/components/base/ui/BaseButton.vue'
+import CardHeader from '@/components/common/CardHeader.vue'
 import { EditIcon, Trash2, Plus } from 'lucide-vue-next'
 import { notify, notifyError } from '@/composables/useNotify'
 import { confirm } from '@/composables/useConfirm'
@@ -146,11 +147,11 @@ const handleFileUpload = (event) => {
 
   <div
     class="rounded-2xl border border-gray-200 bg-white px-5 py-7 dark:border-gray-800 dark:bg-white/[0.03]">
-    <div class="mb-5 flex items-center justify-end">
+    <CardHeader title="造型列表" :subtitle="`共 ${skins.length} 筆資料`">
       <BaseButton icon @click="openModal()" title="新增造型">
         <Plus class="h-5 w-5" />
       </BaseButton>
-    </div>
+    </CardHeader>
     <div class="max-w-full overflow-x-auto">
       <table class="w-full table-fixed border-collapse text-center">
         <thead>

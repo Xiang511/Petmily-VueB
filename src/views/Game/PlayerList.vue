@@ -3,6 +3,7 @@ import { ref, onMounted } from 'vue'
 import request from '@/api/axios'
 import Modal from '@/components/base/ui/Modal.vue'
 import BaseButton from '@/components/base/ui/BaseButton.vue'
+import CardHeader from '@/components/common/CardHeader.vue'
 import SearchBar from '@/components/Game/SearchBar.vue'
 import { EditIcon, Trash2, FileText } from 'lucide-vue-next'
 import { notify, notifyError } from '@/composables/useNotify'
@@ -209,9 +210,9 @@ const closeModal = () => {
   </div>
   <div
     class="shadow-theme-xs rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03]">
-    <div class="mb-5 flex items-center justify-end gap-2">
+    <CardHeader title="玩家列表" :subtitle="`共 ${players.length} 筆資料`">
       <SearchBar @search="searchPlayers" />
-    </div>
+    </CardHeader>
     <div class="max-w-full overflow-x-auto">
       <table class="w-full table-auto">
         <thead>

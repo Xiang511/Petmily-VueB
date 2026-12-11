@@ -2,6 +2,7 @@
 import { ref, onMounted } from 'vue'
 import request from '@/api/axios'
 import BaseButton from '@/components/base/ui/BaseButton.vue'
+import CardHeader from '@/components/common/CardHeader.vue'
 import BaseTag from '@/components/base/ui/BaseTag.vue'
 
 //存放文章的陣列
@@ -54,6 +55,9 @@ onMounted(() => {
 
   <div
     class="overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
+    <div class="px-5 pt-5">
+      <CardHeader title="貼文列表" :subtitle="`共 ${Articles.length} 筆資料`" />
+    </div>
     <div class="custom-scrollbar max-w-full overflow-x-auto">
       <table class="min-w-full">
         <thead>
