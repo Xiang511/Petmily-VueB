@@ -48,6 +48,10 @@ onMounted(() => {
 </script>
 
 <template>
+  <div class="mb-6">
+    <h2 class="text-xl font-semibold text-gray-800 dark:text-white/90">貼文管理</h2>
+  </div>
+
   <div
     class="overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
     <div class="custom-scrollbar max-w-full overflow-x-auto">
