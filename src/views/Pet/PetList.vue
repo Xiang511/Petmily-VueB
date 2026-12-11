@@ -88,11 +88,11 @@ onMounted(fetchPets)
           v-model="keyword"
           type="text"
           placeholder="搜尋名稱..."
-          class="rounded border border-gray-300 px-3 py-2 dark:bg-gray-900"
+          class="shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden sm:w-[300px] dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30"
           @keyup.enter="fetchPets" />
-        <BaseButton variant="info" @click="fetchPets">查詢</BaseButton>
+        <BaseButton variant="info" class="h-11" @click="fetchPets">查詢</BaseButton>
       </div>
-      <BaseButton icon @click="goToCreate" title="新增寵物資料">
+      <BaseButton icon class="h-11 w-11" @click="goToCreate" title="新增寵物資料">
         <Plus class="h-5 w-5" />
       </BaseButton>
     </div>
