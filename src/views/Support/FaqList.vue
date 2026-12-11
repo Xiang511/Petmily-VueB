@@ -178,7 +178,7 @@ const formatDate = (dateStr) => {
 <template>
   <div class="p-6">
     <div class="mb-6 flex items-center justify-between">
-      <h2 class="flex items-center gap-2 text-2xl font-bold text-black">
+      <h2 class="flex items-center gap-2 text-xl font-semibold text-gray-800 dark:text-white/90">
         <HelpCircle class="text-brand-info-500 h-6 w-6" />
         常見問題管理
       </h2>

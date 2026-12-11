@@ -115,7 +115,7 @@ const formatDate = (dateStr) => {
 <template>
   <div class="relative p-6">
     <div class="mb-6 flex items-center justify-between">
-      <h2 class="flex items-center gap-2 text-2xl font-bold text-gray-800">
+      <h2 class="flex items-center gap-2 text-xl font-semibold text-gray-800 dark:text-white/90">
         <Bot class="h-6 w-6 text-[#06C755]" />
         LINE BOT 客服管理
       </h2>

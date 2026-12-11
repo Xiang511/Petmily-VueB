@@ -141,7 +141,7 @@ const handleFileUpload = (event) => {
 
 <template>
   <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-    <h2 class="text-title-md text-gray-800 dark:text-white/90">商店管理</h2>
+    <h2 class="text-xl font-semibold text-gray-800 dark:text-white/90">商店管理</h2>
     <BaseButton @click="openModal()">新增造型</BaseButton>
   </div>
 

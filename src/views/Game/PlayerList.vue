@@ -206,7 +206,7 @@ const closeModal = () => {
 <template>
   <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
     <div class="flex items-center gap-6">
-      <h2 class="text-title-md text-gray-800 dark:text-white/90">玩家管理</h2>
+      <h2 class="text-xl font-semibold text-gray-800 dark:text-white/90">玩家管理</h2>
     </div>
     <SearchBar @search="searchPlayers" />
   </div>

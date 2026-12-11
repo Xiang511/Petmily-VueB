@@ -184,7 +184,7 @@ const deleteQuestion = async (id) => {
   <!-- 頁面頂部：標題 + 新增按鈕 + 篩選功能 -->
   <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
     <div class="flex items-center gap-6">
-      <h2 class="text-title-md text-gray-800 dark:text-white/90">題庫管理</h2>
+      <h2 class="text-xl font-semibold text-gray-800 dark:text-white/90">題庫管理</h2>
 
       <div class="flex items-center gap-2">
         <span class="text-theme-xl font-medium whitespace-nowrap text-gray-500 dark:text-white/90">
