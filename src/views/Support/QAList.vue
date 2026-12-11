@@ -5,6 +5,8 @@ import Chart from 'chart.js/auto'
 import request from '@/api/axios'
 import { notify, notifyError } from '@/composables/useNotify'
 import Modal from '@/components/base/ui/Modal.vue'
+import BaseButton from '@/components/base/ui/BaseButton.vue'
+import BaseTag from '@/components/base/ui/BaseTag.vue'
 
 const qaData = ref([])
 const currentPage = ref(1)
@@ -32,11 +34,11 @@ onMounted(() => {
   fetchDashboardData()
 })
 
-const getStatusStyle = (status) => {
-  if (status === '追蹤中') return 'bg-brand-success-600 text-white'
-  if (status === '已結案') return 'bg-gray-400 text-white'
-  return 'bg-brand-error-600 text-white'
+const statusVariantMap = {
+  追蹤中: 'success',
+  已結案: 'neutral',
 }
+const getStatusVariant = (status) => statusVariantMap[status] ?? 'danger'
 
 const changePage = (newPage) => {
   if (newPage >= 1 && newPage <= totalPages.value) {
@@ -275,19 +277,15 @@ const renderStatusChart = (statsObj) => {
               <td class="px-3 py-4 text-center text-base">{{ formatDate(item.replyDate) }}</td>
               <td class="px-3 py-4 text-center text-base">{{ item.score || '-' }}</td>
               <td class="px-3 py-4 text-center">
-                <span
-                  :class="getStatusStyle(item.note)"
-                  class="rounded-full px-2 py-1 text-sm font-medium">
+                <BaseTag :variant="getStatusVariant(item.note)">
                   {{ item.note || '未處理' }}
-                </span>
+                </BaseTag>
               </td>
               <td class="px-6 py-4 text-center">
-                <button
-                  @click="openReplyModal(item)"
-                  class="bg-brand-info-500 hover:bg-brand-info-600 inline-flex items-center justify-center gap-1 rounded-lg px-4 py-2 text-base text-white transition-all active:scale-95">
+                <BaseButton variant="info" size="sm" @click="openReplyModal(item)">
                   <Eye class="h-4 w-4" />
                   查看/回覆
-                </button>
+                </BaseButton>
               </td>
             </tr>
           </tbody>
@@ -304,18 +302,20 @@ const renderStatusChart = (statsObj) => {
         頁
       </span>
       <div class="flex gap-2">
-        <button
+        <BaseButton
+          variant="outline"
+          size="sm"
           @click="changePage(currentPage - 1)"
-          :disabled="currentPage === 1"
-          class="hover:border-brand-info-500 hover:bg-brand-info-500 rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition-all hover:text-white disabled:opacity-50">
+          :disabled="currentPage === 1">
           上一頁
-        </button>
-        <button
+        </BaseButton>
+        <BaseButton
+          variant="outline"
+          size="sm"
           @click="changePage(currentPage + 1)"
-          :disabled="currentPage === totalPages"
-          class="hover:border-brand-info-500 hover:bg-brand-info-500 rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition-all hover:text-white disabled:opacity-50">
+          :disabled="currentPage === totalPages">
           下一頁
-        </button>
+        </BaseButton>
       </div>
     </div>
   </div>
@@ -323,11 +323,9 @@ const renderStatusChart = (statsObj) => {
   <Modal v-if="showReplyModal" size="2xl" @close="showReplyModal = false">
     <div class="flex items-center justify-between border-b border-gray-200 px-6 py-4">
       <h3 class="text-xl font-bold text-gray-800">客服人員回覆</h3>
-      <button
-        @click="showReplyModal = false"
-        class="text-gray-400 transition-colors hover:text-gray-600">
+      <BaseButton variant="ghost" @click="showReplyModal = false">
         <X class="h-6 w-6" />
-      </button>
+      </BaseButton>
     </div>
 
     <div class="space-y-6 p-6 text-sm">
@@ -393,19 +391,11 @@ const renderStatusChart = (statsObj) => {
       </div>
     </div>
 
-    <div
-      class="flex items-center justify-between rounded-b-lg border-t border-gray-200 bg-gray-50 px-6 py-4">
-      <button
-        @click="showReplyModal = false"
-        class="bg-brand-error-500 hover:bg-brand-error-600 rounded-md px-6 py-2.5 text-sm font-medium text-white transition-all active:scale-95">
-        取消回覆並返回
-      </button>
-      <button
-        @click="submitReply"
-        :disabled="isSubmitting"
-        class="bg-brand-info-500 hover:bg-brand-info-600 flex items-center gap-2 rounded-md px-8 py-2.5 text-sm font-medium text-white transition-all active:scale-95 disabled:opacity-50">
+    <template #footer>
+      <BaseButton @click="submitReply" :loading="isSubmitting">
         {{ isSubmitting ? '處理中...' : '確認回覆' }}
-      </button>
-    </div>
+      </BaseButton>
+      <BaseButton variant="outline" @click="showReplyModal = false">取消</BaseButton>
+    </template>
   </Modal>
 </template>

@@ -4,6 +4,8 @@ import { Mail, Plus, Edit, Trash2, X } from 'lucide-vue-next'
 import request from '@/api/axios'
 import { notify, notifyError } from '@/composables/useNotify'
 import Modal from '@/components/base/ui/Modal.vue'
+import BaseButton from '@/components/base/ui/BaseButton.vue'
+import BaseTag from '@/components/base/ui/BaseTag.vue'
 import { confirm } from '@/composables/useConfirm'
 
 const newsletterData = ref([])
@@ -41,20 +43,13 @@ const formatDate = (dateStr) => {
   return `${year}-${month}-${day} ${hours}:${minutes}`
 }
 
-const getStatusStyle = (status) => {
-  switch (status) {
-    case '已發送':
-      return 'bg-brand-success-600 text-white'
-    case '預約發送':
-      return 'bg-brand-warning-400 text-yellow-900'
-    case '草稿':
-      return 'bg-brand-info-700 text-white'
-    case '已下架':
-      return 'bg-brand-error-600 text-white'
-    default:
-      return 'bg-gray-100 text-gray-700'
-  }
+const statusVariantMap = {
+  已發送: 'success',
+  預約發送: 'warning',
+  草稿: 'info',
+  已下架: 'danger',
 }
+const getStatusVariant = (status) => statusVariantMap[status] ?? 'neutral'
 
 const getCategoryStyle = (category) => {
   switch (category) {
@@ -222,12 +217,9 @@ const changePage = (newPage) => {
         <Mail class="text-brand-info-500 h-6 w-6" />
         電子報管理
       </h2>
-      <button
-        @click="openCreateModal"
-        class="bg-brand-success-500 text-theme-sm hover:bg-brand-success-600 shadow-theme-sm inline-flex items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-white transition-all active:scale-95"
-        title="新增電子報">
+      <BaseButton icon @click="openCreateModal" title="新增電子報">
         <Plus class="h-5 w-5" />
-      </button>
+      </BaseButton>
     </div>
 
     <div class="rounded-sm border border-gray-200 bg-white shadow-sm">
@@ -285,27 +277,29 @@ const changePage = (newPage) => {
               </td>
 
               <td class="px-6 py-4 text-center">
-                <span
-                  :class="getStatusStyle(item.status)"
-                  class="rounded-full px-3 py-1 text-sm font-medium">
+                <BaseTag :variant="getStatusVariant(item.status)">
                   {{ item.status || '待發佈' }}
-                </span>
+                </BaseTag>
               </td>
 
               <td class="px-6 py-4 text-center">
                 <div class="flex items-center justify-center gap-2">
-                  <button
+                  <BaseButton
+                    variant="info"
+                    icon
+                    size="sm"
                     @click="openEditModal(item)"
-                    class="bg-brand-info-500 hover:bg-brand-info-600 inline-flex items-center justify-center rounded-lg p-2 text-white transition-all active:scale-95"
                     title="編輯">
                     <Edit class="h-4 w-4" />
-                  </button>
-                  <button
+                  </BaseButton>
+                  <BaseButton
+                    variant="danger"
+                    icon
+                    size="sm"
                     @click="openDeleteModal(item.newsLetterId || item.newsletterId)"
-                    class="bg-brand-error-500 hover:bg-brand-error-600 inline-flex items-center justify-center rounded-lg p-2 text-white transition-all active:scale-95"
                     title="刪除">
                     <Trash2 class="h-4 w-4" />
-                  </button>
+                  </BaseButton>
                 </div>
               </td>
             </tr>
@@ -323,19 +317,21 @@ const changePage = (newPage) => {
         頁
       </span>
       <div class="flex gap-2">
-        <button
+        <BaseButton
+          variant="outline"
+          size="sm"
           @click="changePage(currentPage - 1)"
-          :disabled="currentPage === 1"
-          class="hover:border-brand-info-500 hover:bg-brand-info-500 rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition-all hover:text-white disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-gray-300 disabled:hover:bg-white disabled:hover:text-gray-700">
+          :disabled="currentPage === 1">
           上一頁
-        </button>
+        </BaseButton>
 
-        <button
+        <BaseButton
+          variant="outline"
+          size="sm"
           @click="changePage(currentPage + 1)"
-          :disabled="currentPage === totalPages"
-          class="hover:border-brand-info-500 hover:bg-brand-info-500 rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition-all hover:text-white disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-gray-300 disabled:hover:bg-white disabled:hover:text-gray-700">
+          :disabled="currentPage === totalPages">
           下一頁
-        </button>
+        </BaseButton>
       </div>
     </div>
   </div>
@@ -347,9 +343,9 @@ const changePage = (newPage) => {
         <h3 class="text-xl font-bold text-gray-800">新增電子報</h3>
         <p class="mt-1 text-sm text-gray-500"><span class="text-red-500">* 必填 *</span></p>
       </div>
-      <button @click="showCreateModal = false" class="text-gray-400 hover:text-gray-600">
+      <BaseButton variant="ghost" @click="showCreateModal = false">
         <X class="h-6 w-6" />
-      </button>
+      </BaseButton>
     </div>
     <div class="space-y-4 p-6">
       <div>
@@ -437,22 +433,15 @@ const changePage = (newPage) => {
           placeholder="僅限後台查看的備註說明..."
           class="focus:border-brand-info-500 focus:ring-brand-info-500 w-full rounded-md border border-gray-300 px-4 py-2 focus:ring-1 focus:outline-none" />
       </div>
-
-      <div class="flex items-center justify-between border-t border-gray-200 px-6 py-4">
-        <button
-          @click="showCreateModal = false"
-          class="bg-brand-error-500 hover:bg-brand-error-600 rounded-md px-6 py-2.5 text-sm font-medium text-white transition-all active:scale-95">
-          取消新增並返回
-        </button>
-        <button
-          @click="submitCreate"
-          :disabled="isSubmitting"
-          class="bg-brand-info-500 hover:bg-brand-info-600 flex items-center gap-2 rounded-md px-8 py-2.5 text-sm font-medium text-white transition-all active:scale-95 disabled:opacity-50">
-          <span v-if="isSubmitting">處理中...</span>
-          <span v-else>確認新增</span>
-        </button>
-      </div>
     </div>
+
+    <template #footer>
+      <BaseButton @click="submitCreate" :loading="isSubmitting">
+        <span v-if="isSubmitting">處理中...</span>
+        <span v-else>確認新增</span>
+      </BaseButton>
+      <BaseButton variant="outline" @click="showCreateModal = false">取消</BaseButton>
+    </template>
   </Modal>
 
   <Modal v-if="showEditModal" size="lg" @close="showEditModal = false">
@@ -462,9 +451,9 @@ const changePage = (newPage) => {
         <h3 class="text-xl font-bold text-gray-800">修改電子報</h3>
         <p class="mt-1 text-sm text-gray-500"><span class="text-red-500">* 必填 *</span></p>
       </div>
-      <button @click="showEditModal = false" class="text-gray-400 hover:text-gray-600">
+      <BaseButton variant="ghost" @click="showEditModal = false">
         <X class="h-6 w-6" />
-      </button>
+      </BaseButton>
     </div>
 
     <div class="space-y-4 p-6">
@@ -545,19 +534,12 @@ const changePage = (newPage) => {
       </div>
     </div>
 
-    <div class="flex items-center justify-between border-t border-gray-200 px-6 py-4">
-      <button
-        @click="showEditModal = false"
-        class="bg-brand-error-500 hover:bg-brand-error-600 rounded-md px-6 py-2.5 text-sm font-medium text-white transition-all active:scale-95">
-        取消修改並返回
-      </button>
-      <button
-        @click="submitEdit"
-        :disabled="isEditing"
-        class="bg-brand-info-500 hover:bg-brand-info-600 flex items-center gap-2 rounded-md px-8 py-2.5 text-sm font-medium text-white transition-all active:scale-95 disabled:opacity-50">
+    <template #footer>
+      <BaseButton @click="submitEdit" :loading="isEditing">
         <span v-if="isEditing">處理中...</span>
         <span v-else>確認修改</span>
-      </button>
-    </div>
+      </BaseButton>
+      <BaseButton variant="outline" @click="showEditModal = false">取消</BaseButton>
+    </template>
   </Modal>
 </template>

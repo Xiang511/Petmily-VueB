@@ -4,6 +4,8 @@ import { MessageCircle, Send, X, Bot } from 'lucide-vue-next'
 import request from '@/api/axios'
 import { notify, notifyError } from '@/composables/useNotify'
 import Modal from '@/components/base/ui/Modal.vue'
+import BaseButton from '@/components/base/ui/BaseButton.vue'
+import BaseTag from '@/components/base/ui/BaseTag.vue'
 
 const lineMessages = ref([])
 const currentPage = ref(1)
@@ -47,16 +49,11 @@ onMounted(() => {
   loadLineMessages(1)
 })
 
-const getStatusStyle = (status) => {
-  switch (status) {
-    case '已回覆':
-      return 'bg-brand-success-600 text-white'
-    case '未回覆':
-      return 'bg-brand-error-600 text-white'
-    default:
-      return 'bg-gray-100 text-gray-700'
-  }
+const statusVariantMap = {
+  已回覆: 'success',
+  未回覆: 'danger',
 }
+const getStatusVariant = (status) => statusVariantMap[status] ?? 'neutral'
 
 const showReplyModal = ref(false)
 const isSubmitting = ref(false)
@@ -152,20 +149,15 @@ const formatDate = (dateStr) => {
               <td class="px-6 py-4 font-medium text-gray-800">{{ item.userName }}</td>
               <td class="max-w-xs truncate px-6 py-4" :title="item.message">{{ item.message }}</td>
               <td class="px-6 py-4 text-center">
-                <span
-                  :class="getStatusStyle(item.status)"
-                  class="rounded-full px-2 py-1 text-sm font-medium">
+                <BaseTag :variant="getStatusVariant(item.status)">
                   {{ item.status }}
-                </span>
+                </BaseTag>
               </td>
               <td class="px-6 py-4 text-center">
-                <button
-                  @click="openReplyModal(item)"
-                  class="inline-flex items-center justify-center gap-1 rounded-lg bg-[#06C755] px-4 py-2 text-sm text-white transition-all hover:bg-[#05b04a] active:scale-95"
-                  title="回覆">
+                <BaseButton size="sm" @click="openReplyModal(item)" title="回覆">
                   <MessageCircle class="h-4 w-4" />
                   回覆
-                </button>
+                </BaseButton>
               </td>
             </tr>
           </tbody>
@@ -182,19 +174,21 @@ const formatDate = (dateStr) => {
         頁
       </span>
       <div class="flex gap-2">
-        <button
+        <BaseButton
+          variant="outline"
+          size="sm"
           @click="changePage(currentPage - 1)"
-          :disabled="currentPage === 1"
-          class="hover:border-brand-info-500 hover:bg-brand-info-500 rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition-all hover:text-white disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-gray-300 disabled:hover:bg-white disabled:hover:text-gray-700">
+          :disabled="currentPage === 1">
           上一頁
-        </button>
+        </BaseButton>
 
-        <button
+        <BaseButton
+          variant="outline"
+          size="sm"
           @click="changePage(currentPage + 1)"
-          :disabled="currentPage === totalPages"
-          class="hover:border-brand-info-500 hover:bg-brand-info-500 rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition-all hover:text-white disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-gray-300 disabled:hover:bg-white disabled:hover:text-gray-700">
+          :disabled="currentPage === totalPages">
           下一頁
-        </button>
+        </BaseButton>
       </div>
     </div>
   </div>
@@ -205,9 +199,9 @@ const formatDate = (dateStr) => {
         <MessageCircle class="h-5 w-5 text-[#06C755]" />
         回覆 LINE 訊息
       </h3>
-      <button @click="showReplyModal = false" class="text-gray-400 hover:text-gray-600">
+      <BaseButton variant="ghost" @click="showReplyModal = false">
         <X class="h-6 w-6" />
-      </button>
+      </BaseButton>
     </div>
 
     <div class="space-y-6 overflow-y-auto p-6">
@@ -234,20 +228,12 @@ const formatDate = (dateStr) => {
       </div>
     </div>
 
-    <div
-      class="flex shrink-0 items-center justify-between rounded-b-lg border-t border-gray-200 bg-gray-50 px-6 py-4">
-      <button
-        @click="showReplyModal = false"
-        class="bg-brand-error-500 hover:bg-brand-error-600 rounded-md px-6 py-2.5 text-sm font-medium text-white transition-all active:scale-95">
-        取消回覆
-      </button>
-      <button
-        @click="submitReply"
-        :disabled="isSubmitting"
-        class="flex items-center gap-2 rounded-md bg-[#06C755] px-6 py-2.5 text-sm font-medium text-white transition-all hover:bg-[#05b04a] active:scale-95 disabled:opacity-50">
+    <template #footer>
+      <BaseButton @click="submitReply" :loading="isSubmitting">
         <span v-if="isSubmitting">傳送中...</span>
         <span v-else class="flex items-center gap-1">立即發送</span>
-      </button>
-    </div>
+      </BaseButton>
+      <BaseButton variant="outline" @click="showReplyModal = false">取消</BaseButton>
+    </template>
   </Modal>
 </template>
