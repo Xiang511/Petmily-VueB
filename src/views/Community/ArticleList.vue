@@ -2,6 +2,7 @@
 import { ref, onMounted } from 'vue'
 import request from '@/api/axios'
 import BaseButton from '@/components/base/ui/BaseButton.vue'
+import { EditIcon, Trash2 } from 'lucide-vue-next'
 import CardHeader from '@/components/common/CardHeader.vue'
 import BaseTag from '@/components/base/ui/BaseTag.vue'
 
@@ -134,8 +135,12 @@ onMounted(() => {
             <!-- 功能 -->
             <td class="px-5 py-4 sm:px-6">
               <div class="flex items-center gap-2">
-                <BaseButton variant="info" size="sm" class="whitespace-nowrap">編輯</BaseButton>
-                <BaseButton variant="danger" size="sm" class="whitespace-nowrap">刪除</BaseButton>
+                <BaseButton variant="info" icon title="編輯">
+                  <EditIcon class="h-5 w-5" />
+                </BaseButton>
+                <BaseButton variant="danger" icon title="刪除">
+                  <Trash2 class="h-5 w-5" />
+                </BaseButton>
               </div>
             </td>
           </tr>
