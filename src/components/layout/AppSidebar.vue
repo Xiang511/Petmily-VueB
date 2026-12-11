@@ -146,12 +146,18 @@ const endTransition = (el) => {
     ]"
     @mouseenter="!isExpanded && (isHovered = true)"
     @mouseleave="isHovered = false">
-    <div :class="['flex py-8', !isExpanded && !isHovered ? 'lg:justify-center' : 'justify-start']">
-      <router-link to="/dashboard" class="flex items-center">
-        <Cat class="h-6 w-6 text-white" />
+    <div
+      :class="[
+        'border-brand-success-50/20 -mx-5 mb-6 flex h-[77px] shrink-0 items-center border-b px-5',
+        !isExpanded && !isHovered ? 'lg:justify-center' : 'justify-start',
+      ]">
+      <router-link to="/dashboard" class="flex items-center gap-3">
+        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/15">
+          <Cat class="h-5 w-5 text-white" />
+        </span>
         <span
           v-if="isExpanded || isHovered || isMobileOpen"
-          class="ml-2 inline-block text-white align-middle text-2xl font-bold">
+          class="inline-block text-xl font-bold text-white">
           Petmily
         </span>
       </router-link>

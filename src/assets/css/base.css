@@ -123,6 +123,7 @@
   --color-gray-900: #101828;
   --color-gray-950: #0c111d;
   --color-gray-dark: #1a2231;
+  --color-page: #fafaf5;
 
   --color-orange-25: #fffaf5;
   --color-orange-50: #fff6ed;
@@ -228,7 +229,7 @@
     cursor: pointer;
   }
   body {
-    @apply font-outfit dark:bg-gray-dark relative z-1 bg-gray-50 font-normal;
+    @apply font-outfit dark:bg-gray-dark bg-page relative z-1 font-normal;
   }
 }
 
