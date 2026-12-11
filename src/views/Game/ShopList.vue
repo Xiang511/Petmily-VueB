@@ -140,15 +140,17 @@ const handleFileUpload = (event) => {
 </script>
 
 <template>
-  <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+  <div class="mb-6">
     <h2 class="text-xl font-semibold text-gray-800 dark:text-white/90">商店管理</h2>
-    <BaseButton icon @click="openModal()" title="新增造型">
-        <Plus class="h-5 w-5" />
-      </BaseButton>
   </div>
 
   <div
     class="rounded-2xl border border-gray-200 bg-white px-5 py-7 dark:border-gray-800 dark:bg-white/[0.03]">
+    <div class="mb-5 flex items-center justify-end">
+      <BaseButton icon @click="openModal()" title="新增造型">
+        <Plus class="h-5 w-5" />
+      </BaseButton>
+    </div>
     <div class="max-w-full overflow-x-auto">
       <table class="w-full table-fixed border-collapse text-center">
         <thead>

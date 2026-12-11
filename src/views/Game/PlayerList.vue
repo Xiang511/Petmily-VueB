@@ -204,14 +204,14 @@ const closeModal = () => {
 </script>
 
 <template>
-  <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-    <div class="flex items-center gap-6">
-      <h2 class="text-xl font-semibold text-gray-800 dark:text-white/90">玩家管理</h2>
-    </div>
-    <SearchBar @search="searchPlayers" />
+  <div class="mb-6">
+    <h2 class="text-xl font-semibold text-gray-800 dark:text-white/90">玩家管理</h2>
   </div>
   <div
     class="shadow-theme-xs rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03]">
+    <div class="mb-5 flex items-center justify-between">
+      <SearchBar @search="searchPlayers" />
+    </div>
     <div class="max-w-full overflow-x-auto">
       <table class="w-full table-auto">
         <thead>

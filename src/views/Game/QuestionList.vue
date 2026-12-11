@@ -181,11 +181,15 @@ const deleteQuestion = async (id) => {
 </script>
 
 <template>
-  <!-- 頁面頂部：標題 + 新增按鈕 + 篩選功能 -->
-  <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-    <div class="flex items-center gap-6">
-      <h2 class="text-xl font-semibold text-gray-800 dark:text-white/90">題庫管理</h2>
+  <!-- 頁面頂部：標題 -->
+  <div class="mb-6">
+    <h2 class="text-xl font-semibold text-gray-800 dark:text-white/90">題庫管理</h2>
+  </div>
 
+  <!-- 表格 -->
+  <div
+    class="rounded-2xl border border-gray-200 bg-white px-5 py-7 dark:border-gray-800 dark:bg-white/[0.03]">
+    <div class="mb-5 flex items-center justify-between">
       <div class="flex items-center gap-2">
         <span class="text-theme-xl font-medium whitespace-nowrap text-gray-500 dark:text-white/90">
           按照題目類型篩選：
@@ -196,15 +200,10 @@ const deleteQuestion = async (id) => {
           <option v-for="cat in gameCategories" :key="cat" :value="cat">{{ cat }}</option>
         </select>
       </div>
-    </div>
-    <BaseButton icon @click="openModal" title="新增題目">
+      <BaseButton icon @click="openModal" title="新增題目">
         <Plus class="h-5 w-5" />
       </BaseButton>
-  </div>
-
-  <!-- 表格 -->
-  <div
-    class="rounded-2xl border border-gray-200 bg-white px-5 py-7 dark:border-gray-800 dark:bg-white/[0.03]">
+    </div>
     <div class="max-w-full overflow-x-auto">
       <table class="w-full table-auto border-collapse">
         <thead>
