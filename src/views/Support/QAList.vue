@@ -282,9 +282,8 @@ const renderStatusChart = (statsObj) => {
                 </BaseTag>
               </td>
               <td class="px-6 py-4 text-center">
-                <BaseButton variant="info" size="sm" @click="openReplyModal(item)">
-                  <Eye class="h-4 w-4" />
-                  查看/回覆
+                <BaseButton variant="info" icon @click="openReplyModal(item)" title="查看/回覆">
+                  <Eye class="h-5 w-5" />
                 </BaseButton>
               </td>
             </tr>

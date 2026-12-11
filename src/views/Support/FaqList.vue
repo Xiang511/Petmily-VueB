@@ -219,7 +219,7 @@ const formatDate = (dateStr) => {
               </td>
 
               <td class="px-4 py-3">
-                <div class="flex items-center justify-center gap-3">
+                <div class="flex items-center justify-center gap-2">
                   <BaseButton variant="info" icon @click="openEditModal(item)" title="編輯">
                     <Edit class="h-5 w-5" />
                   </BaseButton>

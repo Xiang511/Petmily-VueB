@@ -284,21 +284,15 @@ const changePage = (newPage) => {
 
               <td class="px-6 py-4 text-center">
                 <div class="flex items-center justify-center gap-2">
-                  <BaseButton
-                    variant="info"
-                    icon
-                    size="sm"
-                    @click="openEditModal(item)"
-                    title="編輯">
-                    <Edit class="h-4 w-4" />
+                  <BaseButton variant="info" icon @click="openEditModal(item)" title="編輯">
+                    <Edit class="h-5 w-5" />
                   </BaseButton>
                   <BaseButton
                     variant="danger"
                     icon
-                    size="sm"
                     @click="openDeleteModal(item.newsLetterId || item.newsletterId)"
                     title="刪除">
-                    <Trash2 class="h-4 w-4" />
+                    <Trash2 class="h-5 w-5" />
                   </BaseButton>
                 </div>
               </td>

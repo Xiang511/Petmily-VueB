@@ -154,9 +154,8 @@ const formatDate = (dateStr) => {
                 </BaseTag>
               </td>
               <td class="px-6 py-4 text-center">
-                <BaseButton size="sm" @click="openReplyModal(item)" title="回覆">
-                  <MessageCircle class="h-4 w-4" />
-                  回覆
+                <BaseButton icon @click="openReplyModal(item)" title="回覆">
+                  <MessageCircle class="h-5 w-5" />
                 </BaseButton>
               </td>
             </tr>
