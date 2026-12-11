@@ -199,7 +199,7 @@ const renderStatusChart = (statsObj) => {
 </script>
 
 <template>
-  <div class="container mx-auto mt-6">
+  <div>
     <div class="mb-8 rounded-xl border border-gray-100 bg-white p-8 shadow-sm">
       <h3 class="mb-8 flex items-center gap-2 text-xl font-bold text-gray-800">客服數據中心</h3>
 

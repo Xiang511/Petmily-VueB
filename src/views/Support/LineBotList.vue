@@ -113,7 +113,7 @@ const formatDate = (dateStr) => {
 </script>
 
 <template>
-  <div class="relative p-6">
+  <div class="relative">
     <div class="mb-6 flex items-center justify-between">
       <h2 class="flex items-center gap-2 text-xl font-semibold text-gray-800 dark:text-white/90">
         <Bot class="h-6 w-6 text-[#06C755]" />
