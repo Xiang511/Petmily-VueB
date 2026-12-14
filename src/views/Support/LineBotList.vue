@@ -128,28 +128,32 @@ const submitReply = async () => {
             <tr v-if="isLoading">
               <td colspan="5" class="py-8 text-center text-gray-500">資料載入中...</td>
             </tr>
-            <tr
-              v-for="(item, index) in lineMessages"
-              :key="item.messageId"
-              class="text-center transition-colors hover:bg-gray-200">
-              <td class="px-3 py-4 text-center font-medium text-gray-700">
-                {{ rowNumber(currentPage, index) }}
-              </td>
-              <td class="px-6 py-4">{{ item.createAt }}</td>
-              <td class="px-6 py-4 font-medium text-gray-800">{{ item.userName }}</td>
-              <td class="max-w-xs truncate px-6 py-4" :title="item.message">{{ item.message }}</td>
-              <td class="px-6 py-4 text-center">
-                <BaseTag :variant="getStatusVariant(item.status)">
-                  {{ item.status }}
-                </BaseTag>
-              </td>
-              <td class="px-6 py-4 text-center">
-                <BaseButton size="sm" @click="openReplyModal(item)" title="回覆">
-                  <MessageCircle class="h-4 w-4" />
-                  回覆
-                </BaseButton>
-              </td>
-            </tr>
+            <template v-else>
+              <tr
+                v-for="(item, index) in lineMessages"
+                :key="item.messageId"
+                class="text-center transition-colors hover:bg-gray-200">
+                <td class="px-3 py-4 text-center font-medium text-gray-700">
+                  {{ rowNumber(currentPage, index) }}
+                </td>
+                <td class="px-6 py-4">{{ item.createAt }}</td>
+                <td class="px-6 py-4 font-medium text-gray-800">{{ item.userName }}</td>
+                <td class="max-w-xs truncate px-6 py-4" :title="item.message">
+                  {{ item.message }}
+                </td>
+                <td class="px-6 py-4 text-center">
+                  <BaseTag :variant="getStatusVariant(item.status)">
+                    {{ item.status }}
+                  </BaseTag>
+                </td>
+                <td class="px-6 py-4 text-center">
+                  <BaseButton size="sm" @click="openReplyModal(item)" title="回覆">
+                    <MessageCircle class="h-4 w-4" />
+                    回覆
+                  </BaseButton>
+                </td>
+              </tr>
+            </template>
           </tbody>
         </table>
       </div>

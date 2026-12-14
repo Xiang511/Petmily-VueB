@@ -201,38 +201,40 @@ const openDeleteModal = async (id) => {
             <tr v-else-if="faqData.length === 0">
               <td colspan="6" class="py-8 text-center text-gray-500">目前沒有常見問題資料</td>
             </tr>
-            <tr
-              v-for="(item, index) in faqData"
-              :key="getFaqId(item)"
-              class="border-b border-gray-100 transition hover:bg-gray-200">
-              <td class="px-4 py-3 text-center">{{ rowNumber(currentPage, index) }}</td>
-              <td class="px-4 py-3 text-center">{{ item.questionType }}</td>
-              <td class="max-w-64 truncate px-4 py-3 text-center" :title="item.question">
-                {{ item.question }}
-              </td>
-              <td class="px-4 py-3 text-center">{{ formatDate(item.createAt) }}</td>
+            <template v-else>
+              <tr
+                v-for="(item, index) in faqData"
+                :key="getFaqId(item)"
+                class="border-b border-gray-100 transition hover:bg-gray-200">
+                <td class="px-4 py-3 text-center">{{ rowNumber(currentPage, index) }}</td>
+                <td class="px-4 py-3 text-center">{{ item.questionType }}</td>
+                <td class="max-w-64 truncate px-4 py-3 text-center" :title="item.question">
+                  {{ item.question }}
+                </td>
+                <td class="px-4 py-3 text-center">{{ formatDate(item.createAt) }}</td>
 
-              <td class="px-4 py-3 text-center">
-                <BaseTag :variant="getStatusVariant(item.status)">
-                  {{ getStatusText(item.status) }}
-                </BaseTag>
-              </td>
+                <td class="px-4 py-3 text-center">
+                  <BaseTag :variant="getStatusVariant(item.status)">
+                    {{ getStatusText(item.status) }}
+                  </BaseTag>
+                </td>
 
-              <td class="px-4 py-3">
-                <div class="flex items-center justify-center gap-3">
-                  <BaseButton variant="info" icon @click="openEditModal(item)" title="編輯">
-                    <Edit class="h-5 w-5" />
-                  </BaseButton>
-                  <BaseButton
-                    variant="danger"
-                    icon
-                    @click="openDeleteModal(getFaqId(item))"
-                    title="刪除">
-                    <Trash2 class="h-5 w-5" />
-                  </BaseButton>
-                </div>
-              </td>
-            </tr>
+                <td class="px-4 py-3">
+                  <div class="flex items-center justify-center gap-3">
+                    <BaseButton variant="info" icon @click="openEditModal(item)" title="編輯">
+                      <Edit class="h-5 w-5" />
+                    </BaseButton>
+                    <BaseButton
+                      variant="danger"
+                      icon
+                      @click="openDeleteModal(getFaqId(item))"
+                      title="刪除">
+                      <Trash2 class="h-5 w-5" />
+                    </BaseButton>
+                  </div>
+                </td>
+              </tr>
+            </template>
           </tbody>
         </table>
       </div>

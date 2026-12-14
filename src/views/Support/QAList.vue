@@ -257,36 +257,38 @@ const renderStatusChart = (statsObj) => {
             <tr v-else-if="qaData.length === 0">
               <td colspan="10" class="py-8 text-center text-gray-500">目前沒有任何意見記錄</td>
             </tr>
-            <tr
-              v-for="(item, index) in qaData"
-              :key="item.qaid"
-              class="text-base transition-colors hover:bg-gray-200">
-              <td class="px-3 py-4 text-center font-medium">
-                {{ rowNumber(currentPage, index) }}
-              </td>
-              <td class="px-3 py-4 text-center">{{ item.userId || '-' }}</td>
-              <td class="px-3 py-4 text-center">{{ item.questionType || '-' }}</td>
-              <td
-                class="max-w-37.5 truncate px-3 py-4 text-center"
-                :title="item.subject || item.chiefComplaint">
-                {{ item.subject || item.chiefComplaint || '-' }}
-              </td>
-              <td class="px-3 py-4 text-center">{{ item.csname || '-' }}</td>
-              <td class="px-3 py-4 text-center text-base">{{ formatDate(item.questionDate) }}</td>
-              <td class="px-3 py-4 text-center text-base">{{ formatDate(item.replyDate) }}</td>
-              <td class="px-3 py-4 text-center text-base">{{ item.score || '-' }}</td>
-              <td class="px-3 py-4 text-center">
-                <BaseTag :variant="getStatusVariant(item.note)">
-                  {{ item.note || '未處理' }}
-                </BaseTag>
-              </td>
-              <td class="px-6 py-4 text-center">
-                <BaseButton variant="info" size="sm" @click="openReplyModal(item)">
-                  <Eye class="h-4 w-4" />
-                  查看/回覆
-                </BaseButton>
-              </td>
-            </tr>
+            <template v-else>
+              <tr
+                v-for="(item, index) in qaData"
+                :key="item.qaid"
+                class="text-base transition-colors hover:bg-gray-200">
+                <td class="px-3 py-4 text-center font-medium">
+                  {{ rowNumber(currentPage, index) }}
+                </td>
+                <td class="px-3 py-4 text-center">{{ item.userId || '-' }}</td>
+                <td class="px-3 py-4 text-center">{{ item.questionType || '-' }}</td>
+                <td
+                  class="max-w-37.5 truncate px-3 py-4 text-center"
+                  :title="item.subject || item.chiefComplaint">
+                  {{ item.subject || item.chiefComplaint || '-' }}
+                </td>
+                <td class="px-3 py-4 text-center">{{ item.csname || '-' }}</td>
+                <td class="px-3 py-4 text-center text-base">{{ formatDate(item.questionDate) }}</td>
+                <td class="px-3 py-4 text-center text-base">{{ formatDate(item.replyDate) }}</td>
+                <td class="px-3 py-4 text-center text-base">{{ item.score || '-' }}</td>
+                <td class="px-3 py-4 text-center">
+                  <BaseTag :variant="getStatusVariant(item.note)">
+                    {{ item.note || '未處理' }}
+                  </BaseTag>
+                </td>
+                <td class="px-6 py-4 text-center">
+                  <BaseButton variant="info" size="sm" @click="openReplyModal(item)">
+                    <Eye class="h-4 w-4" />
+                    查看/回覆
+                  </BaseButton>
+                </td>
+              </tr>
+            </template>
           </tbody>
         </table>
       </div>

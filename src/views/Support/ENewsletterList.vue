@@ -233,65 +233,67 @@ const changePage = (newPage) => {
               <td colspan="7" class="py-8 text-center text-gray-500">目前沒有電子報資料</td>
             </tr>
 
-            <tr
-              v-for="(item, index) in newsletterData"
-              :key="item.newsLetterId || item.newsletterId"
-              class="text-center text-base transition-colors hover:bg-gray-200">
-              <td class="px-3 py-4 text-center font-medium text-gray-700">
-                {{ rowNumber(currentPage, index) }}
-              </td>
+            <template v-else>
+              <tr
+                v-for="(item, index) in newsletterData"
+                :key="item.newsLetterId || item.newsletterId"
+                class="text-center text-base transition-colors hover:bg-gray-200">
+                <td class="px-3 py-4 text-center font-medium text-gray-700">
+                  {{ rowNumber(currentPage, index) }}
+                </td>
 
-              <td class="px-6 py-4 text-center text-gray-700">
-                {{ formatDate(item.publishDate) }}
-              </td>
+                <td class="px-6 py-4 text-center text-gray-700">
+                  {{ formatDate(item.publishDate) }}
+                </td>
 
-              <td class="px-6 py-4 text-center">
-                <span
-                  :class="getCategoryStyle(item.category)"
-                  class="rounded px-2.5 py-1 text-sm font-medium shadow-sm">
-                  {{ item.category || '-' }}
-                </span>
-              </td>
+                <td class="px-6 py-4 text-center">
+                  <span
+                    :class="getCategoryStyle(item.category)"
+                    class="rounded px-2.5 py-1 text-sm font-medium shadow-sm">
+                    {{ item.category || '-' }}
+                  </span>
+                </td>
 
-              <td
-                class="max-w-45 truncate px-6 py-4 text-center font-medium text-gray-800"
-                :title="item.title">
-                {{ item.title }}
-              </td>
+                <td
+                  class="max-w-45 truncate px-6 py-4 text-center font-medium text-gray-800"
+                  :title="item.title">
+                  {{ item.title }}
+                </td>
 
-              <td
-                class="max-w-62.5 truncate px-6 py-4 text-center text-sm text-gray-500"
-                :title="item.content">
-                {{ item.content || '-' }}
-              </td>
+                <td
+                  class="max-w-62.5 truncate px-6 py-4 text-center text-sm text-gray-500"
+                  :title="item.content">
+                  {{ item.content || '-' }}
+                </td>
 
-              <td class="px-6 py-4 text-center">
-                <BaseTag :variant="getStatusVariant(item.status)">
-                  {{ item.status || '待發佈' }}
-                </BaseTag>
-              </td>
+                <td class="px-6 py-4 text-center">
+                  <BaseTag :variant="getStatusVariant(item.status)">
+                    {{ item.status || '待發佈' }}
+                  </BaseTag>
+                </td>
 
-              <td class="px-6 py-4 text-center">
-                <div class="flex items-center justify-center gap-2">
-                  <BaseButton
-                    variant="info"
-                    icon
-                    size="sm"
-                    @click="openEditModal(item)"
-                    title="編輯">
-                    <Edit class="h-4 w-4" />
-                  </BaseButton>
-                  <BaseButton
-                    variant="danger"
-                    icon
-                    size="sm"
-                    @click="openDeleteModal(item.newsLetterId || item.newsletterId)"
-                    title="刪除">
-                    <Trash2 class="h-4 w-4" />
-                  </BaseButton>
-                </div>
-              </td>
-            </tr>
+                <td class="px-6 py-4 text-center">
+                  <div class="flex items-center justify-center gap-2">
+                    <BaseButton
+                      variant="info"
+                      icon
+                      size="sm"
+                      @click="openEditModal(item)"
+                      title="編輯">
+                      <Edit class="h-4 w-4" />
+                    </BaseButton>
+                    <BaseButton
+                      variant="danger"
+                      icon
+                      size="sm"
+                      @click="openDeleteModal(item.newsLetterId || item.newsletterId)"
+                      title="刪除">
+                      <Trash2 class="h-4 w-4" />
+                    </BaseButton>
+                  </div>
+                </td>
+              </tr>
+            </template>
           </tbody>
         </table>
       </div>
