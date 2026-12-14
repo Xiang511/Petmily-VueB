@@ -39,7 +39,6 @@ const loading = ref(false)
 const handleSubmit = async () => {
   loading.value = true
   try {
-    // 呼叫你的 POST API
     // 業務失敗會被攔截器轉成 reject，走到這裡即代表成功
     await request.post('/Pet', form.value)
     notify.success('建立成功！')

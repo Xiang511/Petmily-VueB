@@ -31,7 +31,6 @@ const pageSize = ref(10)
 const fetchReports = async () => {
   loading.value = true
   try {
-    // 假設後端 API 為 /api/MissingReports
     const response = await request.get('/MissingReports', {
       params: { keyword: keyword.value },
     })

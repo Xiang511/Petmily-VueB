@@ -27,7 +27,7 @@ const form = ref({
   createdAt: new Date().toISOString(),
 
   // MedicalDetail 醫療明細
-  medicalDetailId: null, // 通常由後端生成，但 ViewModel 有包含
+  medicalDetailId: null,
   treatmentLocation: '',
   disease: '',
   diseaseTreatment: '',

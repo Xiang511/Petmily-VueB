@@ -26,7 +26,7 @@ const form = ref({
   lastSeenLat: null,
   lastSeenLng: null,
   lostLocation: '',
-  // 通常 CreatedAt/UpdatedAt 由後端生成，但若你的 API 需要傳遞，這裡預設今天
+  // CreatedAt/UpdatedAt 預設今天
   createdAt: new Date().toISOString(),
   updatedAt: new Date().toISOString(),
 })

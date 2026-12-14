@@ -71,7 +71,6 @@ const fetchPetData = async () => {
 const handleSubmit = async () => {
   loading.value = true
   try {
-    // 根據你的 Controller，PUT 路徑通常是 /api/Pet/{id}
     // 業務失敗會被攔截器轉成 reject，走到這裡即代表成功（含 204 NoContent）
     await request.put(`/Pet/${petId.value}`, form.value)
     notify.success('修改成功！')

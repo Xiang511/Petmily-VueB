@@ -31,7 +31,6 @@ const pageSize = ref(10)
 const fetchRecords = async () => {
   loading.value = true
   try {
-    // 請根據你的 API Controller 路由調整路徑
     const response = await request.get('/AdoptionRecord', {
       params: { keyword: keyword.value },
     })

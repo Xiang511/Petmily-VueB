@@ -24,7 +24,7 @@ const form = ref({
   reportId: null,
   petId: null,
   userId: null,
-  name: '', // 雖然 CSHTML 沒寫，但通常 Model 會有名稱
+  name: '',
   lastSeenDate: '',
   isActive: true,
   lastSeenLat: null,

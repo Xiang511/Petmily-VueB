@@ -30,7 +30,6 @@ const fetchPets = async () => {
   loading.value = true
   try {
     // Axios 自動處理 JSON 轉換，且支援 params 參數寫法
-    // 假設你的 API 基礎路徑在專案中已設定好，或使用完整路徑
     const response = await request.get('/Pet', {
       params: { keyword: keyword.value },
     })
