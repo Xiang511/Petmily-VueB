@@ -89,7 +89,7 @@ const submitReply = async () => {
 
     notify.success(`已成功發送 LINE 訊息給 ${currentReply.userName}！`)
     showReplyModal.value = false
-    loadLineMessages()
+    loadLineMessages(currentPage.value)
   } catch (error) {
     console.error('API 錯誤:', error)
     notifyError(error, '回覆發送失敗，請檢查後端狀態')
