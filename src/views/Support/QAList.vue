@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted, nextTick } from 'vue'
+import { ref, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import { MessageSquareText, Eye, X } from 'lucide-vue-next'
 import Chart from 'chart.js/auto'
 import request from '@/api/axios'
@@ -32,6 +32,14 @@ const loadQaData = async (page = 1) => {
 onMounted(() => {
   loadQaData(1)
   fetchDashboardData()
+})
+
+// 離開頁面時銷毀圖表，避免來回切換造成記憶體洩漏
+onBeforeUnmount(() => {
+  typeChartInstance?.destroy()
+  statusChartInstance?.destroy()
+  typeChartInstance = null
+  statusChartInstance = null
 })
 
 const statusVariantMap = {
@@ -91,6 +99,7 @@ const submitReply = async () => {
     })
     showReplyModal.value = false
     loadQaData(currentPage.value)
+    fetchDashboardData()
     notify.success('回覆送出成功！')
   } catch (error) {
     console.error('API錯誤:', error)
