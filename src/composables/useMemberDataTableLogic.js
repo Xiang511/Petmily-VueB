@@ -1,4 +1,4 @@
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
 
 export function useDataTable(userList, search, sortColumn, sortDirection, currentPage, perPage) {
   const filteredData = computed(() => {
@@ -35,7 +35,9 @@ export function useDataTable(userList, search, sortColumn, sortDirection, curren
   const totalEntries = computed(() => filteredData.value.length)
   const totalPages = computed(() => Math.ceil(filteredData.value.length / perPage.value))
 
-  const startEntry = computed(() => (currentPage.value - 1) * perPage.value + 1)
+  const startEntry = computed(() =>
+    totalEntries.value === 0 ? 0 : (currentPage.value - 1) * perPage.value + 1,
+  )
   const endEntry = computed(() => {
     const end = currentPage.value * perPage.value
     return end > totalEntries.value ? totalEntries.value : end
