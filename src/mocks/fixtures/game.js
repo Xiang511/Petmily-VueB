@@ -12,16 +12,15 @@ export const createSkins = () =>
 
 export const createQuestions = () =>
   Array.from({ length: 10 }, (_, i) => {
-    const isQuiz = i % 2 === 0
     return {
       gameId: i + 1,
       gameName: pick(['寵物知識', '飼養常識', '健康小學堂'], i),
-      questions: isQuiz ? `第 ${i + 1} 題：貓咪可以吃巧克力嗎？` : `第 ${i + 1} 題：以下何者正確？`,
+      questions: `第 ${i + 1} 題：貓咪可以吃巧克力嗎？`,
       answersDetail: '巧克力對貓狗有毒，請勿餵食。',
-      answers: isQuiz ? 0 : 1,
+      answers: i % 2,
       isActive: i % 5 !== 4,
-      rewards: 10 + (i % 3) * 5,
-      type: isQuiz ? '問答' : '選擇',
+      rewards: (1 + (i % 3)) * 10,
+      type: '問答',
     }
   })
 
