@@ -1,6 +1,6 @@
 <script setup>
 import BaseButton from '@/components/base/ui/BaseButton.vue'
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import request from '@/api/axios'
 import PageBreadcrumb from '@/components/Pet/PageBreadcrumb.vue'
@@ -8,7 +8,7 @@ import { notify, notifyError } from '@/composables/useNotify'
 
 const route = useRoute()
 const router = useRouter()
-const passportId = route.params.id
+const passportId = computed(() => route.params.id) // 隨路由參數更新
 
 const currentPageTitle = ref('寵物詳細病歷')
 const loading = ref(true)
@@ -24,7 +24,7 @@ const breadcrumbItems = ref([
 // 取得詳情資料
 const fetchDetails = async () => {
   try {
-    const response = await request.get(`/PassPort/${passportId}/detail`)
+    const response = await request.get(`/PassPort/${passportId.value}/detail`)
     if (response.data) {
       detail.value = response.data
     } else {
@@ -53,9 +53,10 @@ const formatDateTime = (dateString) => {
 }
 
 const goBack = () => router.push({ name: 'admin-passportlist' })
-const goToEdit = () => router.push({ name: 'admin-passportedit', params: { id: passportId } })
+const goToEdit = () => router.push({ name: 'admin-passportedit', params: { id: passportId.value } })
 
 onMounted(fetchDetails)
+watch(passportId, (id) => id && fetchDetails())
 </script>
 
 <template>

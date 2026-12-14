@@ -1,6 +1,6 @@
 <script setup>
 import BaseButton from '@/components/base/ui/BaseButton.vue'
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import request from '@/api/axios'
 import PageBreadcrumb from '@/components/Pet/PageBreadcrumb.vue'
@@ -8,7 +8,7 @@ import { notify, notifyError } from '@/composables/useNotify'
 
 const router = useRouter()
 const route = useRoute()
-const adoptionId = route.params.id // 取得網址上的 ID
+const adoptionId = computed(() => route.params.id) // 隨路由參數更新
 
 const currentPageTitle = ref('修改領養紀錄')
 
@@ -44,7 +44,7 @@ const formatDateForInput = (dateString) => {
 // 3. 取得原始領養紀錄資料
 const fetchAdoptionData = async () => {
   try {
-    const response = await request.get(`/AdoptionRecord/${adoptionId}`)
+    const response = await request.get(`/AdoptionRecord/${adoptionId.value}`)
     const data = response.data
 
     if (data) {
@@ -73,7 +73,7 @@ const handleSubmit = async () => {
   loading.value = true
   try {
     // 業務失敗會被攔截器轉成 reject，走到這裡即代表成功（含 204）
-    await request.put(`/AdoptionRecord/${adoptionId}`, form.value)
+    await request.put(`/AdoptionRecord/${adoptionId.value}`, form.value)
 
     notify.success('修改成功！')
     router.push({ name: 'admin-adoptionlist' })
@@ -91,6 +91,7 @@ const goBack = () => {
 
 // 初始載入
 onMounted(fetchAdoptionData)
+watch(adoptionId, (id) => id && fetchAdoptionData())
 </script>
 
 <template>

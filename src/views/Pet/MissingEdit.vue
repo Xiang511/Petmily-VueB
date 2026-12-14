@@ -1,6 +1,6 @@
 <script setup>
 import BaseButton from '@/components/base/ui/BaseButton.vue'
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import request from '@/api/axios'
 import PageBreadcrumb from '@/components/Pet/PageBreadcrumb.vue'
@@ -8,7 +8,7 @@ import { notify, notifyError } from '@/composables/useNotify'
 
 const router = useRouter()
 const route = useRoute()
-const reportId = route.params.id // 從路由取得報告 ID
+const reportId = computed(() => route.params.id) // 隨路由參數更新
 
 const currentPageTitle = ref('編輯走失資料')
 
@@ -46,7 +46,7 @@ const formatDateForInput = (dateString) => {
 // 3. 取得原始走失資料
 const fetchReportData = async () => {
   try {
-    const response = await request.get(`/MissingReports/${reportId}`)
+    const response = await request.get(`/MissingReports/${reportId.value}`)
     const data = response.data
 
     if (data) {
@@ -75,7 +75,7 @@ const handleSubmit = async () => {
   loading.value = true
   try {
     // 業務失敗會被攔截器轉成 reject，走到這裡即代表成功（含 204）
-    await request.put(`/MissingReports/${reportId}`, form.value)
+    await request.put(`/MissingReports/${reportId.value}`, form.value)
 
     notify.success('資料儲存成功！')
     router.push({ name: 'admin-missinglist' })
@@ -92,6 +92,7 @@ const goBack = () => {
 }
 
 onMounted(fetchReportData)
+watch(reportId, (id) => id && fetchReportData())
 </script>
 
 <template>

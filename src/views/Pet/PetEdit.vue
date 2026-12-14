@@ -1,6 +1,6 @@
 <script setup>
 import BaseButton from '@/components/base/ui/BaseButton.vue'
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import request from '@/api/axios'
 import PageBreadcrumb from '@/components/Pet/PageBreadcrumb.vue'
@@ -8,7 +8,7 @@ import { notify, notifyError } from '@/composables/useNotify'
 
 const router = useRouter()
 const route = useRoute() // 用來取得網址參數
-const petId = route.params.id // 取得路由中的 id
+const petId = computed(() => route.params.id) // 隨路由參數更新
 
 const currentPageTitle = ref('資料修改')
 
@@ -43,7 +43,7 @@ const fetching = ref(true) // 初始載入狀態
 // 2. 取得原始資料 (反填)
 const fetchPetData = async () => {
   try {
-    const response = await request.get(`/Pet/${petId}`)
+    const response = await request.get(`/Pet/${petId.value}`)
     const data = response.data
 
     if (data) {
@@ -72,7 +72,7 @@ const handleSubmit = async () => {
   try {
     // 根據你的 Controller，PUT 路徑通常是 /api/Pet/{id}
     // 業務失敗會被攔截器轉成 reject，走到這裡即代表成功（含 204 NoContent）
-    await request.put(`/Pet/${petId}`, form.value)
+    await request.put(`/Pet/${petId.value}`, form.value)
     notify.success('修改成功！')
     router.push({ name: 'admin-petlist' })
   } catch (error) {
@@ -87,9 +87,8 @@ const goBack = () => {
   router.push({ name: 'admin-petlist' })
 }
 
-onMounted(() => {
-  fetchPetData()
-})
+onMounted(fetchPetData)
+watch(petId, (id) => id && fetchPetData())
 </script>
 
 <template>
