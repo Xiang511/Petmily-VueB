@@ -104,7 +104,7 @@ const currentEditFaq = reactive({
 })
 
 const openEditModal = (item) => {
-  currentEditFaq.faqId = item.faqid
+  currentEditFaq.faqId = item.faqId
   currentEditFaq.questionType = item.questionType
   currentEditFaq.question = item.question
   currentEditFaq.answer = item.answer || ''
@@ -203,7 +203,7 @@ const formatDate = (dateStr) => {
           <tbody>
             <tr
               v-for="(item, index) in faqData"
-              :key="item.faqid"
+              :key="item.faqId"
               class="border-b border-gray-100 transition hover:bg-gray-200">
               <td class="px-4 py-3 text-center">{{ (currentPage - 1) * 10 + index + 1 }}</td>
               <td class="px-4 py-3 text-center">{{ item.questionType }}</td>
@@ -226,7 +226,7 @@ const formatDate = (dateStr) => {
                   <BaseButton
                     variant="danger"
                     icon
-                    @click="openDeleteModal(item.faqid)"
+                    @click="openDeleteModal(item.faqId)"
                     title="刪除">
                     <Trash2 class="h-5 w-5" />
                   </BaseButton>
