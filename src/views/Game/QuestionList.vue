@@ -47,6 +47,11 @@ const filteredQuestions = computed(() => {
   return questions.value.filter((q) => q.gameName === selectedType.value)
 })
 
+// 刪除或重新載入後，若目前篩選的類型已不存在，退回「全部」
+watch(gameCategories, (cats) => {
+  if (!cats.includes(selectedType.value)) selectedType.value = '全部'
+})
+
 // 取資料
 const fetchQuestions = async () => {
   isLoading.value = true
@@ -56,6 +61,7 @@ const fetchQuestions = async () => {
     questions.value = response.data?.questionContent || response.data || []
   } catch (error) {
     console.error('抓取失敗:', error)
+    notifyError(error, '題庫載入失敗：' + error.message)
   } finally {
     isLoading.value = false
   }
@@ -109,9 +115,9 @@ const openModal = (item = null) => {
 // 儲存題目的處理
 const saveQuestion = async () => {
   // 注意：這裡檢查要用大寫 GameName，因為你的 ref 定義是大寫
-  if (!newQuestion.value.GameName || !newQuestion.value.Questions) {
-    notify.warning('請填寫必填欄位 (題目類型與內容)')
-    console.log('驗證失敗，目前的資料：', newQuestion.value) // 除錯
+  const q = newQuestion.value
+  if (!q.GameName?.trim() || !q.Questions?.trim() || !q.AnswersDetail?.trim()) {
+    notify.warning('請填寫必填欄位 (題目類型、題目內容與詳細解答)')
     return
   }
 
