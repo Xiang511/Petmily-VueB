@@ -26,7 +26,7 @@ export function useDataTable(userList, search, sortColumn, sortDirection, curren
       })
   })
 
-  // 搜尋、排序或每頁筆數改變時回到第 1 頁，避免停在空白頁
+  // 搜尋或每頁筆數改變時回到第 1 頁，避免停在空白頁（排序不重設頁碼）
   watch([search, perPage], () => {
     currentPage.value = 1
   })
