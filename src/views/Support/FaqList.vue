@@ -23,6 +23,7 @@ const loadFaqData = async (page = 1) => {
     totalPages.value = result.totalPages
   } catch (error) {
     console.error('無法連線到API:', error)
+    notifyError(error, '載入常見問題失敗，請稍後再試')
   } finally {
     isLoading.value = false
   }
@@ -30,7 +31,6 @@ const loadFaqData = async (page = 1) => {
 
 const changePage = (newPage) => {
   if (newPage >= 1 && newPage <= totalPages.value) {
-    currentPage.value = newPage
     loadFaqData(newPage)
   }
 }

@@ -32,6 +32,7 @@ const loadLineMessages = async (page = 1) => {
     currentPage.value = page
   } catch (error) {
     console.error('取得 LINE 訊息失敗:', error)
+    notifyError(error, '載入 LINE 訊息失敗，請稍後再試')
   } finally {
     isLoading.value = false
   }
@@ -39,7 +40,6 @@ const loadLineMessages = async (page = 1) => {
 
 const changePage = (newPage) => {
   if (newPage >= 1 && newPage <= totalPages.value) {
-    currentPage.value = newPage
     loadLineMessages(newPage)
   }
 }

@@ -23,6 +23,7 @@ const loadNewsletterData = async (page = 1) => {
     currentPage.value = page
   } catch (error) {
     console.error('取得電子報資料失敗:', error)
+    notifyError(error, '載入電子報失敗，請稍後再試')
   } finally {
     isLoading.value = false
   }
@@ -203,7 +204,6 @@ const openDeleteModal = async (id) => {
 
 const changePage = (newPage) => {
   if (newPage >= 1 && newPage <= totalPages.value) {
-    currentPage.value = newPage
     loadNewsletterData(newPage)
   }
 }

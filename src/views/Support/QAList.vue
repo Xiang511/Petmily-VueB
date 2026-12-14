@@ -24,6 +24,7 @@ const loadQaData = async (page = 1) => {
     currentPage.value = Number(result.currentPage || page)
   } catch (error) {
     console.error('取得QA資料失敗:', error)
+    notifyError(error, '載入 Q&A 記錄失敗，請稍後再試')
   } finally {
     isLoading.value = false
   }
@@ -50,7 +51,6 @@ const getStatusVariant = (status) => statusVariantMap[status] ?? 'danger'
 
 const changePage = (newPage) => {
   if (newPage >= 1 && newPage <= totalPages.value) {
-    currentPage.value = newPage
     loadQaData(newPage)
   }
 }
