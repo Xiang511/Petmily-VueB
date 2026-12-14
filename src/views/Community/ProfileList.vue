@@ -21,7 +21,14 @@ const fetchRows = async () => {
 
 // 統一顯示為台灣日期格式
 const formatDate = (dateStr) =>
-  dateStr ? new Date(dateStr).toLocaleDateString('zh-TW', { timeZone: 'Asia/Taipei' }) : '-'
+  dateStr
+    ? new Date(dateStr).toLocaleDateString('zh-TW', {
+        timeZone: 'Asia/Taipei',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+      })
+    : '-'
 
 onMounted(fetchRows)
 </script>
