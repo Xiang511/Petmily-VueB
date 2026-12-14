@@ -432,14 +432,6 @@ const handleGoogleLogin = async () => {
                       </button>
                     </div>
 
-                    <!-- 忘記密碼 -->
-                    <div v-if="!isPasswordVerified" class="flex items-center justify-end">
-                      <router-link
-                        to="/reset-password"
-                        class="text-brand-success-500 hover:text-brand-success-800 dark:text-brand-400 text-sm">
-                        忘記密碼 ?
-                      </router-link>
-                    </div>
                     <!-- Button -->
                     <div>
                       <button
