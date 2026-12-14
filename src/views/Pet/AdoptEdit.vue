@@ -76,7 +76,7 @@ const handleSubmit = async () => {
     await request.put(`/AdoptionRecord/${adoptionId}`, form.value)
 
     notify.success('修改成功！')
-    router.push({ name: 'admin-adoptlist' })
+    router.push({ name: 'admin-adoptionlist' })
   } catch (error) {
     console.error('更新失敗:', error)
     notifyError(error, '修改失敗：' + (error.message || '未知錯誤'))
@@ -86,7 +86,7 @@ const handleSubmit = async () => {
 }
 
 const goBack = () => {
-  router.push({ name: 'admin-adoptlist' })
+  router.push({ name: 'admin-adoptionlist' })
 }
 
 // 初始載入
