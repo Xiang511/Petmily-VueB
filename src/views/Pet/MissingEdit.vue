@@ -65,6 +65,7 @@ const fetchReportData = async () => {
   } catch (error) {
     console.error('讀取失敗:', error)
     notifyError(error, '無法讀取資料')
+    if (error.response?.status === 404) goBack()
   } finally {
     fetching.value = false
   }

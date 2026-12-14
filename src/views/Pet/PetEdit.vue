@@ -61,6 +61,7 @@ const fetchPetData = async () => {
   } catch (error) {
     console.error('取得資料失敗:', error)
     notifyError(error, '讀取資料失敗')
+    if (error.response?.status === 404) goBack()
   } finally {
     fetching.value = false
   }

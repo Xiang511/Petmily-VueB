@@ -52,6 +52,7 @@ const fetchPassportData = async () => {
   } catch (error) {
     console.error('讀取失敗:', error)
     notifyError(error, '資料讀取失敗')
+    if (error.response?.status === 404) goBack()
   } finally {
     fetching.value = false
   }
