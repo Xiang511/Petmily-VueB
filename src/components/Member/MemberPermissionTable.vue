@@ -150,7 +150,6 @@ async function GetAllMemberPermission() {
     })
     // 按用戶分組
     groupedUsers.value = groupPermissionsByUser(userList)
-    console.log('分組後的用戶數據:', groupedUsers.value)
   } catch (error) {
     console.error(error)
   } finally {
@@ -191,7 +190,6 @@ async function GetAllRole() {
 }
 
 function handleEdit(user) {
-  console.log('handleEdit 被調用，用戶數據:', user)
   selectedUser.userId = user.userId
   selectedUser.userName = user.userName
   // 深拷貝權限並保留 Date 對象
@@ -201,9 +199,7 @@ function handleEdit(user) {
   }))
   newPermission.systemId = ''
   newPermission.roleId = ''
-  console.log('設置 modal 為 true')
   isProfileInfoModal.value = true
-  console.log('isProfileInfoModal.value:', isProfileInfoModal.value)
 }
 
 async function handleDeletePermission(mappingId) {
@@ -214,14 +210,7 @@ async function handleDeletePermission(mappingId) {
       // 重新載入數據
       await GetAllMemberPermission()
 
-      // 更新 modal 中的權限列表
-      const updatedUser = groupedUsers.value.find((u) => u.userId === selectedUser.userId)
-      if (updatedUser) {
-        selectedUser.permissions = updatedUser.permissions.map((perm) => ({
-          ...perm,
-          updatedAt: perm.updatedAt instanceof Date ? perm.updatedAt : new Date(perm.updatedAt),
-        }))
-      }
+      syncSelectedPermissions()
 
       notify.success('刪除成功')
     } catch (error) {
@@ -247,14 +236,7 @@ async function addNewPermission() {
     // 重新載入數據
     await GetAllMemberPermission()
 
-    // 更新 modal 中的權限列表
-    const updatedUser = groupedUsers.value.find((u) => u.userId === selectedUser.userId)
-    if (updatedUser) {
-      selectedUser.permissions = updatedUser.permissions.map((perm) => ({
-        ...perm,
-        updatedAt: perm.updatedAt instanceof Date ? perm.updatedAt : new Date(perm.updatedAt),
-      }))
-    }
+    syncSelectedPermissions()
 
     // 清空表單
     newPermission.systemId = ''
@@ -264,6 +246,17 @@ async function addNewPermission() {
   } catch (error) {
     console.error('新增失敗:', error)
     notifyError(error, '新增失敗，請稍後再試')
+  }
+}
+
+// 重新載入後，同步 modal 中目前使用者的權限列表
+function syncSelectedPermissions() {
+  const updatedUser = groupedUsers.value.find((u) => u.userId === selectedUser.userId)
+  if (updatedUser) {
+    selectedUser.permissions = updatedUser.permissions.map((perm) => ({
+      ...perm,
+      updatedAt: perm.updatedAt instanceof Date ? perm.updatedAt : new Date(perm.updatedAt),
+    }))
   }
 }
 
