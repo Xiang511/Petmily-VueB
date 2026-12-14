@@ -16,7 +16,6 @@ const loadFaqData = async (page = 1) => {
   try {
     const response = await request.get('/Support/Faq', { params: { page, pageSize: 10 } })
     const result = response.data
-    console.log('後端回傳的完整資料：', result)
     faqData.value = result.items
     currentPage.value = result.currentPage
     totalPages.value = result.totalPages
