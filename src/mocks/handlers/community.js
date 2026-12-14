@@ -1,9 +1,17 @@
-import { createArticles } from '@/mocks/fixtures/community'
+import {
+  createArticles,
+  createCommunityPermissions,
+  createCommunityProfiles,
+  createCommunityViolations,
+} from '@/mocks/fixtures/community'
 
 import { fail, ok } from './helpers'
 import { http } from './secured'
 
 let articles = createArticles()
+const profiles = createCommunityProfiles()
+const violations = createCommunityViolations()
+const permissions = createCommunityPermissions()
 
 export const communityHandlers = [
   // ---- 貼文管理 ----
@@ -13,4 +21,9 @@ export const communityHandlers = [
     articles = articles.filter((a) => String(a.articleId) !== params.id)
     return ok(null, '已刪除')
   }),
+
+  // ---- 社群基本資料 / 違規名單 / 權限 ----
+  http.get('/api/Community/profiles', () => ok(profiles)),
+  http.get('/api/Community/violations', () => ok(violations)),
+  http.get('/api/Community/permissions', () => ok(permissions)),
 ]

@@ -1,0 +1,81 @@
+<script setup>
+import { ref, onMounted } from 'vue'
+import request from '@/api/axios'
+import { notifyError } from '@/composables/useNotify'
+import BaseTag from '@/components/base/ui/BaseTag.vue'
+
+const rows = ref([])
+const isLoading = ref(false)
+
+// 取得資料（目前為 mock，後端 API 完成後再對接）
+const fetchRows = async () => {
+  isLoading.value = true
+  try {
+    const response = await request.get('/Community/violations')
+    rows.value = response.data
+  } catch (error) {
+    notifyError(error, '無法取得資料')
+  } finally {
+    isLoading.value = false
+  }
+}
+
+// 統一顯示為台灣日期格式
+const formatDate = (dateStr) =>
+  dateStr ? new Date(dateStr).toLocaleDateString('zh-TW', { timeZone: 'Asia/Taipei' }) : '-'
+
+const statusVariant = (status) =>
+  ({ 停權中: 'danger', 警告: 'info', 已解除: 'neutral' })[status] ?? 'neutral'
+
+onMounted(fetchRows)
+</script>
+
+<template>
+  <div
+    class="overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
+    <div class="custom-scrollbar max-w-full overflow-x-auto">
+      <table class="min-w-full">
+        <thead>
+          <tr class="border-b border-gray-200 dark:border-gray-700">
+            <th class="px-5 py-3 text-left sm:px-6">
+              <p class="text-theme-xs font-medium text-gray-500">會員名稱</p>
+            </th>
+            <th class="px-5 py-3 text-left sm:px-6">
+              <p class="text-theme-xs font-medium text-gray-500">違規原因</p>
+            </th>
+            <th class="px-5 py-3 text-left sm:px-6">
+              <p class="text-theme-xs font-medium text-gray-500">狀態</p>
+            </th>
+            <th class="px-5 py-3 text-left sm:px-6">
+              <p class="text-theme-xs font-medium text-gray-500">日期</p>
+            </th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+          <tr v-if="isLoading">
+            <td colspan="4" class="py-8 text-center text-gray-500">資料載入中...</td>
+          </tr>
+          <tr v-else-if="rows.length === 0">
+            <td colspan="4" class="py-8 text-center text-gray-500">目前沒有資料</td>
+          </tr>
+          <tr v-for="row in rows" :key="row.violationId" class="border-t border-gray-100">
+            <td class="px-5 py-4 sm:px-6">
+              <p class="text-theme-sm text-gray-500">{{ row.userName }}</p>
+            </td>
+            <td class="px-5 py-4 sm:px-6">
+              <p class="text-theme-sm text-gray-500">{{ row.reason }}</p>
+            </td>
+            <td class="px-5 py-4 sm:px-6">
+              <p class="text-theme-sm text-gray-500">
+                <BaseTag :variant="statusVariant(row.status)" size="sm">{{ row.status }}</BaseTag>
+              </p>
+            </td>
+            <td class="px-5 py-4 sm:px-6">
+              <p class="text-theme-sm text-gray-500">{{ formatDate(row.createAt) }}</p>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</template>
