@@ -14,9 +14,9 @@ const violations = createCommunityViolations()
 const permissions = createCommunityPermissions()
 
 export const communityHandlers = [
-  // ---- 貼文管理 ----
+  // ---- 貼文管理（後端以 PATCH 做軟刪除）----
   http.get('/api/Article', () => ok(articles)),
-  http.delete('/api/Article/:id', ({ params }) => {
+  http.patch('/api/Article/:id', ({ params }) => {
     if (!articles.some((a) => String(a.articleId) === params.id)) return fail('找不到貼文', 404)
     articles = articles.filter((a) => String(a.articleId) !== params.id)
     return ok(null, '已刪除')

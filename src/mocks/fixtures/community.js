@@ -9,7 +9,7 @@ export const createArticles = () =>
     createAt: daysAgo(i * 2),
     categoryName: pick(['飼養心得', '領養故事', '醫療保健'], i),
     status: i % 3,
-    image: '',
+    mainImageUrl: '',
   }))
 
 // 社群成員基本資料

@@ -104,7 +104,7 @@ const handleDelete = async (article) => {
   })
   if (!ok) return
   try {
-    await request.delete(`/Article/${getArticleId(article)}`)
+    await request.patch(`/Article/${getArticleId(article)}`)
     articles.value = articles.value.filter((a) => getArticleId(a) !== getArticleId(article))
     if (currentPage.value > totalPages.value) currentPage.value = totalPages.value
     notify.success('已刪除貼文')
@@ -176,8 +176,8 @@ onMounted(fetchArticles)
                 <div
                   class="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-gray-100 text-lg">
                   <img
-                    v-if="article.image"
-                    :src="article.image"
+                    v-if="article.mainImageUrl"
+                    :src="article.mainImageUrl"
                     :alt="article.title"
                     class="h-full w-full object-cover" />
                   <span v-else>🍕</span>
