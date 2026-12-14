@@ -3,6 +3,7 @@ import { ref, reactive, onMounted } from 'vue'
 import { MessageCircle, Send, X, Bot } from 'lucide-vue-next'
 import request from '@/api/axios'
 import { notify, notifyError } from '@/composables/useNotify'
+import { formatDate, rowNumber } from '@/composables/useFormatDate'
 import Modal from '@/components/base/ui/Modal.vue'
 import BaseButton from '@/components/base/ui/BaseButton.vue'
 import BaseTag from '@/components/base/ui/BaseTag.vue'
@@ -99,16 +100,6 @@ const submitReply = async () => {
 }
 
 // 格式化日期時間的輔助函式
-const formatDate = (dateStr) => {
-  if (!dateStr) return '-'
-  const d = new Date(dateStr)
-  const year = d.getFullYear()
-  const month = String(d.getMonth() + 1).padStart(2, '0')
-  const day = String(d.getDate()).padStart(2, '0')
-  const hours = String(d.getHours()).padStart(2, '0')
-  const minutes = String(d.getMinutes()).padStart(2, '0')
-  return `${year}-${month}-${day} ${hours}:${minutes}`
-}
 </script>
 
 <template>
@@ -142,7 +133,7 @@ const formatDate = (dateStr) => {
               :key="item.messageId"
               class="text-center transition-colors hover:bg-gray-200">
               <td class="px-3 py-4 text-center font-medium text-gray-700">
-                {{ (currentPage - 1) * 10 + index + 1 }}
+                {{ rowNumber(currentPage, index) }}
               </td>
               <td class="px-6 py-4">{{ item.createAt }}</td>
               <td class="px-6 py-4 font-medium text-gray-800">{{ item.userName }}</td>

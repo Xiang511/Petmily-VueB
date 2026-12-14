@@ -3,6 +3,7 @@ import { ref, reactive, onMounted } from 'vue'
 import { Mail, Plus, Edit, Trash2, X } from 'lucide-vue-next'
 import request from '@/api/axios'
 import { notify, notifyError } from '@/composables/useNotify'
+import { formatDate, rowNumber } from '@/composables/useFormatDate'
 import Modal from '@/components/base/ui/Modal.vue'
 import BaseButton from '@/components/base/ui/BaseButton.vue'
 import BaseTag from '@/components/base/ui/BaseTag.vue'
@@ -32,17 +33,6 @@ const loadNewsletterData = async (page = 1) => {
 onMounted(() => {
   loadNewsletterData(1)
 })
-
-const formatDate = (dateStr) => {
-  if (!dateStr || dateStr.startsWith('0001')) return '-'
-  const d = new Date(dateStr)
-  const year = d.getFullYear()
-  const month = String(d.getMonth() + 1).padStart(2, '0')
-  const day = String(d.getDate()).padStart(2, '0')
-  const hours = String(d.getHours()).padStart(2, '0')
-  const minutes = String(d.getMinutes()).padStart(2, '0')
-  return `${year}-${month}-${day} ${hours}:${minutes}`
-}
 
 const statusVariantMap = {
   已發送: 'success',
@@ -248,7 +238,7 @@ const changePage = (newPage) => {
               :key="item.newsLetterId || item.newsletterId"
               class="text-center text-base transition-colors hover:bg-gray-200">
               <td class="px-3 py-4 text-center font-medium text-gray-700">
-                {{ (currentPage - 1) * 10 + index + 1 }}
+                {{ rowNumber(currentPage, index) }}
               </td>
 
               <td class="px-6 py-4 text-center text-gray-700">

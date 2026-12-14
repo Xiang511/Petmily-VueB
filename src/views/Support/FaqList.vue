@@ -3,6 +3,7 @@ import { ref, reactive, onMounted } from 'vue'
 import { Plus, Edit, Trash2, X, HelpCircle } from 'lucide-vue-next'
 import request from '@/api/axios'
 import { notify, notifyError } from '@/composables/useNotify'
+import { formatDate, rowNumber } from '@/composables/useFormatDate'
 import Modal from '@/components/base/ui/Modal.vue'
 import BaseButton from '@/components/base/ui/BaseButton.vue'
 import BaseTag from '@/components/base/ui/BaseTag.vue'
@@ -163,19 +164,6 @@ const openDeleteModal = async (id) => {
     notifyError(error, '刪除失敗，請檢查 API 設定')
   }
 }
-
-const formatDate = (dateStr) => {
-  if (!dateStr || dateStr.startsWith('0001')) return '-'
-
-  const d = new Date(dateStr)
-  const year = d.getFullYear()
-  const month = String(d.getMonth() + 1).padStart(2, '0')
-  const day = String(d.getDate()).padStart(2, '0')
-  const hours = String(d.getHours()).padStart(2, '0')
-  const minutes = String(d.getMinutes()).padStart(2, '0')
-
-  return `${year}-${month}-${day} ${hours}:${minutes}`
-}
 </script>
 
 <template>
@@ -214,7 +202,7 @@ const formatDate = (dateStr) => {
               v-for="(item, index) in faqData"
               :key="item.faqId"
               class="border-b border-gray-100 transition hover:bg-gray-200">
-              <td class="px-4 py-3 text-center">{{ (currentPage - 1) * 10 + index + 1 }}</td>
+              <td class="px-4 py-3 text-center">{{ rowNumber(currentPage, index) }}</td>
               <td class="px-4 py-3 text-center">{{ item.questionType }}</td>
               <td class="max-w-64 truncate px-4 py-3 text-center" :title="item.question">
                 {{ item.question }}
