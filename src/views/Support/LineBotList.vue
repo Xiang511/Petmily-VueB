@@ -19,15 +19,14 @@ const loadLineMessages = async (page = 1) => {
     const response = await request.get('/LineBot', { params: { page } })
     const result = response.data
 
-    lineMessages.value =
-      result.items.map((item) => ({
-        messageId: item.id,
-        userName: `會員 ${item.userId}`,
-        userId: item.userId,
-        message: item.chatContent,
-        createAt: formatDate(item.chatDate),
-        status: item.status || '未回覆',
-      })) || []
+    lineMessages.value = (result.items || []).map((item) => ({
+      messageId: item.id,
+      userName: `會員 ${item.userId}`,
+      userId: item.userId,
+      message: item.chatContent,
+      createAt: formatDate(item.chatDate),
+      status: item.status || '未回覆',
+    }))
 
     totalPages.value = result.totalPages || 1
     currentPage.value = page
