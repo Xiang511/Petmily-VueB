@@ -206,6 +206,8 @@ const currentPage = ref(1)
 // 開關Modal的函式
 const openEditModal = (player) => {
   editingPlayer.value = JSON.parse(JSON.stringify(player))
+  // 後端 CurrentPoint 為 int?，可能是 null；補成 0 才不會被點數驗證擋住儲存
+  editingPlayer.value.currentPoint ??= 0
   isModalOpen.value = true
 }
 
