@@ -205,8 +205,8 @@ onMounted(fetchArticles)
 
             <!-- 狀態 -->
             <td class="px-5 py-4 sm:px-6">
-              <BaseTag :variant="GetStatusVariant(article.status)" size="sm">
-                {{ GetStatusLabel(article.status) }}
+              <BaseTag :variant="getStatusVariant(article.status)" size="sm">
+                {{ getStatusLabel(article.status) }}
               </BaseTag>
             </td>
 
