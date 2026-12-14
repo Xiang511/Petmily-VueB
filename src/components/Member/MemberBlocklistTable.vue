@@ -50,8 +50,12 @@ const {
 // 轉成台灣時間顯示：YYYY-MM-DD HH:mm:ss
 function formatDateTime(value) {
   if (!value) return ''
-  const d = new Date(value)
-  if (Number.isNaN(d.getTime())) return String(value)
+  // ASP.NET 的 DateTime 可能不帶時區（如 2026-01-01T00:00:00），瀏覽器會當成本地時間解析；
+  // 沒有 Z 或 +08:00 這類時區標記時，視為 UTC 補上 Z，避免顯示時間偏移
+  const text = String(value)
+  const hasZone = /([zZ]|[+-]\d{2}:?\d{2})$/.test(text)
+  const d = new Date(typeof value === 'string' && !hasZone ? `${text}Z` : value)
+  if (Number.isNaN(d.getTime())) return text
   const parts = new Intl.DateTimeFormat('sv-SE', {
     timeZone: 'Asia/Taipei',
     year: 'numeric', month: '2-digit', day: '2-digit',
