@@ -1,7 +1,7 @@
 <script setup>
 import BaseButton from '@/components/base/ui/BaseButton.vue'
-import { ref, computed, onMounted, watch } from 'vue'
-import { useRouter, useRoute } from 'vue-router'
+import { ref, computed, onMounted } from 'vue'
+import { useRouter, useRoute, onBeforeRouteUpdate } from 'vue-router'
 import request from '@/api/axios'
 import PageBreadcrumb from '@/components/Pet/PageBreadcrumb.vue'
 import { notify, notifyError } from '@/composables/useNotify'
@@ -42,9 +42,9 @@ const formatDateForInput = (dateString) => {
 }
 
 // 3. 取得原始領養紀錄資料
-const fetchAdoptionData = async () => {
+const fetchAdoptionData = async (id = adoptionId.value) => {
   try {
-    const response = await request.get(`/AdoptionRecord/${adoptionId.value}`)
+    const response = await request.get(`/AdoptionRecord/${id}`)
     const data = response.data
 
     if (data) {
@@ -92,7 +92,10 @@ const goBack = () => {
 
 // 初始載入
 onMounted(fetchAdoptionData)
-watch(adoptionId, (id) => id && fetchAdoptionData())
+// 同一元件內切換不同筆資料時，在路由更新前以新 id 重新讀取
+onBeforeRouteUpdate((to) => {
+  if (to.params.id !== adoptionId.value) fetchAdoptionData(to.params.id)
+})
 </script>
 
 <template>

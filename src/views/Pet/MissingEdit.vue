@@ -1,7 +1,7 @@
 <script setup>
 import BaseButton from '@/components/base/ui/BaseButton.vue'
-import { ref, computed, onMounted, watch } from 'vue'
-import { useRouter, useRoute } from 'vue-router'
+import { ref, computed, onMounted } from 'vue'
+import { useRouter, useRoute, onBeforeRouteUpdate } from 'vue-router'
 import request from '@/api/axios'
 import PageBreadcrumb from '@/components/Pet/PageBreadcrumb.vue'
 import { notify, notifyError } from '@/composables/useNotify'
@@ -44,9 +44,9 @@ const formatDateForInput = (dateString) => {
 }
 
 // 3. 取得原始走失資料
-const fetchReportData = async () => {
+const fetchReportData = async (id = reportId.value) => {
   try {
-    const response = await request.get(`/MissingReports/${reportId.value}`)
+    const response = await request.get(`/MissingReports/${id}`)
     const data = response.data
 
     if (data) {
@@ -93,7 +93,10 @@ const goBack = () => {
 }
 
 onMounted(fetchReportData)
-watch(reportId, (id) => id && fetchReportData())
+// 同一元件內切換不同筆資料時，在路由更新前以新 id 重新讀取
+onBeforeRouteUpdate((to) => {
+  if (to.params.id !== reportId.value) fetchReportData(to.params.id)
+})
 </script>
 
 <template>

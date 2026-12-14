@@ -1,7 +1,7 @@
 <script setup>
 import BaseButton from '@/components/base/ui/BaseButton.vue'
-import { ref, computed, onMounted, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { ref, computed, onMounted } from 'vue'
+import { useRoute, useRouter, onBeforeRouteUpdate } from 'vue-router'
 import request from '@/api/axios'
 import PageBreadcrumb from '@/components/Pet/PageBreadcrumb.vue'
 import { notify, notifyError } from '@/composables/useNotify'
@@ -22,9 +22,9 @@ const breadcrumbItems = ref([
 ])
 
 // 取得詳情資料
-const fetchDetails = async () => {
+const fetchDetails = async (id = passportId.value) => {
   try {
-    const response = await request.get(`/PassPort/${passportId.value}/detail`)
+    const response = await request.get(`/PassPort/${id}/detail`)
     if (response.data) {
       detail.value = response.data
     } else {
@@ -56,7 +56,10 @@ const goBack = () => router.push({ name: 'admin-passportlist' })
 const goToEdit = () => router.push({ name: 'admin-passportedit', params: { id: passportId.value } })
 
 onMounted(fetchDetails)
-watch(passportId, (id) => id && fetchDetails())
+// 同一元件內切換不同筆資料時，在路由更新前以新 id 重新讀取
+onBeforeRouteUpdate((to) => {
+  if (to.params.id !== passportId.value) fetchDetails(to.params.id)
+})
 </script>
 
 <template>
