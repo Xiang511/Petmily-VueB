@@ -47,23 +47,38 @@ const {
   sortBy,
 } = useDataTable(blockList, search, sortColumn, sortDirection, currentPage, perPage)
 
+// 轉成台灣時間顯示：YYYY-MM-DD HH:mm:ss
+function formatDateTime(value) {
+  if (!value) return ''
+  const d = new Date(value)
+  if (Number.isNaN(d.getTime())) return String(value)
+  const parts = new Intl.DateTimeFormat('sv-SE', {
+    timeZone: 'Asia/Taipei',
+    year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', second: '2-digit',
+    hour12: false,
+  }).format(d)
+  return parts
+}
+
 async function GetAllBlocklistInfo() {
   isLoading.value = true
   try {
     const { data } = await request.get('/Permissions/block/users')
     const UserInfo = data
+    blockList.splice(0, blockList.length)
     UserInfo.forEach((i) => {
       blockList.push({
         userId: i.userId,
         name: i.name,
         note: i.note,
-        updatedAt: i.updatedAt.slice(0, 10) + ' ' + i.updatedAt.slice(11, 19),
+        updatedAt: formatDateTime(i.updatedAt),
         status: i.status,
       })
     })
-    // console.table(blockList[0].note)
   } catch (error) {
     console.error(error)
+    notifyError(error, '載入封鎖名單失敗，請稍後再試')
   } finally {
     isLoading.value = false
   }
@@ -83,7 +98,7 @@ function openAddBlockModal() {
 }
 
 async function addBlockUser() {
-  if (!newBlockUser.userId.trim()) {
+  if (!String(newBlockUser.userId ?? '').trim()) {
     notify.warning('請輸入 User ID')
     return
   }
@@ -96,7 +111,6 @@ async function addBlockUser() {
     await request.patch(`/Permissions/block/users/${newBlockUser.userId}`, data)
 
     // 重新載入列表
-    blockList.length = 0
     await GetAllBlocklistInfo()
 
     notify.success('新增成功')
@@ -117,11 +131,6 @@ async function saveProfile() {
     await request.patch(`/Permissions/block/users/${id}`, data)
     // 重新載入列表
     await GetAllBlocklistInfo()
-    // 從列表中移除該用戶
-    // const index = blockList.findIndex((u) => u.userId === id)
-    // if (index !== -1) {
-    //   blockList.splice(index, 1)
-    // }
     notify.success('更新成功')
     isProfileInfoModal.value = false
   } catch (error) {
