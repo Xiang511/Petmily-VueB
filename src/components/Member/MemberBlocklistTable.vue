@@ -21,9 +21,9 @@ const isAddBlockModal = ref(false)
 const isLoading = ref(true)
 
 const selectedUser = reactive({
-  userId: 'string',
-  name: 'string',
-  note: 'string',
+  userId: null,
+  name: '',
+  note: '',
   updatedAt: null,
   status: false,
 })
@@ -116,7 +116,6 @@ async function saveProfile() {
     }
     await request.patch(`/Permissions/block/users/${id}`, data)
     // 重新載入列表
-    blockList.length = 0
     await GetAllBlocklistInfo()
     // 從列表中移除該用戶
     // const index = blockList.findIndex((u) => u.userId === id)
