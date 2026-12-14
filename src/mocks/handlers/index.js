@@ -1,4 +1,5 @@
 import { authHandlers } from './auth'
+import { communityHandlers } from './community'
 import { gameHandlers } from './game'
 import { memberHandlers } from './member'
 import { petHandlers } from './pet'
@@ -12,5 +13,6 @@ export const handlers = [
   ...memberHandlers,
   ...gameHandlers,
   ...petHandlers,
+  ...communityHandlers,
   ...supportHandlers,
 ]
