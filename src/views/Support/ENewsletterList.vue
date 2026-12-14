@@ -138,12 +138,11 @@ const openEditModal = (item) => {
   currentEditNewsletter.summary = item.summary || ''
   currentEditNewsletter.content = item.content
   currentEditNewsletter.image = item.image || ''
-  currentEditNewsletter.image = item.image || ''
   currentEditNewsletter.category = item.category || '活動公告'
   currentEditNewsletter.status = item.status || '待發佈'
   currentEditNewsletter.note = item.note || ''
+  currentEditNewsletter.userId = item.userId ?? 1
   showEditModal.value = true
-  newNewsletter.userId = 1
 }
 
 const submitEdit = async () => {
@@ -169,7 +168,7 @@ const submitEdit = async () => {
       category: currentEditNewsletter.category,
       status: currentEditNewsletter.status,
       note: currentEditNewsletter.note,
-      userId: 1,
+      userId: currentEditNewsletter.userId,
     })
     showEditModal.value = false
     loadNewsletterData(currentPage.value)
