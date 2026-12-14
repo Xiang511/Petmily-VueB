@@ -9,6 +9,9 @@ import BaseButton from '@/components/base/ui/BaseButton.vue'
 import BaseTag from '@/components/base/ui/BaseTag.vue'
 import { confirm } from '@/composables/useConfirm'
 
+// 後端 DTO 序列化後欄位為 faqid，mock 則同時提供 faqId，兩者都相容
+const getFaqId = (item) => item.faqId ?? item.faqid
+
 const faqData = ref([])
 const currentPage = ref(1)
 const totalPages = ref(1)
@@ -108,7 +111,7 @@ const currentEditFaq = reactive({
 })
 
 const openEditModal = (item) => {
-  currentEditFaq.faqId = item.faqId
+  currentEditFaq.faqId = getFaqId(item)
   currentEditFaq.questionType = item.questionType
   currentEditFaq.question = item.question
   currentEditFaq.answer = item.answer || ''
@@ -200,7 +203,7 @@ const openDeleteModal = async (id) => {
             </tr>
             <tr
               v-for="(item, index) in faqData"
-              :key="item.faqId"
+              :key="getFaqId(item)"
               class="border-b border-gray-100 transition hover:bg-gray-200">
               <td class="px-4 py-3 text-center">{{ rowNumber(currentPage, index) }}</td>
               <td class="px-4 py-3 text-center">{{ item.questionType }}</td>
@@ -223,7 +226,7 @@ const openDeleteModal = async (id) => {
                   <BaseButton
                     variant="danger"
                     icon
-                    @click="openDeleteModal(item.faqId)"
+                    @click="openDeleteModal(getFaqId(item))"
                     title="刪除">
                     <Trash2 class="h-5 w-5" />
                   </BaseButton>
