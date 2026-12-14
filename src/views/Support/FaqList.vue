@@ -11,8 +11,10 @@ import { confirm } from '@/composables/useConfirm'
 const faqData = ref([])
 const currentPage = ref(1)
 const totalPages = ref(1)
+const isLoading = ref(false)
 
 const loadFaqData = async (page = 1) => {
+  isLoading.value = true
   try {
     const response = await request.get('/Support/Faq', { params: { page, pageSize: 10 } })
     const result = response.data
@@ -21,6 +23,8 @@ const loadFaqData = async (page = 1) => {
     totalPages.value = result.totalPages
   } catch (error) {
     console.error('無法連線到API:', error)
+  } finally {
+    isLoading.value = false
   }
 }
 
@@ -200,6 +204,12 @@ const formatDate = (dateStr) => {
             </tr>
           </thead>
           <tbody>
+            <tr v-if="isLoading">
+              <td colspan="6" class="py-8 text-center text-gray-500">資料載入中...</td>
+            </tr>
+            <tr v-else-if="faqData.length === 0">
+              <td colspan="6" class="py-8 text-center text-gray-500">目前沒有常見問題資料</td>
+            </tr>
             <tr
               v-for="(item, index) in faqData"
               :key="item.faqId"
