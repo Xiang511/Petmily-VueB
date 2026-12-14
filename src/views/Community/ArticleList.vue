@@ -3,6 +3,7 @@ import { ref, computed, watch, onMounted } from 'vue'
 import request from '@/api/axios'
 import { notify, notifyError } from '@/composables/useNotify'
 import { confirm } from '@/composables/useConfirm'
+import { EditIcon, Trash2 } from 'lucide-vue-next'
 import BaseButton from '@/components/base/ui/BaseButton.vue'
 import BaseTag from '@/components/base/ui/BaseTag.vue'
 
@@ -220,15 +221,11 @@ onMounted(fetchArticles)
             <!-- 功能 -->
             <td class="px-5 py-4 sm:px-6">
               <div class="flex items-center gap-2">
-                <BaseButton variant="info" size="sm" class="whitespace-nowrap" @click="handleEdit">
-                  編輯
+                <BaseButton variant="info" icon title="編輯" @click="handleEdit">
+                  <EditIcon class="h-5 w-5" />
                 </BaseButton>
-                <BaseButton
-                  variant="danger"
-                  size="sm"
-                  class="whitespace-nowrap"
-                  @click="handleDelete(article)">
-                  刪除
+                <BaseButton variant="danger" icon title="刪除" @click="handleDelete(article)">
+                  <Trash2 class="h-5 w-5" />
                 </BaseButton>
               </div>
             </td>
