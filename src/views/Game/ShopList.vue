@@ -38,6 +38,7 @@ const fetchSkins = async () => {
     skins.value = response.data || []
   } catch (error) {
     console.error('抓取失敗:', error)
+    notifyError(error, '造型載入失敗：' + error.message)
   } finally {
     isLoading.value = false
   }
@@ -74,6 +75,16 @@ const openModal = (item = null) => {
 }
 
 const saveSkin = async () => {
+  const skin = newSkin.value
+  if (!skin.SkinName?.trim()) {
+    notify.warning('請輸入造型名稱')
+    return
+  }
+  if (typeof skin.Price !== 'number' || !Number.isFinite(skin.Price) || skin.Price < 0) {
+    notify.warning('價格必須是大於或等於 0 的數字')
+    return
+  }
+
   isSubmitting.value = true
   try {
     const payload = {
@@ -96,6 +107,8 @@ const saveSkin = async () => {
     fetchSkins()
   } catch (error) {
     console.error('儲存失敗:', error)
+    // 網路中斷、逾時由攔截器統一提示，其餘（含業務失敗）在這裡提示
+    notifyError(error, '儲存失敗：' + error.message)
   } finally {
     isSubmitting.value = false
   }
@@ -120,7 +133,7 @@ const deleteSkin = async (id) => {
     console.error('刪除失敗:', error)
 
     // 網路中斷、逾時由攔截器統一提示，這裡只處理伺服器有回應的錯誤
-    if (error.response) notifyError(error, '刪除失敗：' + error.message)
+    notifyError(error, '刪除失敗：' + error.message)
   }
 }
 

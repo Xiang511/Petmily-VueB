@@ -24,6 +24,12 @@ const editingPlayer = ref({
 
 // 儲存變更的函式
 const saveChanges = async () => {
+  const point = editingPlayer.value.currentPoint
+  if (typeof point !== 'number' || !Number.isFinite(point) || point < 0) {
+    notify.warning('現有點數必須是大於或等於 0 的數字')
+    return
+  }
+
   isSubmitting.value = true
   try {
     // 取得當前被勾選的造型 (Enable 為 true 的那一個)
@@ -43,7 +49,7 @@ const saveChanges = async () => {
     await request.put(`/Player/${payload.PlayerId}`, payload)
     notify.success('更新成功')
     closeModal()
-    await fetchPlayers()
+    await refreshPlayers()
   } catch (error) {
     console.error('API 呼叫失敗:', error.message)
     notifyError(error, '更新失敗：' + (error.message || '儲存發生錯誤'))
@@ -84,6 +90,7 @@ const fetchPlayers = async () => {
     players.value = Array.isArray(page) ? page : page?.data || []
   } catch (error) {
     console.error('抓取玩家資料失敗:', error)
+    notifyError(error, '玩家資料載入失敗：' + error.message)
   } finally {
     isLoading.value = false
   }
@@ -105,7 +112,7 @@ const deletePlayer = async (playerId, userName) => {
     // 業務失敗會被攔截器轉成 reject，走到這裡即代表成功
     await request.delete(`/Player/${playerId}`)
     notify.success(`玩家 ${displayName} 已成功刪除`)
-    await fetchPlayers()
+    await refreshPlayers()
   } catch (error) {
     console.error('刪除玩家失敗:', error)
     notifyError(error, '刪除失敗：' + (error.message || '伺服器錯誤，無法刪除玩家'))
@@ -118,6 +125,10 @@ onMounted(() => {
 
 // 新增一個變數紀錄搜尋關鍵字
 const searchKeyword = ref('')
+
+// 重新載入列表：搜尋中就沿用目前的關鍵字，避免編輯、刪除後跳回全部玩家
+const refreshPlayers = () =>
+  searchKeyword.value.trim() ? searchPlayers(searchKeyword.value) : fetchPlayers()
 
 const searchPlayers = async (keyword) => {
   searchKeyword.value = keyword
@@ -196,6 +207,8 @@ const currentPage = ref(1)
 // 開關Modal的函式
 const openEditModal = (player) => {
   editingPlayer.value = JSON.parse(JSON.stringify(player))
+  // 後端 CurrentPoint 為 int?，可能是 null；補成 0 才不會被點數驗證擋住儲存
+  editingPlayer.value.currentPoint ??= 0
   isModalOpen.value = true
 }
 
