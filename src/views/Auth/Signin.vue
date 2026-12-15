@@ -7,12 +7,14 @@ import router from '@/router'
 import { useAuthStore } from '@/stores/auth'
 import { googleTokenLogin } from 'vue3-google-login'
 import Swal from 'sweetalert2'
+import { Eye, EyeOff } from 'lucide-vue-next'
 
 // 表單欄位
 const email = ref('')
 const password = ref('')
 const verificationCode = ref('')
 const showPassword = ref(false)
+const showCode = ref(false)
 
 // 驗證流程狀態
 const isPasswordVerified = ref(false) // 密碼是否已驗證通過
@@ -394,13 +396,24 @@ const handleGoogleLogin = async () => {
                           驗證碼
                           <span class="text-error-500">*</span>
                         </label>
-                        <input
-                          v-model="verificationCode"
-                          type="text"
-                          id="verificationCode"
-                          placeholder="請輸入 6 位數驗證碼"
-                          maxlength="6"
-                          class="focus:border-brand-success-500 focus:ring-brand-900/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30" />
+                        <div class="relative">
+                          <input
+                            v-model="verificationCode"
+                            :type="showCode ? 'text' : 'password'"
+                            id="verificationCode"
+                            autocomplete="one-time-code"
+                            placeholder="請輸入 6 位數驗證碼"
+                            maxlength="6"
+                            class="focus:border-brand-success-500 focus:ring-brand-900/10 dark:focus:border-brand-800 h-11 w-full rounded-lg border border-gray-300 bg-transparent py-2.5 pr-11 pl-4 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30" />
+                          <button
+                            type="button"
+                            @click="showCode = !showCode"
+                            :aria-label="showCode ? '隱藏驗證碼' : '顯示驗證碼'"
+                            class="absolute top-1/2 right-4 z-30 -translate-y-1/2 text-gray-500 dark:text-gray-400">
+                            <EyeOff v-if="showCode" class="h-5 w-5" />
+                            <Eye v-else class="h-5 w-5" />
+                          </button>
+                        </div>
                       </div>
                       <!-- 重新獲取驗證碼按鈕 -->
                       <button
