@@ -3,6 +3,7 @@ import { ref, onMounted } from 'vue'
 import request from '@/api/axios'
 import Modal from '@/components/base/ui/Modal.vue'
 import BaseButton from '@/components/base/ui/BaseButton.vue'
+import CardHeader from '@/components/common/CardHeader.vue'
 import SearchBar from '@/components/Game/SearchBar.vue'
 import { EditIcon, Trash2, FileText } from 'lucide-vue-next'
 import { notify, notifyError } from '@/composables/useNotify'
@@ -204,14 +205,14 @@ const closeModal = () => {
 </script>
 
 <template>
-  <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-    <div class="flex items-center gap-6">
-      <h2 class="text-title-md text-gray-800 dark:text-white/90">玩家管理</h2>
-    </div>
-    <SearchBar @search="searchPlayers" />
+  <div class="mb-6">
+    <h2 class="text-xl font-semibold text-gray-800 dark:text-white/90">玩家管理</h2>
   </div>
   <div
     class="shadow-theme-xs rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03]">
+    <CardHeader title="玩家列表" :subtitle="`共 ${players.length} 筆資料`">
+      <SearchBar @search="searchPlayers" />
+    </CardHeader>
     <div class="max-w-full overflow-x-auto">
       <table class="w-full table-auto">
         <thead>
@@ -245,7 +246,7 @@ const closeModal = () => {
               最後遊玩時間
             </th>
             <th
-              class="text-theme-xl px-4 py-4 tracking-wider text-gray-500 uppercase dark:text-white/90">
+              class="text-theme-xl py-4 pr-0 pl-4 text-right tracking-wider text-gray-500 uppercase dark:text-white/90">
               動作
             </th>
           </tr>
@@ -288,8 +289,8 @@ const closeModal = () => {
               {{ formatDate(player.lastPlayedDate) }}
             </td>
 
-            <td class="px-4 py-4">
-              <div class="flex items-center justify-center gap-2">
+            <td class="py-4 pr-0 pl-4 text-right">
+              <div class="flex items-center justify-end gap-2">
                 <BaseButton icon @click="openEditModal(player)">
                   <EditIcon />
                 </BaseButton>

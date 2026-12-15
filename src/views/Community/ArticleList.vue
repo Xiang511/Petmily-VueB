@@ -2,6 +2,8 @@
 import { ref, onMounted } from 'vue'
 import request from '@/api/axios'
 import BaseButton from '@/components/base/ui/BaseButton.vue'
+import { EditIcon, Trash2 } from 'lucide-vue-next'
+import CardHeader from '@/components/common/CardHeader.vue'
 import BaseTag from '@/components/base/ui/BaseTag.vue'
 
 //存放文章的陣列
@@ -48,8 +50,15 @@ onMounted(() => {
 </script>
 
 <template>
+  <div class="mb-6">
+    <h2 class="text-xl font-semibold text-gray-800 dark:text-white/90">貼文管理</h2>
+  </div>
+
   <div
     class="overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
+    <div class="px-5 pt-5">
+      <CardHeader title="貼文列表" :subtitle="`共 ${Articles.length} 筆資料`" />
+    </div>
     <div class="custom-scrollbar max-w-full overflow-x-auto">
       <table class="min-w-full">
         <thead>
@@ -126,8 +135,12 @@ onMounted(() => {
             <!-- 功能 -->
             <td class="px-5 py-4 sm:px-6">
               <div class="flex items-center gap-2">
-                <BaseButton variant="info" size="sm" class="whitespace-nowrap">編輯</BaseButton>
-                <BaseButton variant="danger" size="sm" class="whitespace-nowrap">刪除</BaseButton>
+                <BaseButton variant="info" icon title="編輯">
+                  <EditIcon class="h-5 w-5" />
+                </BaseButton>
+                <BaseButton variant="danger" icon title="刪除">
+                  <Trash2 class="h-5 w-5" />
+                </BaseButton>
               </div>
             </td>
           </tr>

@@ -5,6 +5,7 @@ import request from '@/api/axios'
 import { notify, notifyError } from '@/composables/useNotify'
 import Modal from '@/components/base/ui/Modal.vue'
 import BaseButton from '@/components/base/ui/BaseButton.vue'
+import CardHeader from '@/components/common/CardHeader.vue'
 import BaseTag from '@/components/base/ui/BaseTag.vue'
 
 const lineMessages = ref([])
@@ -113,15 +114,18 @@ const formatDate = (dateStr) => {
 </script>
 
 <template>
-  <div class="relative p-6">
+  <div class="relative">
     <div class="mb-6 flex items-center justify-between">
-      <h2 class="flex items-center gap-2 text-2xl font-bold text-gray-800">
+      <h2 class="flex items-center gap-2 text-xl font-semibold text-gray-800 dark:text-white/90">
         <Bot class="h-6 w-6 text-[#06C755]" />
         LINE BOT 客服管理
       </h2>
     </div>
 
     <div class="rounded-sm border border-gray-200 bg-white shadow-sm">
+      <div class="px-5 pt-5">
+        <CardHeader title="LINE 訊息列表" subtitle="預設顯示10筆資料" />
+      </div>
       <div class="max-w-full overflow-x-auto">
         <table class="w-full table-auto">
           <thead>
@@ -131,7 +135,7 @@ const formatDate = (dateStr) => {
               <th class="px-4 py-4 font-bold text-gray-700">LINE 暱稱</th>
               <th class="max-w-64 px-4 py-4 font-bold text-gray-700">訊息內容</th>
               <th class="px-4 py-4 text-center font-bold text-gray-700">狀態</th>
-              <th class="w-32 px-4 py-4 text-center font-bold text-gray-700">操作</th>
+              <th class="w-32 py-4 pr-5 pl-4 text-right font-bold text-gray-700">操作</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-gray-200">
@@ -153,10 +157,9 @@ const formatDate = (dateStr) => {
                   {{ item.status }}
                 </BaseTag>
               </td>
-              <td class="px-6 py-4 text-center">
-                <BaseButton size="sm" @click="openReplyModal(item)" title="回覆">
-                  <MessageCircle class="h-4 w-4" />
-                  回覆
+              <td class="py-4 pr-5 pl-6 text-right">
+                <BaseButton icon @click="openReplyModal(item)" title="回覆">
+                  <MessageCircle class="h-5 w-5" />
                 </BaseButton>
               </td>
             </tr>

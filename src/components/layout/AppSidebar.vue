@@ -135,7 +135,7 @@ const endTransition = (el) => {
 <template>
   <aside
     :class="[
-      'fixed top-0 left-0 z-99999 mt-16 flex h-screen flex-col border-r border-gray-200 bg-white px-5 text-gray-900 transition-all duration-300 ease-in-out lg:mt-0 dark:border-gray-800 dark:bg-gray-900',
+      'fixed top-0 left-0 z-99999 mt-16 flex h-screen flex-col bg-brand-success-950 px-5 text-white transition-all duration-300 ease-in-out lg:mt-0 dark:border-r dark:border-gray-800 dark:bg-gray-900',
       {
         'lg:w-[290px]': isExpanded || isMobileOpen || isHovered,
         'lg:w-[90px]': !isExpanded && !isHovered,
@@ -146,12 +146,18 @@ const endTransition = (el) => {
     ]"
     @mouseenter="!isExpanded && (isHovered = true)"
     @mouseleave="isHovered = false">
-    <div :class="['flex py-8', !isExpanded && !isHovered ? 'lg:justify-center' : 'justify-start']">
-      <router-link to="/dashboard" class="flex items-center">
-        <Cat class="icon h-6 w-6" />
+    <div
+      :class="[
+        'border-brand-success-50/20 -mx-5 mb-6 flex h-[77px] shrink-0 items-center border-b px-5',
+        !isExpanded && !isHovered ? 'lg:justify-center' : 'justify-start',
+      ]">
+      <router-link to="/dashboard" class="flex items-center gap-3">
+        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/15">
+          <Cat class="h-5 w-5 text-white" />
+        </span>
         <span
           v-if="isExpanded || isHovered || isMobileOpen"
-          class="text-brand-success-950 ml-2 inline-block align-middle text-2xl font-bold">
+          class="inline-block text-xl font-bold text-white">
           Petmily
         </span>
       </router-link>
@@ -162,7 +168,7 @@ const endTransition = (el) => {
           <div v-for="(menuGroup, groupIndex) in menuGroups" :key="groupIndex">
             <h2
               :class="[
-                'mb-4 flex text-xs leading-[20px] text-gray-400 uppercase',
+                'text-brand-success-100 mb-4 flex text-xs leading-[20px]',
                 !isExpanded && !isHovered ? 'lg:justify-center' : 'justify-start',
               ]">
               <template v-if="isExpanded || isHovered || isMobileOpen">
@@ -199,7 +205,7 @@ const endTransition = (el) => {
                     :class="[
                       'ml-auto h-5 w-5 transition-transform duration-200',
                       {
-                        'text-brand-500 rotate-180': isSubmenuOpen(groupIndex, index),
+                        'rotate-180 text-white': isSubmenuOpen(groupIndex, index),
                       },
                     ]" />
                 </button>
@@ -282,9 +288,3 @@ const endTransition = (el) => {
     </div>
   </aside>
 </template>
-<style scoped>
-.icon {
-  filter: brightness(0) invert(33%) sepia(8%) saturate(1476%) hue-rotate(76deg) brightness(97%)
-    contrast(85%);
-}
-</style>

@@ -5,6 +5,7 @@ import request from '@/api/axios'
 import { notify, notifyError } from '@/composables/useNotify'
 import Modal from '@/components/base/ui/Modal.vue'
 import BaseButton from '@/components/base/ui/BaseButton.vue'
+import CardHeader from '@/components/common/CardHeader.vue'
 import BaseTag from '@/components/base/ui/BaseTag.vue'
 import { confirm } from '@/composables/useConfirm'
 
@@ -211,18 +212,22 @@ const changePage = (newPage) => {
 </script>
 
 <template>
-  <div class="relative p-6">
+  <div class="relative">
     <div class="mb-6 flex items-center justify-between">
-      <h2 class="flex items-center gap-2 text-2xl font-bold text-gray-800">
+      <h2 class="flex items-center gap-2 text-xl font-semibold text-gray-800 dark:text-white/90">
         <Mail class="text-brand-info-500 h-6 w-6" />
         電子報管理
       </h2>
-      <BaseButton icon @click="openCreateModal" title="新增電子報">
-        <Plus class="h-5 w-5" />
-      </BaseButton>
     </div>
 
     <div class="rounded-sm border border-gray-200 bg-white shadow-sm">
+      <div class="px-5 pt-5">
+        <CardHeader title="電子報列表" subtitle="預設顯示10筆資料">
+          <BaseButton icon class="h-11 w-11" @click="openCreateModal" title="新增電子報">
+            <Plus class="h-5 w-5" />
+          </BaseButton>
+        </CardHeader>
+      </div>
       <div class="max-w-full overflow-x-auto">
         <table class="w-full table-auto">
           <thead>
@@ -233,7 +238,7 @@ const changePage = (newPage) => {
               <th class="px-4 py-4 font-bold text-gray-700">電子報標題</th>
               <th class="px-4 py-4 font-bold text-gray-700">內容</th>
               <th class="px-4 py-4 text-center font-bold text-gray-700">狀態</th>
-              <th class="w-32 px-4 py-4 text-center font-bold text-gray-700">操作</th>
+              <th class="w-32 py-4 pr-5 pl-4 text-right font-bold text-gray-700">操作</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-gray-200 text-center">
@@ -282,23 +287,17 @@ const changePage = (newPage) => {
                 </BaseTag>
               </td>
 
-              <td class="px-6 py-4 text-center">
-                <div class="flex items-center justify-center gap-2">
-                  <BaseButton
-                    variant="info"
-                    icon
-                    size="sm"
-                    @click="openEditModal(item)"
-                    title="編輯">
-                    <Edit class="h-4 w-4" />
+              <td class="py-4 pr-5 pl-6 text-right">
+                <div class="flex items-center justify-end gap-2">
+                  <BaseButton variant="info" icon @click="openEditModal(item)" title="編輯">
+                    <Edit class="h-5 w-5" />
                   </BaseButton>
                   <BaseButton
                     variant="danger"
                     icon
-                    size="sm"
                     @click="openDeleteModal(item.newsLetterId || item.newsletterId)"
                     title="刪除">
-                    <Trash2 class="h-4 w-4" />
+                    <Trash2 class="h-5 w-5" />
                   </BaseButton>
                 </div>
               </td>

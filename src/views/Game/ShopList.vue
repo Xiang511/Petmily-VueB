@@ -3,7 +3,8 @@ import { ref, onMounted } from 'vue'
 import request from '@/api/axios'
 import Modal from '@/components/base/ui/Modal.vue'
 import BaseButton from '@/components/base/ui/BaseButton.vue'
-import { EditIcon, Trash2 } from 'lucide-vue-next'
+import CardHeader from '@/components/common/CardHeader.vue'
+import { EditIcon, Trash2, Plus } from 'lucide-vue-next'
 import { notify, notifyError } from '@/composables/useNotify'
 import { confirm } from '@/composables/useConfirm'
 
@@ -140,13 +141,17 @@ const handleFileUpload = (event) => {
 </script>
 
 <template>
-  <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-    <h2 class="text-title-md text-gray-800 dark:text-white/90">商店管理</h2>
-    <BaseButton @click="openModal()">新增造型</BaseButton>
+  <div class="mb-6">
+    <h2 class="text-xl font-semibold text-gray-800 dark:text-white/90">商店管理</h2>
   </div>
 
   <div
-    class="rounded-2xl border border-gray-200 bg-white px-5 py-7 dark:border-gray-800 dark:bg-white/[0.03]">
+    class="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03]">
+    <CardHeader title="造型列表" :subtitle="`共 ${skins.length} 筆資料`">
+      <BaseButton icon class="h-11 w-11" @click="openModal()" title="新增造型">
+        <Plus class="h-5 w-5" />
+      </BaseButton>
+    </CardHeader>
     <div class="max-w-full overflow-x-auto">
       <table class="w-full table-fixed border-collapse text-center">
         <thead>
@@ -176,7 +181,7 @@ const handleFileUpload = (event) => {
               是否上架
             </th>
             <th
-              class="text-theme-xl w-[20%] px-4 py-4 tracking-wider text-gray-500 uppercase dark:text-white/90">
+              class="text-theme-xl w-[20%] py-4 pr-0 pl-4 text-right tracking-wider text-gray-500 uppercase dark:text-white/90">
               動作
             </th>
           </tr>
@@ -226,8 +231,8 @@ const handleFileUpload = (event) => {
                 {{ item.isAvailable ? '是' : '否' }}
               </span>
             </td>
-            <td class="px-4 py-4">
-              <div class="flex items-center justify-center gap-2">
+            <td class="py-4 pr-0 pl-4 text-right">
+              <div class="flex items-center justify-end gap-2">
                 <BaseButton icon @click="openModal(item)">
                   <EditIcon />
                 </BaseButton>

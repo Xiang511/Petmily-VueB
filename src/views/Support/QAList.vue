@@ -6,6 +6,7 @@ import request from '@/api/axios'
 import { notify, notifyError } from '@/composables/useNotify'
 import Modal from '@/components/base/ui/Modal.vue'
 import BaseButton from '@/components/base/ui/BaseButton.vue'
+import CardHeader from '@/components/common/CardHeader.vue'
 import BaseTag from '@/components/base/ui/BaseTag.vue'
 
 const qaData = ref([])
@@ -199,7 +200,7 @@ const renderStatusChart = (statsObj) => {
 </script>
 
 <template>
-  <div class="container mx-auto mt-6">
+  <div>
     <div class="mb-8 rounded-xl border border-gray-100 bg-white p-8 shadow-sm">
       <h3 class="mb-8 flex items-center gap-2 text-xl font-bold text-gray-800">客服數據中心</h3>
 
@@ -228,13 +229,16 @@ const renderStatusChart = (statsObj) => {
 
   <div class="p-6">
     <div class="mb-6 flex items-center justify-between">
-      <h2 class="flex items-center gap-2 text-2xl font-bold text-gray-800">
+      <h2 class="flex items-center gap-2 text-xl font-semibold text-gray-800 dark:text-white/90">
         <MessageSquareText class="text-brand-info-500 h-6 w-6" />
         Q&A意見回覆記錄
       </h2>
     </div>
 
     <div class="rounded-sm border border-gray-200 bg-white shadow-sm">
+      <div class="px-5 pt-5">
+        <CardHeader title="QA 記錄列表" subtitle="預設顯示10筆資料" />
+      </div>
       <div class="max-w-full overflow-x-auto">
         <table class="w-full table-auto">
           <thead>
@@ -248,7 +252,7 @@ const renderStatusChart = (statsObj) => {
               <th class="px-3 py-4 font-bold text-gray-700">回覆時間</th>
               <th class="px-3 py-4 font-bold text-gray-700">滿意度</th>
               <th class="px-3 py-4 font-bold text-gray-700">內部備註</th>
-              <th class="px-3 py-4 font-bold text-gray-700">操作</th>
+              <th class="py-4 pr-5 pl-3 text-right font-bold text-gray-700">操作</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-gray-200">
@@ -281,10 +285,9 @@ const renderStatusChart = (statsObj) => {
                   {{ item.note || '未處理' }}
                 </BaseTag>
               </td>
-              <td class="px-6 py-4 text-center">
-                <BaseButton variant="info" size="sm" @click="openReplyModal(item)">
-                  <Eye class="h-4 w-4" />
-                  查看/回覆
+              <td class="py-4 pr-5 pl-6 text-right">
+                <BaseButton variant="info" icon @click="openReplyModal(item)" title="查看/回覆">
+                  <Eye class="h-5 w-5" />
                 </BaseButton>
               </td>
             </tr>

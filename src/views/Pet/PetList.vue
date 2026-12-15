@@ -1,11 +1,12 @@
 <script setup>
 import BaseButton from '@/components/base/ui/BaseButton.vue'
+import CardHeader from '@/components/common/CardHeader.vue'
 import { ref, onMounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
 // 1. 引入自訂 axios 攔截器
 import request from '@/api/axios'
 import PageBreadcrumb from '@/components/Pet/PageBreadcrumb.vue'
-import { EditIcon, Trash2, FileText } from 'lucide-vue-next'
+import { EditIcon, Trash2, FileText, Plus } from 'lucide-vue-next'
 import { notify, notifyError } from '@/composables/useNotify'
 import { confirm } from '@/composables/useConfirm'
 
@@ -82,18 +83,20 @@ onMounted(fetchPets)
 
   <div
     class="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03]">
-    <div class="mb-5 flex items-center justify-between">
+    <CardHeader title="寵物資料列表" subtitle="預設顯示10筆資料">
       <div class="flex gap-2">
         <input
           v-model="keyword"
           type="text"
           placeholder="搜尋名稱..."
-          class="rounded border border-gray-300 px-3 py-2 dark:bg-gray-900"
+          class="shadow-theme-xs focus:border-brand-300 focus:ring-brand-500/10 h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 text-sm text-gray-800 placeholder:text-gray-400 focus:ring-3 focus:outline-hidden sm:w-[300px] dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30"
           @keyup.enter="fetchPets" />
-        <BaseButton variant="info" @click="fetchPets">查詢</BaseButton>
+        <BaseButton variant="info" class="h-11" @click="fetchPets">查詢</BaseButton>
       </div>
-      <BaseButton @click="goToCreate">建立新資料</BaseButton>
-    </div>
+      <BaseButton icon class="h-11 w-11" @click="goToCreate" title="新增寵物資料">
+        <Plus class="h-5 w-5" />
+      </BaseButton>
+    </CardHeader>
 
     <div class="overflow-x-auto">
       <table class="w-full text-left">
@@ -103,7 +106,7 @@ onMounted(fetchPets)
             <th class="px-4 py-3">寵物名稱</th>
             <th class="px-4 py-3">花色</th>
             <th class="px-4 py-3">狀態</th>
-            <th class="px-4 py-3 text-center">操作</th>
+            <th class="py-3 pr-0 pl-4 text-right">操作</th>
           </tr>
         </thead>
         <tbody v-if="!loading">
@@ -115,8 +118,8 @@ onMounted(fetchPets)
             <td class="px-4 py-3">{{ item.name }}</td>
             <td class="px-4 py-3">{{ item.coatColor }}</td>
             <td class="px-4 py-3">{{ item.currentStatus }}</td>
-            <td class="px-4 py-3 text-center">
-              <div class="flex items-center justify-center gap-2">
+            <td class="py-3 pr-0 pl-4 text-right">
+              <div class="flex items-center justify-end gap-2">
                 <BaseButton variant="info" icon @click="goToEdit(item.petId)">
                   <EditIcon />
                 </BaseButton>
