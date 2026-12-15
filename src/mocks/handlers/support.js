@@ -1,5 +1,4 @@
 import {
-  createArticles,
   createFaqs,
   createLineMessages,
   createNewsletters,
@@ -9,7 +8,6 @@ import {
 import { fail, getParam, nextId, ok, paginate } from './helpers'
 import { http } from './secured'
 
-const articles = createArticles()
 const faqs = createFaqs()
 const newsletters = createNewsletters()
 const qas = createQas()
@@ -27,9 +25,6 @@ const withFaqId = (row) => ({ ...row, faqid: row.faqId })
 const withNewsId = (row) => ({ ...row, newsletterId: row.newsLetterId })
 
 export const supportHandlers = [
-  // ---- 社群文章 ----
-  http.get('/api/Article', () => ok(articles)),
-
   // ---- LINE Bot ----
   http.get('/api/LineBot', ({ request }) => {
     const { items, totalPages } = paginate(lineMessages, getParam(request, 'page', 1))

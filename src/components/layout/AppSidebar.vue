@@ -63,9 +63,9 @@ const menuGroups = [
         name: '社群',
         subItems: [
           { name: '貼文管理', path: '/dashboard/article-list', pro: false },
-          { name: '基本資料', path: '/dashboard/basic-tables', pro: false },
-          { name: '違規名單', path: '/violation-list', pro: false },
-          { name: '權限管理', path: '/permissions', pro: false },
+          { name: '基本資料', path: '/dashboard/community-profile', pro: false },
+          { name: '違規名單', path: '/dashboard/community-violation', pro: false },
+          { name: '權限管理', path: '/dashboard/community-permissions', pro: false },
         ],
       },
       {
