@@ -52,6 +52,8 @@ async function GetAllMemberInfo() {
   try {
     const { data } = await request.get('/Users')
     const UserInfo = data
+    // 清空舊資料，避免重複載入時資料重複
+    userList.splice(0, userList.length)
     UserInfo.forEach((i) => {
       userList.push({
         userId: i.userId,
@@ -71,9 +73,9 @@ async function GetAllMemberInfo() {
         updatedAt: new Date(i.updatedAt),
       })
     })
-    // console.table(userList[0].note)
   } catch (error) {
     console.error(error)
+    notifyError(error, '載入會員資料失敗，請稍後再試')
   } finally {
     isLoading.value = false
   }
@@ -103,7 +105,11 @@ async function handleDelete(userId) {
 
 async function saveProfile() {
   try {
-    await request.put(`/Users/${selectedUser.userId}`, selectedUser)
+    // 只送出可編輯欄位，避免帶入不該被修改的資料
+    const { userId, name, photo, job, phone, birthday, city, point, note, hasPriorExp, status, isSubscribe, isVerify } = selectedUser
+    await request.put(`/Users/${userId}`, {
+      userId, name, photo, job, phone, birthday, city, point, note, hasPriorExp, status, isSubscribe, isVerify,
+    })
     // 更新列表中的用戶資料
     const index = userList.findIndex((u) => u.userId === selectedUser.userId)
     if (index !== -1) {

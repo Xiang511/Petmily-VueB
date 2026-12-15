@@ -1,4 +1,4 @@
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
 
 export function useDataTable(userList, search, sortColumn, sortDirection, currentPage, perPage) {
   const filteredData = computed(() => {
@@ -17,12 +17,18 @@ export function useDataTable(userList, search, sortColumn, sortDirection, curren
       )
       .sort((a, b) => {
         let modifier = sortDirection.value === 'asc' ? 1 : -1
-        const aVal = a[sortColumn.value] || ''
-        const bVal = b[sortColumn.value] || ''
+        // 只有 null / undefined 視為空值，保留 0 與 false 的排序意義
+        const aVal = a[sortColumn.value] ?? ''
+        const bVal = b[sortColumn.value] ?? ''
         if (aVal < bVal) return -1 * modifier
         if (aVal > bVal) return 1 * modifier
         return 0
       })
+  })
+
+  // 搜尋或每頁筆數改變時回到第 1 頁，避免停在空白頁（排序不重設頁碼）
+  watch([search, perPage], () => {
+    currentPage.value = 1
   })
 
   const paginatedData = computed(() => {
@@ -34,7 +40,9 @@ export function useDataTable(userList, search, sortColumn, sortDirection, curren
   const totalEntries = computed(() => filteredData.value.length)
   const totalPages = computed(() => Math.ceil(filteredData.value.length / perPage.value))
 
-  const startEntry = computed(() => (currentPage.value - 1) * perPage.value + 1)
+  const startEntry = computed(() =>
+    totalEntries.value === 0 ? 0 : (currentPage.value - 1) * perPage.value + 1,
+  )
   const endEntry = computed(() => {
     const end = currentPage.value * perPage.value
     return end > totalEntries.value ? totalEntries.value : end

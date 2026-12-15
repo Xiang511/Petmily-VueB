@@ -5,7 +5,7 @@ export default [
     name: 'admin-ecommerce',
     component: () => import('@/views/Member/MemberList.vue'),
     meta: {
-      title: '儀錶板 | PawsPort',
+      title: '儀表板 | PawsPort',
     },
   },
   {

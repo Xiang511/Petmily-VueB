@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted, reactive, computed, nextTick } from 'vue'
+import { ref, onMounted, reactive, computed, watch } from 'vue'
 import request from '@/api/axios'
 import { CheckCircle, XCircle, X, MapPin } from 'lucide-vue-next'
 import { LMap, LTileLayer, LMarker, LPopup } from '@vue-leaflet/vue-leaflet'
@@ -18,7 +18,7 @@ const isLoading = ref(true)
 const isModalOpen = ref(false)
 const selectedActivity = ref(null)
 const locationData = ref(null)
-const mapCenter = ref([22.615, 120.2975]) // 預設高雄
+const mapCenter = ref([25.033, 121.5654]) // 預設台北
 const mapZoom = ref(13)
 const mapKey = ref(0) // 用於強制重新渲染地圖
 
@@ -26,10 +26,6 @@ const mapKey = ref(0) // 用於強制重新渲染地圖
 async function getSuccessfulLogins() {
   try {
     const response = await request.get('/Auth/logins/successful')
-    console.log('========== 成功登入完整回應 ==========')
-    console.log('response:', response)
-    console.log('response.data:', response.data)
-    console.log('=====================================')
 
     const { data } = response
 
@@ -41,7 +37,6 @@ async function getSuccessfulLogins() {
       return []
     }
 
-    console.log('成功登入記錄數量:', result.length)
     return result
   } catch (error) {
     console.error('獲取成功登入記錄失敗:', error)
@@ -53,10 +48,6 @@ async function getSuccessfulLogins() {
 async function getFailedLogins() {
   try {
     const response = await request.get('/Auth/logins/failed')
-    console.log('========== 失敗登入完整回應 ==========')
-    console.log('response:', response)
-    console.log('response.data:', response.data)
-    console.log('=====================================')
 
     const { data } = response
 
@@ -68,7 +59,6 @@ async function getFailedLogins() {
       return []
     }
 
-    console.log('失敗登入記錄數量:', result.length)
     return result
   } catch (error) {
     console.error('獲取失敗登入記錄失敗:', error)
@@ -85,12 +75,9 @@ async function getAllLoginActivities() {
       getFailedLogins(),
     ])
 
-    console.log('成功登入陣列:', successfulLogins)
-    console.log('失敗登入陣列:', failedLogins)
 
     // 標記成功的登入
     const successfulData = successfulLogins.map((item) => {
-      console.log('處理成功登入項目:', item)
       return {
         ...item,
         status: 'success',
@@ -110,7 +97,6 @@ async function getAllLoginActivities() {
 
     // 標記失敗的登入 - 從 deviceInfo 中提取失敗原因
     const failedData = failedLogins.map((item) => {
-      console.log('處理失敗登入項目:', item)
       // deviceInfo 格式：'PostmanRuntime/7.51.1 | Reason: 帳號或密碼錯誤'
       const deviceInfo = item.deviceInfo || ''
       const [device, reasonPart] = deviceInfo.split(' | Reason: ')
@@ -133,25 +119,13 @@ async function getAllLoginActivities() {
       }
     })
 
-    console.log('處理後的成功登入:', successfulData)
-    console.log('處理後的失敗登入:', failedData)
 
     // 合併並按時間排序
     const allActivities = [...successfulData, ...failedData]
-    console.log('合併後的活動數量:', allActivities.length)
 
-    allActivities.sort((a, b) => {
-      if (sortDirection.value === 'desc') {
-        return b.timestamp - a.timestamp
-      }
-      return a.timestamp - b.timestamp
-    })
-
-    console.log('排序後的登入活動:', allActivities)
 
     // 清空並重新填充陣列
     loginActivities.splice(0, loginActivities.length, ...allActivities)
-    console.log('最終 loginActivities 長度:', loginActivities.length)
   } catch (error) {
     console.error('獲取登入活動失敗:', error)
   } finally {
@@ -161,16 +135,31 @@ async function getAllLoginActivities() {
 
 // 過濾和搜尋
 const filteredData = computed(() => {
-  if (!search.value) return loginActivities
-
   const searchTerm = search.value.toLowerCase()
-  return loginActivities.filter((item) => {
-    const username = (item.userName || '').toLowerCase()
-    const email = (item.email || '').toLowerCase()
-    const ip = (item.ipAddress || '').toLowerCase()
+  const list = searchTerm ? loginActivities.filter(matchSearch) : [...loginActivities]
+  // 依時間排序在前端完成，切換方向不需重打 API
+  return list.sort((a, b) =>
+    sortDirection.value === 'desc' ? b.timestamp - a.timestamp : a.timestamp - b.timestamp,
+  )
 
-    return username.includes(searchTerm) || email.includes(searchTerm) || ip.includes(searchTerm)
-  })
+  function matchSearch(item) {
+    const username = String(item.name || item.userName || '').toLowerCase()
+    const userId = String(item.userId || '').toLowerCase()
+    const email = String(item.email || '').toLowerCase()
+    const ip = String(item.ipAddress || '').toLowerCase()
+
+    return (
+      username.includes(searchTerm) ||
+      userId.includes(searchTerm) ||
+      email.includes(searchTerm) ||
+      ip.includes(searchTerm)
+    )
+  }
+})
+
+// 搜尋或每頁筆數改變時回到第 1 頁
+watch([search, perPage], () => {
+  currentPage.value = 1
 })
 
 // 分頁邏輯
@@ -219,7 +208,7 @@ function formatDateTime(date) {
 // 切換排序方向
 function toggleSort() {
   sortDirection.value = sortDirection.value === 'desc' ? 'asc' : 'desc'
-  getAllLoginActivities()
+  currentPage.value = 1
 }
 
 // 打開 Modal 顯示 IP 位置
@@ -227,11 +216,6 @@ async function showLocationModal(activity) {
   selectedActivity.value = activity
   isModalOpen.value = true
 
-  console.log('===== 打開位置 Modal =====')
-  console.log('活動資料:', activity)
-  console.log('IP 地址:', activity.ipAddress)
-  console.log('緯度:', activity.latitude)
-  console.log('經度:', activity.longitude)
 
   // 檢查是否為本地 IP
   const ip = activity.ipAddress
@@ -255,12 +239,10 @@ async function showLocationModal(activity) {
     isLocal: isLocal,
   }
 
-  console.log('使用的位置資料:', locationData.value)
 
   // 設定地圖中心點
   if (locationData.value.latitude && locationData.value.longitude) {
     const newCenter = [locationData.value.latitude, locationData.value.longitude]
-    console.log('設定新的地圖中心點:', newCenter)
 
     mapCenter.value = newCenter
     mapZoom.value = isLocal ? 13 : 10
@@ -268,8 +250,6 @@ async function showLocationModal(activity) {
     // 強制重新渲染地圖
     mapKey.value++
 
-    console.log('地圖中心點已更新為:', mapCenter.value)
-    console.log('地圖縮放層級:', mapZoom.value)
   } else {
     console.warn('位置資料缺少經緯度，使用預設位置')
     mapCenter.value = [25.033, 121.5654]
@@ -284,7 +264,7 @@ function closeModal() {
   selectedActivity.value = null
   locationData.value = null
   // 重置地圖為預設位置
-  mapCenter.value = [22.615, 120.2975]
+  mapCenter.value = [25.033, 121.5654]
   mapZoom.value = 13
 }
 

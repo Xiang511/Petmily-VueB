@@ -1,6 +1,7 @@
 <script setup>
 import { onMounted, ref } from 'vue'
 import request from '@/api/axios'
+import { notifyError } from '@/composables/useNotify'
 const memberCount = ref(0)
 const memberMonthSignUp = ref(0)
 const verifyPercentage = ref(0)
@@ -15,10 +16,9 @@ async function GetMemberSummary() {
     memberMonthSignUp.value = data.memberMonthSignUp
     verifyPercentage.value = data.verifyPercentage + '%'
     subscribedMemberCount.value = data.subscribedMemberCount
-    // console.log(data)
-    // console.log(data.data.memberCount)
   } catch (error) {
     console.error(error)
+    notifyError(error, '載入會員統計失敗，請稍後再試')
   } finally {
     isLoading.value = false
   }
