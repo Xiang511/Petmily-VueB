@@ -13,7 +13,6 @@ const email = ref('')
 const password = ref('')
 const verificationCode = ref('')
 const showPassword = ref(false)
-const keepLoggedIn = ref(false)
 
 // 驗證流程狀態
 const isPasswordVerified = ref(false) // 密碼是否已驗證通過
@@ -305,27 +304,6 @@ const handleGoogleLogin = async () => {
       <div
         class="relative flex h-screen w-full flex-col justify-center lg:flex-row dark:bg-gray-900">
         <div class="flex w-full flex-1 flex-col lg:w-1/2">
-          <div class="mx-auto w-full max-w-md pt-10">
-            <router-link
-              to="/"
-              class="inline-flex items-center text-sm text-gray-500 transition-colors hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300">
-              <svg
-                class="stroke-current"
-                xmlns="http://www.w3.org/2000/svg"
-                width="20"
-                height="20"
-                viewBox="0 0 20 20"
-                fill="none">
-                <path
-                  d="M12.7083 5L7.5 10.2083L12.7083 15.4167"
-                  stroke="currentColor"
-                  stroke-width="1.5"
-                  stroke-linecap="round"
-                  stroke-linejoin="round" />
-              </svg>
-              返回首頁
-            </router-link>
-          </div>
           <div class="mx-auto flex w-full max-w-md flex-1 flex-col justify-center">
             <div>
               <div class="mb-5 sm:mb-8">
@@ -433,49 +411,6 @@ const handleGoogleLogin = async () => {
                       </button>
                     </div>
 
-                    <!-- Checkbox -->
-                    <div v-if="!isPasswordVerified" class="flex items-center justify-between">
-                      <label
-                        for="keepLoggedIn"
-                        class="flex cursor-pointer items-center text-sm font-normal text-gray-700 select-none dark:text-gray-400">
-                        <div class="relative">
-                          <input
-                            v-model="keepLoggedIn"
-                            type="checkbox"
-                            id="keepLoggedIn"
-                            class="sr-only" />
-                          <div
-                            :class="
-                              keepLoggedIn
-                                ? 'border-brand-success-500 text-brand-success-900 bg-brand-success-500'
-                                : 'border-gray-300 bg-transparent dark:border-gray-700'
-                            "
-                            class="mr-3 flex h-5 w-5 items-center justify-center rounded-md border-[1.25px]">
-                            <span :class="keepLoggedIn ? '' : 'opacity-0'">
-                              <svg
-                                width="14"
-                                height="14"
-                                viewBox="0 0 14 14"
-                                fill="none"
-                                xmlns="http://www.w3.org/2000/svg">
-                                <path
-                                  d="M11.6666 3.5L5.24992 9.91667L2.33325 7"
-                                  stroke="white"
-                                  stroke-width="1.94437"
-                                  stroke-linecap="round"
-                                  stroke-linejoin="round" />
-                              </svg>
-                            </span>
-                          </div>
-                        </div>
-                        保持登入
-                      </label>
-                      <router-link
-                        to="/reset-password"
-                        class="text-brand-success-500 hover:text-brand-success-800 dark:text-brand-400 text-sm">
-                        忘記密碼 ?
-                      </router-link>
-                    </div>
                     <!-- Button -->
                     <div>
                       <button
