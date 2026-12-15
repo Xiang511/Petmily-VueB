@@ -166,7 +166,7 @@ onMounted(fetchArticles)
             <th class="w-2/12 px-5 py-3 text-left sm:px-6">
               <p class="text-theme-xs font-medium text-gray-500">分類</p>
             </th>
-            <th class="w-2/12 px-5 py-3 text-left sm:px-6">
+            <th class="w-2/12 py-3 pr-5 pl-5 text-right sm:pl-6">
               <p class="text-theme-xs font-medium text-gray-500">功能</p>
             </th>
           </tr>
@@ -231,8 +231,8 @@ onMounted(fetchArticles)
             </td>
 
             <!-- 功能 -->
-            <td class="px-5 py-4 sm:px-6">
-              <div class="flex items-center gap-2">
+            <td class="py-4 pr-5 pl-5 text-right sm:pl-6">
+              <div class="flex items-center justify-end gap-2">
                 <BaseButton variant="info" icon title="編輯" @click="handleEdit">
                   <EditIcon class="h-5 w-5" />
                 </BaseButton>
