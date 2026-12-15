@@ -3,6 +3,7 @@ import { ref, reactive, onMounted } from 'vue'
 import { Mail, Plus, Edit, Trash2, X } from 'lucide-vue-next'
 import request from '@/api/axios'
 import { notify, notifyError } from '@/composables/useNotify'
+import { formatDate, rowNumber } from '@/composables/useFormatDate'
 import Modal from '@/components/base/ui/Modal.vue'
 import BaseButton from '@/components/base/ui/BaseButton.vue'
 import CardHeader from '@/components/common/CardHeader.vue'
@@ -24,6 +25,7 @@ const loadNewsletterData = async (page = 1) => {
     currentPage.value = page
   } catch (error) {
     console.error('取得電子報資料失敗:', error)
+    notifyError(error, '載入電子報失敗，請稍後再試')
   } finally {
     isLoading.value = false
   }
@@ -32,17 +34,6 @@ const loadNewsletterData = async (page = 1) => {
 onMounted(() => {
   loadNewsletterData(1)
 })
-
-const formatDate = (dateStr) => {
-  if (!dateStr || dateStr.startsWith('0001')) return '-'
-  const d = new Date(dateStr)
-  const year = d.getFullYear()
-  const month = String(d.getMonth() + 1).padStart(2, '0')
-  const day = String(d.getDate()).padStart(2, '0')
-  const hours = String(d.getHours()).padStart(2, '0')
-  const minutes = String(d.getMinutes()).padStart(2, '0')
-  return `${year}-${month}-${day} ${hours}:${minutes}`
-}
 
 const statusVariantMap = {
   已發送: 'success',
@@ -139,12 +130,11 @@ const openEditModal = (item) => {
   currentEditNewsletter.summary = item.summary || ''
   currentEditNewsletter.content = item.content
   currentEditNewsletter.image = item.image || ''
-  currentEditNewsletter.image = item.image || ''
   currentEditNewsletter.category = item.category || '活動公告'
   currentEditNewsletter.status = item.status || '待發佈'
   currentEditNewsletter.note = item.note || ''
+  currentEditNewsletter.userId = item.userId ?? 1
   showEditModal.value = true
-  newNewsletter.userId = 1
 }
 
 const submitEdit = async () => {
@@ -170,7 +160,7 @@ const submitEdit = async () => {
       category: currentEditNewsletter.category,
       status: currentEditNewsletter.status,
       note: currentEditNewsletter.note,
-      userId: 1,
+      userId: currentEditNewsletter.userId,
     })
     showEditModal.value = false
     loadNewsletterData(currentPage.value)
@@ -205,7 +195,6 @@ const openDeleteModal = async (id) => {
 
 const changePage = (newPage) => {
   if (newPage >= 1 && newPage <= totalPages.value) {
-    currentPage.value = newPage
     loadNewsletterData(newPage)
   }
 }
@@ -249,59 +238,61 @@ const changePage = (newPage) => {
               <td colspan="7" class="py-8 text-center text-gray-500">目前沒有電子報資料</td>
             </tr>
 
-            <tr
-              v-for="(item, index) in newsletterData"
-              :key="item.newsLetterId || item.newsletterId"
-              class="text-center text-base transition-colors hover:bg-gray-200">
-              <td class="px-3 py-4 text-center font-medium text-gray-700">
-                {{ (currentPage - 1) * 10 + index + 1 }}
-              </td>
+            <template v-else>
+              <tr
+                v-for="(item, index) in newsletterData"
+                :key="item.newsLetterId || item.newsletterId"
+                class="text-center text-base transition-colors hover:bg-gray-200">
+                <td class="px-3 py-4 text-center font-medium text-gray-700">
+                  {{ rowNumber(currentPage, index) }}
+                </td>
 
-              <td class="px-6 py-4 text-center text-gray-700">
-                {{ formatDate(item.publishDate) }}
-              </td>
+                <td class="px-6 py-4 text-center text-gray-700">
+                  {{ formatDate(item.publishDate) }}
+                </td>
 
-              <td class="px-6 py-4 text-center">
-                <span
-                  :class="getCategoryStyle(item.category)"
-                  class="rounded px-2.5 py-1 text-sm font-medium shadow-sm">
-                  {{ item.category || '-' }}
-                </span>
-              </td>
+                <td class="px-6 py-4 text-center">
+                  <span
+                    :class="getCategoryStyle(item.category)"
+                    class="rounded px-2.5 py-1 text-sm font-medium shadow-sm">
+                    {{ item.category || '-' }}
+                  </span>
+                </td>
 
-              <td
-                class="max-w-45 truncate px-6 py-4 text-center font-medium text-gray-800"
-                :title="item.title">
-                {{ item.title }}
-              </td>
+                <td
+                  class="max-w-45 truncate px-6 py-4 text-center font-medium text-gray-800"
+                  :title="item.title">
+                  {{ item.title }}
+                </td>
 
-              <td
-                class="max-w-62.5 truncate px-6 py-4 text-center text-sm text-gray-500"
-                :title="item.content">
-                {{ item.content || '-' }}
-              </td>
+                <td
+                  class="max-w-62.5 truncate px-6 py-4 text-center text-sm text-gray-500"
+                  :title="item.content">
+                  {{ item.content || '-' }}
+                </td>
 
-              <td class="px-6 py-4 text-center">
-                <BaseTag :variant="getStatusVariant(item.status)">
-                  {{ item.status || '待發佈' }}
-                </BaseTag>
-              </td>
+                <td class="px-6 py-4 text-center">
+                  <BaseTag :variant="getStatusVariant(item.status)">
+                    {{ item.status || '待發佈' }}
+                  </BaseTag>
+                </td>
 
-              <td class="py-4 pr-5 pl-6 text-right">
-                <div class="flex items-center justify-end gap-2">
-                  <BaseButton variant="info" icon @click="openEditModal(item)" title="編輯">
-                    <Edit class="h-5 w-5" />
-                  </BaseButton>
-                  <BaseButton
-                    variant="danger"
-                    icon
-                    @click="openDeleteModal(item.newsLetterId || item.newsletterId)"
-                    title="刪除">
-                    <Trash2 class="h-5 w-5" />
-                  </BaseButton>
-                </div>
-              </td>
-            </tr>
+                <td class="py-4 pr-5 pl-6 text-right">
+                  <div class="flex items-center justify-end gap-2">
+                    <BaseButton variant="info" icon @click="openEditModal(item)" title="編輯">
+                      <Edit class="h-5 w-5" />
+                    </BaseButton>
+                    <BaseButton
+                      variant="danger"
+                      icon
+                      @click="openDeleteModal(item.newsLetterId || item.newsletterId)"
+                      title="刪除">
+                      <Trash2 class="h-5 w-5" />
+                    </BaseButton>
+                  </div>
+                </td>
+              </tr>
+            </template>
           </tbody>
         </table>
       </div>

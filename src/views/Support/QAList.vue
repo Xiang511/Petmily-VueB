@@ -1,9 +1,10 @@
 <script setup>
-import { ref, onMounted, nextTick } from 'vue'
+import { ref, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import { MessageSquareText, Eye, X } from 'lucide-vue-next'
 import Chart from 'chart.js/auto'
 import request from '@/api/axios'
 import { notify, notifyError } from '@/composables/useNotify'
+import { formatDate, rowNumber } from '@/composables/useFormatDate'
 import Modal from '@/components/base/ui/Modal.vue'
 import BaseButton from '@/components/base/ui/BaseButton.vue'
 import CardHeader from '@/components/common/CardHeader.vue'
@@ -25,6 +26,7 @@ const loadQaData = async (page = 1) => {
     currentPage.value = Number(result.currentPage || page)
   } catch (error) {
     console.error('取得QA資料失敗:', error)
+    notifyError(error, '載入 Q&A 記錄失敗，請稍後再試')
   } finally {
     isLoading.value = false
   }
@@ -35,6 +37,14 @@ onMounted(() => {
   fetchDashboardData()
 })
 
+// 離開頁面時銷毀圖表，避免來回切換造成記憶體洩漏
+onBeforeUnmount(() => {
+  typeChartInstance?.destroy()
+  statusChartInstance?.destroy()
+  typeChartInstance = null
+  statusChartInstance = null
+})
+
 const statusVariantMap = {
   追蹤中: 'success',
   已結案: 'neutral',
@@ -43,7 +53,6 @@ const getStatusVariant = (status) => statusVariantMap[status] ?? 'danger'
 
 const changePage = (newPage) => {
   if (newPage >= 1 && newPage <= totalPages.value) {
-    currentPage.value = newPage
     loadQaData(newPage)
   }
 }
@@ -92,6 +101,7 @@ const submitReply = async () => {
     })
     showReplyModal.value = false
     loadQaData(currentPage.value)
+    fetchDashboardData()
     notify.success('回覆送出成功！')
   } catch (error) {
     console.error('API錯誤:', error)
@@ -99,17 +109,6 @@ const submitReply = async () => {
   } finally {
     isSubmitting.value = false
   }
-}
-
-const formatDate = (dateStr) => {
-  if (!dateStr || dateStr.startsWith('0001')) return '-'
-  const d = new Date(dateStr)
-  const year = d.getFullYear()
-  const month = String(d.getMonth() + 1).padStart(2, '0')
-  const day = String(d.getDate()).padStart(2, '0')
-  const hours = String(d.getHours()).padStart(2, '0')
-  const minutes = String(d.getMinutes()).padStart(2, '0')
-  return `${year}-${month}-${day} ${hours}:${minutes}`
 }
 
 let typeChartInstance = null
@@ -262,35 +261,37 @@ const renderStatusChart = (statsObj) => {
             <tr v-else-if="qaData.length === 0">
               <td colspan="10" class="py-8 text-center text-gray-500">目前沒有任何意見記錄</td>
             </tr>
-            <tr
-              v-for="(item, index) in qaData"
-              :key="item.qaid"
-              class="text-base transition-colors hover:bg-gray-200">
-              <td class="px-3 py-4 text-center font-medium">
-                {{ (currentPage - 1) * 10 + index + 1 }}
-              </td>
-              <td class="px-3 py-4 text-center">{{ item.userId || '-' }}</td>
-              <td class="px-3 py-4 text-center">{{ item.questionType || '-' }}</td>
-              <td
-                class="max-w-37.5 truncate px-3 py-4 text-center"
-                :title="item.subject || item.chiefComplaint">
-                {{ item.subject || item.chiefComplaint || '-' }}
-              </td>
-              <td class="px-3 py-4 text-center">{{ item.csname || '-' }}</td>
-              <td class="px-3 py-4 text-center text-base">{{ formatDate(item.questionDate) }}</td>
-              <td class="px-3 py-4 text-center text-base">{{ formatDate(item.replyDate) }}</td>
-              <td class="px-3 py-4 text-center text-base">{{ item.score || '-' }}</td>
-              <td class="px-3 py-4 text-center">
-                <BaseTag :variant="getStatusVariant(item.note)">
-                  {{ item.note || '未處理' }}
-                </BaseTag>
-              </td>
-              <td class="py-4 pr-5 pl-6 text-right">
-                <BaseButton variant="info" icon @click="openReplyModal(item)" title="查看/回覆">
-                  <Eye class="h-5 w-5" />
-                </BaseButton>
-              </td>
-            </tr>
+            <template v-else>
+              <tr
+                v-for="(item, index) in qaData"
+                :key="item.qaid"
+                class="text-base transition-colors hover:bg-gray-200">
+                <td class="px-3 py-4 text-center font-medium">
+                  {{ rowNumber(currentPage, index) }}
+                </td>
+                <td class="px-3 py-4 text-center">{{ item.userId || '-' }}</td>
+                <td class="px-3 py-4 text-center">{{ item.questionType || '-' }}</td>
+                <td
+                  class="max-w-37.5 truncate px-3 py-4 text-center"
+                  :title="item.subject || item.chiefComplaint">
+                  {{ item.subject || item.chiefComplaint || '-' }}
+                </td>
+                <td class="px-3 py-4 text-center">{{ item.csname || '-' }}</td>
+                <td class="px-3 py-4 text-center text-base">{{ formatDate(item.questionDate) }}</td>
+                <td class="px-3 py-4 text-center text-base">{{ formatDate(item.replyDate) }}</td>
+                <td class="px-3 py-4 text-center text-base">{{ item.score || '-' }}</td>
+                <td class="px-3 py-4 text-center">
+                  <BaseTag :variant="getStatusVariant(item.note)">
+                    {{ item.note || '未處理' }}
+                  </BaseTag>
+                </td>
+                <td class="py-4 pr-5 pl-6 text-right">
+                  <BaseButton variant="info" icon @click="openReplyModal(item)" title="查看/回覆">
+                    <Eye class="h-5 w-5" />
+                  </BaseButton>
+                </td>
+              </tr>
+            </template>
           </tbody>
         </table>
       </div>

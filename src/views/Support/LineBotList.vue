@@ -3,6 +3,7 @@ import { ref, reactive, onMounted } from 'vue'
 import { MessageCircle, Send, X, Bot } from 'lucide-vue-next'
 import request from '@/api/axios'
 import { notify, notifyError } from '@/composables/useNotify'
+import { formatDate, rowNumber } from '@/composables/useFormatDate'
 import Modal from '@/components/base/ui/Modal.vue'
 import BaseButton from '@/components/base/ui/BaseButton.vue'
 import CardHeader from '@/components/common/CardHeader.vue'
@@ -20,20 +21,20 @@ const loadLineMessages = async (page = 1) => {
     const response = await request.get('/LineBot', { params: { page } })
     const result = response.data
 
-    lineMessages.value =
-      result.items.map((item) => ({
-        messageId: item.id,
-        userName: `會員 ${item.userId}`,
-        userId: item.userId,
-        message: item.chatContent,
-        createAt: formatDate(item.chatDate),
-        status: item.status || '未回覆',
-      })) || []
+    lineMessages.value = (result.items || []).map((item) => ({
+      messageId: item.id,
+      userName: `會員 ${item.userId}`,
+      userId: item.userId,
+      message: item.chatContent,
+      createAt: formatDate(item.chatDate),
+      status: item.status || '未回覆',
+    }))
 
     totalPages.value = result.totalPages || 1
     currentPage.value = page
   } catch (error) {
     console.error('取得 LINE 訊息失敗:', error)
+    notifyError(error, '載入 LINE 訊息失敗，請稍後再試')
   } finally {
     isLoading.value = false
   }
@@ -41,7 +42,6 @@ const loadLineMessages = async (page = 1) => {
 
 const changePage = (newPage) => {
   if (newPage >= 1 && newPage <= totalPages.value) {
-    currentPage.value = newPage
     loadLineMessages(newPage)
   }
 }
@@ -91,7 +91,7 @@ const submitReply = async () => {
 
     notify.success(`已成功發送 LINE 訊息給 ${currentReply.userName}！`)
     showReplyModal.value = false
-    loadLineMessages()
+    loadLineMessages(currentPage.value)
   } catch (error) {
     console.error('API 錯誤:', error)
     notifyError(error, '回覆發送失敗，請檢查後端狀態')
@@ -101,16 +101,6 @@ const submitReply = async () => {
 }
 
 // 格式化日期時間的輔助函式
-const formatDate = (dateStr) => {
-  if (!dateStr) return '-'
-  const d = new Date(dateStr)
-  const year = d.getFullYear()
-  const month = String(d.getMonth() + 1).padStart(2, '0')
-  const day = String(d.getDate()).padStart(2, '0')
-  const hours = String(d.getHours()).padStart(2, '0')
-  const minutes = String(d.getMinutes()).padStart(2, '0')
-  return `${year}-${month}-${day} ${hours}:${minutes}`
-}
 </script>
 
 <template>
@@ -142,27 +132,31 @@ const formatDate = (dateStr) => {
             <tr v-if="isLoading">
               <td colspan="5" class="py-8 text-center text-gray-500">資料載入中...</td>
             </tr>
-            <tr
-              v-for="(item, index) in lineMessages"
-              :key="item.messageId"
-              class="text-center transition-colors hover:bg-gray-200">
-              <td class="px-3 py-4 text-center font-medium text-gray-700">
-                {{ (currentPage - 1) * 10 + index + 1 }}
-              </td>
-              <td class="px-6 py-4">{{ item.createAt }}</td>
-              <td class="px-6 py-4 font-medium text-gray-800">{{ item.userName }}</td>
-              <td class="max-w-xs truncate px-6 py-4" :title="item.message">{{ item.message }}</td>
-              <td class="px-6 py-4 text-center">
-                <BaseTag :variant="getStatusVariant(item.status)">
-                  {{ item.status }}
-                </BaseTag>
-              </td>
-              <td class="py-4 pr-5 pl-6 text-right">
-                <BaseButton icon @click="openReplyModal(item)" title="回覆">
-                  <MessageCircle class="h-5 w-5" />
-                </BaseButton>
-              </td>
-            </tr>
+            <template v-else>
+              <tr
+                v-for="(item, index) in lineMessages"
+                :key="item.messageId"
+                class="text-center transition-colors hover:bg-gray-200">
+                <td class="px-3 py-4 text-center font-medium text-gray-700">
+                  {{ rowNumber(currentPage, index) }}
+                </td>
+                <td class="px-6 py-4">{{ item.createAt }}</td>
+                <td class="px-6 py-4 font-medium text-gray-800">{{ item.userName }}</td>
+                <td class="max-w-xs truncate px-6 py-4" :title="item.message">
+                  {{ item.message }}
+                </td>
+                <td class="px-6 py-4 text-center">
+                  <BaseTag :variant="getStatusVariant(item.status)">
+                    {{ item.status }}
+                  </BaseTag>
+                </td>
+                <td class="py-4 pr-5 pl-6 text-right">
+                  <BaseButton icon @click="openReplyModal(item)" title="回覆">
+                    <MessageCircle class="h-5 w-5" />
+                  </BaseButton>
+                </td>
+              </tr>
+            </template>
           </tbody>
         </table>
       </div>

@@ -3,32 +3,39 @@ import { ref, reactive, onMounted } from 'vue'
 import { Plus, Edit, Trash2, X, HelpCircle } from 'lucide-vue-next'
 import request from '@/api/axios'
 import { notify, notifyError } from '@/composables/useNotify'
+import { formatDate, rowNumber } from '@/composables/useFormatDate'
 import Modal from '@/components/base/ui/Modal.vue'
 import BaseButton from '@/components/base/ui/BaseButton.vue'
 import CardHeader from '@/components/common/CardHeader.vue'
 import BaseTag from '@/components/base/ui/BaseTag.vue'
 import { confirm } from '@/composables/useConfirm'
 
+// 後端 DTO 序列化後欄位為 faqid，mock 則同時提供 faqId，兩者都相容
+const getFaqId = (item) => item.faqId ?? item.faqid
+
 const faqData = ref([])
 const currentPage = ref(1)
 const totalPages = ref(1)
+const isLoading = ref(false)
 
 const loadFaqData = async (page = 1) => {
+  isLoading.value = true
   try {
     const response = await request.get('/Support/Faq', { params: { page, pageSize: 10 } })
     const result = response.data
-    console.log('後端回傳的完整資料：', result)
     faqData.value = result.items
     currentPage.value = result.currentPage
     totalPages.value = result.totalPages
   } catch (error) {
     console.error('無法連線到API:', error)
+    notifyError(error, '載入常見問題失敗，請稍後再試')
+  } finally {
+    isLoading.value = false
   }
 }
 
 const changePage = (newPage) => {
   if (newPage >= 1 && newPage <= totalPages.value) {
-    currentPage.value = newPage
     loadFaqData(newPage)
   }
 }
@@ -105,7 +112,7 @@ const currentEditFaq = reactive({
 })
 
 const openEditModal = (item) => {
-  currentEditFaq.faqId = item.faqid
+  currentEditFaq.faqId = getFaqId(item)
   currentEditFaq.questionType = item.questionType
   currentEditFaq.question = item.question
   currentEditFaq.answer = item.answer || ''
@@ -161,19 +168,6 @@ const openDeleteModal = async (id) => {
     notifyError(error, '刪除失敗，請檢查 API 設定')
   }
 }
-
-const formatDate = (dateStr) => {
-  if (!dateStr || dateStr.startsWith('0001')) return '-'
-
-  const d = new Date(dateStr)
-  const year = d.getFullYear()
-  const month = String(d.getMonth() + 1).padStart(2, '0')
-  const day = String(d.getDate()).padStart(2, '0')
-  const hours = String(d.getHours()).padStart(2, '0')
-  const minutes = String(d.getMinutes()).padStart(2, '0')
-
-  return `${year}-${month}-${day} ${hours}:${minutes}`
-}
 </script>
 
 <template>
@@ -206,38 +200,46 @@ const formatDate = (dateStr) => {
             </tr>
           </thead>
           <tbody>
-            <tr
-              v-for="(item, index) in faqData"
-              :key="item.faqid"
-              class="border-b border-gray-100 transition hover:bg-gray-200">
-              <td class="px-4 py-3 text-center">{{ (currentPage - 1) * 10 + index + 1 }}</td>
-              <td class="px-4 py-3 text-center">{{ item.questionType }}</td>
-              <td class="max-w-64 truncate px-4 py-3 text-center" :title="item.question">
-                {{ item.question }}
-              </td>
-              <td class="px-4 py-3 text-center">{{ formatDate(item.createAt) }}</td>
-
-              <td class="px-4 py-3 text-center">
-                <BaseTag :variant="getStatusVariant(item.status)">
-                  {{ getStatusText(item.status) }}
-                </BaseTag>
-              </td>
-
-              <td class="py-3 pr-5 pl-4 text-right">
-                <div class="flex items-center justify-end gap-2">
-                  <BaseButton variant="info" icon @click="openEditModal(item)" title="編輯">
-                    <Edit class="h-5 w-5" />
-                  </BaseButton>
-                  <BaseButton
-                    variant="danger"
-                    icon
-                    @click="openDeleteModal(item.faqid)"
-                    title="刪除">
-                    <Trash2 class="h-5 w-5" />
-                  </BaseButton>
-                </div>
-              </td>
+            <tr v-if="isLoading">
+              <td colspan="6" class="py-8 text-center text-gray-500">資料載入中...</td>
             </tr>
+            <tr v-else-if="faqData.length === 0">
+              <td colspan="6" class="py-8 text-center text-gray-500">目前沒有常見問題資料</td>
+            </tr>
+            <template v-else>
+              <tr
+                v-for="(item, index) in faqData"
+                :key="getFaqId(item)"
+                class="border-b border-gray-100 transition hover:bg-gray-200">
+                <td class="px-4 py-3 text-center">{{ rowNumber(currentPage, index) }}</td>
+                <td class="px-4 py-3 text-center">{{ item.questionType }}</td>
+                <td class="max-w-64 truncate px-4 py-3 text-center" :title="item.question">
+                  {{ item.question }}
+                </td>
+                <td class="px-4 py-3 text-center">{{ formatDate(item.createAt) }}</td>
+
+                <td class="px-4 py-3 text-center">
+                  <BaseTag :variant="getStatusVariant(item.status)">
+                    {{ getStatusText(item.status) }}
+                  </BaseTag>
+                </td>
+
+                <td class="py-3 pr-5 pl-4 text-right">
+                  <div class="flex items-center justify-end gap-2">
+                    <BaseButton variant="info" icon @click="openEditModal(item)" title="編輯">
+                      <Edit class="h-5 w-5" />
+                    </BaseButton>
+                    <BaseButton
+                      variant="danger"
+                      icon
+                      @click="openDeleteModal(getFaqId(item))"
+                      title="刪除">
+                      <Trash2 class="h-5 w-5" />
+                    </BaseButton>
+                  </div>
+                </td>
+              </tr>
+            </template>
           </tbody>
         </table>
       </div>
