@@ -1,14 +1,14 @@
 <script setup>
 import BaseButton from '@/components/base/ui/BaseButton.vue'
-import { ref, onMounted } from 'vue'
-import { useRouter, useRoute } from 'vue-router'
+import { ref, computed, onMounted } from 'vue'
+import { useRouter, useRoute, onBeforeRouteUpdate } from 'vue-router'
 import request from '@/api/axios'
 import PageBreadcrumb from '@/components/Pet/PageBreadcrumb.vue'
 import { notify, notifyError } from '@/composables/useNotify'
 
 const router = useRouter()
 const route = useRoute()
-const passportId = route.params.id // 取得路由參數
+const passportId = computed(() => route.params.id) // 隨路由參數更新
 
 const currentPageTitle = ref('編輯健康護照')
 
@@ -32,9 +32,9 @@ const loading = ref(false)
 const fetching = ref(true)
 
 // 2. 取得原始資料 (反填)
-const fetchPassportData = async () => {
+const fetchPassportData = async (id = passportId.value) => {
   try {
-    const response = await request.get(`/PassPort/${passportId}`)
+    const response = await request.get(`/PassPort/${id}`)
     const data = response.data
 
     if (data) {
@@ -52,6 +52,7 @@ const fetchPassportData = async () => {
   } catch (error) {
     console.error('讀取失敗:', error)
     notifyError(error, '資料讀取失敗')
+    if (error.response?.status === 404) goBack()
   } finally {
     fetching.value = false
   }
@@ -62,7 +63,7 @@ const handleSubmit = async () => {
   loading.value = true
   try {
     // 業務失敗會被攔截器轉成 reject，走到這裡即代表成功（含 204）
-    await request.put(`/PassPort/${passportId}`, form.value)
+    await request.put(`/PassPort/${passportId.value}`, form.value)
 
     notify.success('健康護照修改成功！')
     router.push({ name: 'admin-passportlist' })
@@ -79,6 +80,10 @@ const goBack = () => {
 }
 
 onMounted(fetchPassportData)
+// 同一元件內切換不同筆資料時，在路由更新前以新 id 重新讀取
+onBeforeRouteUpdate((to) => {
+  if (to.params.id !== passportId.value) fetchPassportData(to.params.id)
+})
 </script>
 
 <template>

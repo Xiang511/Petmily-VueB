@@ -39,7 +39,7 @@ const handleSubmit = async () => {
     // 業務失敗會被攔截器轉成 reject，走到這裡即代表成功
     await request.post('/AdoptionRecord', form.value)
     notify.success('建立成功！')
-    router.push({ name: 'admin-adoptlist' })
+    router.push({ name: 'admin-adoptionlist' })
   } catch (error) {
     console.error('提交失敗:', error)
     notifyError(error, '建立失敗：' + (error.message || '未知錯誤'))
@@ -49,7 +49,7 @@ const handleSubmit = async () => {
 }
 
 const goBack = () => {
-  router.push({ name: 'admin-adoptlist' })
+  router.push({ name: 'admin-adoptionlist' })
 }
 </script>
 

@@ -1,14 +1,14 @@
 <script setup>
 import BaseButton from '@/components/base/ui/BaseButton.vue'
-import { ref, onMounted } from 'vue'
-import { useRouter, useRoute } from 'vue-router'
+import { ref, computed, onMounted } from 'vue'
+import { useRouter, useRoute, onBeforeRouteUpdate } from 'vue-router'
 import request from '@/api/axios'
 import PageBreadcrumb from '@/components/Pet/PageBreadcrumb.vue'
 import { notify, notifyError } from '@/composables/useNotify'
 
 const router = useRouter()
 const route = useRoute()
-const reportId = route.params.id // 從路由取得報告 ID
+const reportId = computed(() => route.params.id) // 隨路由參數更新
 
 const currentPageTitle = ref('編輯走失資料')
 
@@ -24,7 +24,7 @@ const form = ref({
   reportId: null,
   petId: null,
   userId: null,
-  name: '', // 雖然 CSHTML 沒寫，但通常 Model 會有名稱
+  name: '',
   lastSeenDate: '',
   isActive: true,
   lastSeenLat: null,
@@ -44,9 +44,9 @@ const formatDateForInput = (dateString) => {
 }
 
 // 3. 取得原始走失資料
-const fetchReportData = async () => {
+const fetchReportData = async (id = reportId.value) => {
   try {
-    const response = await request.get(`/MissingReports/${reportId}`)
+    const response = await request.get(`/MissingReports/${id}`)
     const data = response.data
 
     if (data) {
@@ -65,6 +65,7 @@ const fetchReportData = async () => {
   } catch (error) {
     console.error('讀取失敗:', error)
     notifyError(error, '無法讀取資料')
+    if (error.response?.status === 404) goBack()
   } finally {
     fetching.value = false
   }
@@ -75,7 +76,7 @@ const handleSubmit = async () => {
   loading.value = true
   try {
     // 業務失敗會被攔截器轉成 reject，走到這裡即代表成功（含 204）
-    await request.put(`/MissingReports/${reportId}`, form.value)
+    await request.put(`/MissingReports/${reportId.value}`, form.value)
 
     notify.success('資料儲存成功！')
     router.push({ name: 'admin-missinglist' })
@@ -92,6 +93,10 @@ const goBack = () => {
 }
 
 onMounted(fetchReportData)
+// 同一元件內切換不同筆資料時，在路由更新前以新 id 重新讀取
+onBeforeRouteUpdate((to) => {
+  if (to.params.id !== reportId.value) fetchReportData(to.params.id)
+})
 </script>
 
 <template>
