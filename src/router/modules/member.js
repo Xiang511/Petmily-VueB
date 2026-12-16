@@ -5,7 +5,7 @@ export default [
     name: 'admin-ecommerce',
     component: () => import('@/views/Member/MemberList.vue'),
     meta: {
-      title: '儀表板 | PawsPort',
+      title: '儀表板 | Petmily',
     },
   },
   {
@@ -13,7 +13,7 @@ export default [
     name: 'admin-memberlist',
     component: () => import('@/views/Member/MemberList.vue'),
     meta: {
-      title: '基本資料 | PawsPort',
+      title: '基本資料 | Petmily',
     },
   },
   {
@@ -21,7 +21,7 @@ export default [
     name: 'admin-blocklist',
     component: () => import('@/views/Member/BlockList.vue'),
     meta: {
-      title: '違規名單 | PawsPort',
+      title: '違規名單 | Petmily',
     },
   },
   {
@@ -29,7 +29,7 @@ export default [
     name: 'admin-permissions',
     component: () => import('@/views/Member/Permissions.vue'),
     meta: {
-      title: '權限管理 | PawsPort',
+      title: '權限管理 | Petmily',
     },
   },
   {
@@ -37,7 +37,7 @@ export default [
     name: 'admin-logactivity',
     component: () => import('@/views/Member/LogActivity.vue'),
     meta: {
-      title: '登入活動 | PawsPort',
+      title: '登入活動 | Petmily',
     },
   },
 ]

@@ -5,7 +5,7 @@ export default [
     name: 'admin-petlist',
     component: () => import('@/views/Pet/PetList.vue'),
     meta: {
-      title: '寵物資訊 | PawsPort',
+      title: '寵物資訊 | Petmily',
     },
   },
   {
@@ -13,7 +13,7 @@ export default [
     name: 'admin-petcreate',
     component: () => import('@/views/Pet/PetCreate.vue'),
     meta: {
-      title: '新增寵物資料 | PawsPort',
+      title: '新增寵物資料 | Petmily',
     },
   },
   {
@@ -21,7 +21,7 @@ export default [
     name: 'admin-petedit',
     component: () => import('@/views/Pet/PetEdit.vue'),
     meta: {
-      title: '修改寵物資料 | PawsPort',
+      title: '修改寵物資料 | Petmily',
     },
   },
   {
@@ -29,7 +29,7 @@ export default [
     name: 'admin-adoptionlist',
     component: () => import('@/views/Pet/AdoptList.vue'),
     meta: {
-      title: '領養記錄 | PawsPort',
+      title: '領養記錄 | Petmily',
     },
   },
   {
@@ -37,7 +37,7 @@ export default [
     name: 'admin-adoptcreate',
     component: () => import('@/views/Pet/AdoptCreate.vue'),
     meta: {
-      title: '新增領養紀錄 | PawsPort',
+      title: '新增領養紀錄 | Petmily',
     },
   },
   {
@@ -45,7 +45,7 @@ export default [
     name: 'admin-adoptedit',
     component: () => import('@/views/Pet/AdoptEdit.vue'),
     meta: {
-      title: '修改領養紀錄 | PawsPort',
+      title: '修改領養紀錄 | Petmily',
     },
   },
   {
@@ -53,7 +53,7 @@ export default [
     name: 'admin-passportlist',
     component: () => import('@/views/Pet/PassportList.vue'),
     meta: {
-      title: '寵物健康護照 | PawsPort',
+      title: '寵物健康護照 | Petmily',
     },
   },
   {
@@ -61,7 +61,7 @@ export default [
     name: 'admin-passportdetails',
     component: () => import('@/views/Pet/PassportDetails.vue'),
     meta: {
-      title: '健康護照詳情 | PawsPort',
+      title: '健康護照詳情 | Petmily',
     },
   },
   {
@@ -69,7 +69,7 @@ export default [
     name: 'admin-passportcreate',
     component: () => import('@/views/Pet/PassportCreate.vue'),
     meta: {
-      title: '新增健康護照 | PawsPort',
+      title: '新增健康護照 | Petmily',
     },
   },
   {
@@ -77,7 +77,7 @@ export default [
     name: 'admin-passportedit',
     component: () => import('@/views/Pet/PassportEdit.vue'),
     meta: {
-      title: '修改健康護照 | PawsPort',
+      title: '修改健康護照 | Petmily',
     },
   },
   {
@@ -85,7 +85,7 @@ export default [
     name: 'admin-missinglist',
     component: () => import('@/views/Pet/MissingList.vue'),
     meta: {
-      title: '寵物走失紀錄 | PawsPort',
+      title: '寵物走失紀錄 | Petmily',
     },
   },
   {
@@ -93,7 +93,7 @@ export default [
     name: 'admin-missingcreate',
     component: () => import('@/views/Pet/MissingCreate.vue'),
     meta: {
-      title: '新增走失紀錄 | PawsPort',
+      title: '新增走失紀錄 | Petmily',
     },
   },
   {
@@ -101,7 +101,7 @@ export default [
     name: 'admin-missingedit',
     component: () => import('@/views/Pet/MissingEdit.vue'),
     meta: {
-      title: '修改走失紀錄 | PawsPort',
+      title: '修改走失紀錄 | Petmily',
     },
   },
 ]

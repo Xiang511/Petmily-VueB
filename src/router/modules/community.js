@@ -5,7 +5,7 @@ export default [
     name: 'admin-article',
     component: () => import('@/views/Community/ArticleList.vue'),
     meta: {
-      title: '貼文管理 | PawsPort',
+      title: '貼文管理 | Petmily',
     },
   },
   {
@@ -13,7 +13,7 @@ export default [
     name: 'admin-community-profile',
     component: () => import('@/views/Community/ProfileList.vue'),
     meta: {
-      title: '社群基本資料 | PawsPort',
+      title: '社群基本資料 | Petmily',
     },
   },
   {
@@ -21,7 +21,7 @@ export default [
     name: 'admin-community-violation',
     component: () => import('@/views/Community/ViolationList.vue'),
     meta: {
-      title: '社群違規名單 | PawsPort',
+      title: '社群違規名單 | Petmily',
     },
   },
   {
@@ -29,7 +29,7 @@ export default [
     name: 'admin-community-permissions',
     component: () => import('@/views/Community/PermissionList.vue'),
     meta: {
-      title: '社群權限管理 | PawsPort',
+      title: '社群權限管理 | Petmily',
     },
   },
 ]

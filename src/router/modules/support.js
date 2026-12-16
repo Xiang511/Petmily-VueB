@@ -5,7 +5,7 @@ export default [
     name: 'admin-faqlist',
     component: () => import('@/views/Support/FaqList.vue'),
     meta: {
-      title: '常見問題 | PawsPort',
+      title: '常見問題 | Petmily',
     },
   },
   {
@@ -13,7 +13,7 @@ export default [
     name: 'admin-qalist',
     component: () => import('@/views/Support/QAList.vue'),
     meta: {
-      title: 'Q&A記錄 | PawsPort',
+      title: 'Q&A記錄 | Petmily',
     },
   },
   {
@@ -21,7 +21,7 @@ export default [
     name: 'admin-enewsletterlist',
     component: () => import('@/views/Support/ENewsletterList.vue'),
     meta: {
-      title: '電子報專區 | PawsPort',
+      title: '電子報專區 | Petmily',
     },
   },
   {
@@ -29,7 +29,7 @@ export default [
     name: 'admin-linebotlist',
     component: () => import('@/views/Support/LineBotList.vue'),
     meta: {
-      title: 'Line Bot | PawsPort',
+      title: 'Line Bot | Petmily',
     },
   },
 ]

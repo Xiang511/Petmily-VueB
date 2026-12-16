@@ -5,7 +5,7 @@ export default [
     name: 'admin-questionlist',
     component: () => import('@/views/Game/QuestionList.vue'),
     meta: {
-      title: '題庫管理 | PawsPort',
+      title: '題庫管理 | Petmily',
     },
   },
   {
@@ -13,7 +13,7 @@ export default [
     name: 'admin-playerlist',
     component: () => import('@/views/Game/PlayerList.vue'),
     meta: {
-      title: '玩家管理 | PawsPort',
+      title: '玩家管理 | Petmily',
     },
   },
   {
@@ -21,7 +21,7 @@ export default [
     name: 'admin-shoplist',
     component: () => import('@/views/Game/ShopList.vue'),
     meta: {
-      title: '商店管理 | PawsPort',
+      title: '商店管理 | Petmily',
     },
   },
 ]
