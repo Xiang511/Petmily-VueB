@@ -123,10 +123,12 @@ const requestVerificationCode = async () => {
     console.error('發送驗證碼失敗:', error)
     console.error('錯誤詳情:', error.response?.data)
 
-    // 重置狀態
+    // 重置狀態，並清空輸入錯誤的密碼
     isPasswordVerified.value = false
     isWaitingForCode.value = false
     firstStepResponse.value = null
+    password.value = ''
+    showPassword.value = false
 
     Swal.fire({
       icon: 'error',
@@ -188,7 +190,11 @@ const verifyCodeAndLogin = async () => {
   } catch (error) {
     console.error('驗證碼驗證失敗:', error)
     console.error('錯誤詳情:', error.response?.data)
-    console.error('請求參數:', { email: email.value, verificationCode: verificationCode.value })
+    console.error('請求參數:', { email: email.value })
+
+    // 驗證失敗後清空驗證碼，避免殘留錯誤內容
+    verificationCode.value = ''
+    showCode.value = false
 
     // 取得後端返回的錯誤訊息
     const errorMessage =
