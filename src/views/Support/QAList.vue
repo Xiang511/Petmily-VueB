@@ -200,7 +200,14 @@ const renderStatusChart = (statsObj) => {
 
 <template>
   <div>
-    <div class="mb-8 rounded-xl border border-gray-100 bg-white p-8 shadow-sm">
+    <div class="mb-6">
+      <h2 class="flex items-center gap-2 text-xl font-semibold text-gray-800 dark:text-white/90">
+        <MessageSquareText class="text-brand-info-500 h-6 w-6" />
+        Q&A意見回覆記錄
+      </h2>
+    </div>
+
+    <div class="mb-6 rounded-xl border border-gray-100 bg-white p-8 shadow-sm">
       <h3 class="mb-8 flex items-center gap-2 text-xl font-bold text-gray-800">客服數據中心</h3>
 
       <div v-if="isDashboardLoading" class="py-20 text-center text-gray-500">
@@ -223,15 +230,6 @@ const renderStatusChart = (statsObj) => {
           </div>
         </div>
       </div>
-    </div>
-  </div>
-
-  <div class="p-6">
-    <div class="mb-6 flex items-center justify-between">
-      <h2 class="flex items-center gap-2 text-xl font-semibold text-gray-800 dark:text-white/90">
-        <MessageSquareText class="text-brand-info-500 h-6 w-6" />
-        Q&A意見回覆記錄
-      </h2>
     </div>
 
     <div class="rounded-sm border border-gray-200 bg-white shadow-sm">
