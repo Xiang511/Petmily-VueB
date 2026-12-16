@@ -2,6 +2,7 @@
 import { ref, onMounted } from 'vue'
 import request from '@/api/axios'
 import { notifyError } from '@/composables/useNotify'
+import CardHeader from '@/components/common/CardHeader.vue'
 
 const rows = ref([])
 const isLoading = ref(false)
@@ -34,8 +35,15 @@ onMounted(fetchRows)
 </script>
 
 <template>
+  <div class="mb-6">
+    <h2 class="text-xl font-semibold text-gray-800 dark:text-white/90">基本資料</h2>
+  </div>
+
   <div
     class="overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
+    <div class="px-5 pt-5">
+      <CardHeader title="社群資料列表" :subtitle="`共 ${rows.length} 筆資料`" />
+    </div>
     <div class="custom-scrollbar max-w-full overflow-x-auto">
       <table class="min-w-full">
         <thead>
