@@ -226,6 +226,17 @@ async function addNewPermission() {
     return
   }
 
+  // 避免新增相同系統與角色的重複權限
+  const isDuplicate = selectedUser.permissions.some(
+    (perm) =>
+      Number(perm.systemId) === Number(newPermission.systemId) &&
+      Number(perm.roleId) === Number(newPermission.roleId),
+  )
+  if (isDuplicate) {
+    notify.warning('此使用者已擁有相同的系統與角色權限')
+    return
+  }
+
   try {
     await request.post(`/users/roles`, {
       userId: selectedUser.userId,
